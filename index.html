@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Capital Commander — simulated Forex and crypto trading challenges.">
+<title>Capital Commander | Trade With Discipline</title>
+<style>
+:root{--bg:#090b0d;--panel:#121619;--panel2:#171d20;--gold:#d7ad58;--gold2:#f1d28b;--text:#f5f3ed;--muted:#a6adae;--line:#293033;--green:#9bc7a3}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif;line-height:1.6}a{color:inherit;text-decoration:none}.wrap{width:min(1120px,92%);margin:auto}
+nav{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:1.5px}.mark{width:38px;height:38px;border:1px solid var(--gold);color:var(--gold);display:grid;place-items:center;font-weight:900;transform:rotate(45deg)}.mark span{transform:rotate(-45deg)}.brand small{display:block;color:var(--gold);font-size:9px;letter-spacing:3px;margin-top:-4px}.links{display:flex;gap:25px;color:var(--muted);font-size:13px}.links a:hover{color:var(--gold2)}.btn{display:inline-block;background:var(--gold);color:#111;padding:12px 19px;border-radius:5px;font-weight:800;font-size:13px;border:0;cursor:pointer}.btn:hover{background:var(--gold2)}.btn.ghost{background:transparent;border:1px solid #665535;color:var(--gold2)}
+.hero{padding:88px 0 76px;background:radial-gradient(ellipse at 78% 28%,#3c301b55,transparent 36%),linear-gradient(120deg,#090b0d,#101416 65%,#17150f)}.eyebrow{color:var(--gold);font-size:11px;letter-spacing:3px;text-transform:uppercase;font-weight:800}.hero-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:45px;align-items:center}.hero h1{font-size:clamp(42px,6vw,70px);line-height:1.04;letter-spacing:-2px;margin:18px 0}.hero h1 em{font-style:normal;color:var(--gold2)}.lead{max-width:590px;color:var(--muted);font-size:17px}.actions{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap}.terminal{border:1px solid #54452a;background:#0e1213;padding:24px;border-radius:12px;box-shadow:0 20px 70px #0008}.terminal-top{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;border-bottom:1px solid var(--line);padding-bottom:14px}.live{color:var(--green)}.chart{height:170px;margin:20px 0 8px;position:relative;border-bottom:1px solid var(--line);background:repeating-linear-gradient(to bottom,transparent 0 41px,#273033 42px)}.chart svg{width:100%;height:100%}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stats b{display:block;font-size:20px;color:var(--gold2)}.stats span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.strip{border-block:1px solid var(--line);padding:19px 0}.strip-in{display:flex;justify-content:space-around;gap:15px;flex-wrap:wrap;color:#c2c5c2;font-size:12px;letter-spacing:1.5px;text-transform:uppercase}.strip strong{color:var(--gold)}
+section{padding:76px 0}.section-head{text-align:center;max-width:650px;margin:0 auto 38px}.section-head h2{font-size:36px;line-height:1.15;margin:10px 0}.section-head p{color:var(--muted)}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:24px}.card.featured{border-color:var(--gold);background:linear-gradient(160deg,#211d14,var(--panel) 55%)}.tag{font-size:10px;color:var(--gold);letter-spacing:2px;text-transform:uppercase}.price{font-size:36px;font-weight:800;margin:12px 0 0}.price small{font-size:13px;color:var(--muted);font-weight:400}.card p,.muted{color:var(--muted);font-size:13px}.card ul{padding:0;list-style:none;margin:20px 0}.card li{padding:8px 0;border-bottom:1px solid #252d30;color:#d5d7d3;font-size:13px}.card li:before{content:"✓";color:var(--green);margin-right:9px}.card .btn{width:100%;text-align:center;margin-top:7px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:45px;align-items:center}.feature-list{display:grid;gap:14px}.feature{padding:17px;background:var(--panel);border:1px solid var(--line);border-radius:8px}.feature b{color:var(--gold2)}.feature p{margin:4px 0 0;color:var(--muted);font-size:13px}.rules{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}.rule{display:flex;justify-content:space-between;padding:17px 20px;border-bottom:1px solid var(--line);font-size:14px}.rule:last-child{border:0}.rule b{color:var(--gold2)}
+.notice{border:1px solid #59492d;background:#17140e;padding:18px;border-radius:8px;color:#c9c0ad;font-size:12px;margin-top:25px}.faq{max-width:800px;margin:auto}.faq details{border-bottom:1px solid var(--line);padding:17px 0}.faq summary{cursor:pointer;font-weight:700}.faq p{color:var(--muted);font-size:14px}
+footer{border-top:1px solid var(--line);padding:35px 0;color:var(--muted);font-size:12px}.foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}.foot strong{color:var(--gold2)}
+@media(max-width:760px){.links{display:none}.hero{padding:60px 0}.hero-grid,.two{grid-template-columns:1fr}.cards{grid-template-columns:1fr}.hero h1{font-size:46px}.section-head h2{font-size:30px}.terminal{max-width:520px}}
+</style>
+</head>
+<body>
+<header class="wrap">
+<nav>
+<a class="brand" href="#"><div class="mark"><span>CC</span></div><div>CAPITAL COMMANDER<small>TRADE WITH DISCIPLINE</small></div></a>
+<div class="links"><a href="dashboard.html">Trader Dashboard (Demo)</a><a href="#challenges">Challenges</a><a href="#how">How it works</a><a href="#rules">Rules</a><a href="#faq">FAQ</a></div>
+<a class="btn" href="dashboard.html">Dashboard Demo</a>
+</nav>
+</header>
+<main>
+<section class="hero">
+<div class="wrap hero-grid">
+<div><div class="eyebrow">Forex · Crypto · Simulated evaluations</div><h1>Trade with skill.<br><em>Earn your place.</em></h1>
+<p class="lead">A disciplined trading evaluation experience built for traders who value consistency, risk management and long-term growth.</p>
+<div class="actions"><a class="btn" href="#challenges">View challenge plans →</a><a class="btn ghost" href="#how">How it works</a></div>
+<p class="muted" style="font-size:11px;margin-top:18px">A clear process. Transparent rules. No shortcuts.</p></div>
+<div class="terminal">
+<div class="terminal-top"><span>MARKET OVERVIEW / DEMO VISUAL</span><span class="live">● SIMULATED</span></div>
+<div class="chart"><svg viewBox="0 0 500 170" preserveAspectRatio="none"><defs><linearGradient id="fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#cda653" stop-opacity=".28"/><stop offset="1" stop-color="#cda653" stop-opacity="0"/></linearGradient></defs><path d="M0 135 L28 125 48 132 72 100 96 111 120 86 145 97 169 70 195 82 220 60 247 73 272 48 299 58 326 33 350 48 376 25 402 39 427 16 450 28 475 9 500 15 L500 170 L0 170Z" fill="url(#fill)"/><path d="M0 135 L28 125 48 132 72 100 96 111 120 86 145 97 169 70 195 82 220 60 247 73 272 48 299 58 326 33 350 48 376 25 402 39 427 16 450 28 475 9 500 15" fill="none" stroke="#d7ad58" stroke-width="2.5"/></svg></div>
+<div class="stats"><div><b>Forex</b><span>Market access</span></div><div><b>Crypto</b><span>Market access</span></div><div><b>Rules-first</b><span>Risk approach</span></div></div>
+</div>
+</div>
+</section>
+<div class="strip"><div class="wrap strip-in"><span><strong>01</strong> Clear objectives</span><span><strong>02</strong> Defined risk limits</span><span><strong>03</strong> Consistency matters</span><span><strong>04</strong> Transparent process</span></div></div>
+<section id="challenges"><div class="wrap">
+<div class="section-head"><div class="eyebrow">Choose your evaluation</div><h2>Find your challenge</h2><p>Illustrative plans for a proposed simulated evaluation programme. Final fees, account sizes and rules must be confirmed before launch.</p></div>
+<div class="cards">
+<div class="card"><div class="tag">Starter</div><div class="price">$5K <small>simulated account</small></div><p>For traders building a repeatable process.</p><ul><li>Forex & crypto evaluation</li><li>Defined profit objective</li><li>Risk-limit monitoring</li><li>Performance review</li></ul><a class="btn ghost" href="#contact">Coming soon</a></div>
+<div class="card featured"><div class="tag">Most popular · Proposed</div><div class="price">$10K <small>simulated account</small></div><p>Room to demonstrate consistency and discipline.</p><ul><li>Forex & crypto evaluation</li><li>Defined profit objective</li><li>Risk-limit monitoring</li><li>Performance review</li></ul><a class="btn" href="#contact">Coming soon</a></div>
+<div class="card"><div class="tag">Advanced</div><div class="price">$25K <small>simulated account</small></div><p>For experienced traders with a documented strategy.</p><ul><li>Forex & crypto evaluation</li><li>Defined profit objective</li><li>Risk-limit monitoring</li><li>Performance review</li></ul><a class="btn ghost" href="#contact">Coming soon</a></div>
+</div>
+<div class="notice"><strong>Launch status:</strong> Capital Commander is currently a concept / pre-launch website. No challenge purchases, deposits, trading accounts or payouts are being accepted through this page. Displayed account sizes are simulated evaluation examples, not cash allocated to traders.</div>
+</div></section>
+<section id="how"><div class="wrap two">
+<div><div class="eyebrow">Simple by design</div><h2 style="font-size:36px;line-height:1.15">A process built around discipline.</h2><p class="muted">The proposed evaluation journey gives traders clear expectations before they begin. The final process will be published only after platform, legal and risk controls are in place.</p><a class="btn ghost" href="#rules">Review the rules</a></div>
+<div class="feature-list"><div class="feature"><b>01 — Select a plan</b><p>Choose a simulated evaluation size that suits your experience.</p></div><div class="feature"><b>02 — Trade the evaluation</b><p>Follow the published objectives and risk limits on the supported platform.</p></div><div class="feature"><b>03 — Performance review</b><p>Trading activity is reviewed against the programme rules.</p></div><div class="feature"><b>04 — Next steps</b><p>Any further stage or reward arrangement will be explained in written terms before participation.</p></div></div>
+</div></section>
+<section id="rules"><div class="wrap two">
+<div><div class="eyebrow">Risk comes first</div><h2 style="font-size:36px;line-height:1.15">Rules should be clear before every trade.</h2><p class="muted">These are example placeholders only, not active challenge terms. Official limits, calculations, instruments, prohibited strategies and reward conditions must be finalised and legally reviewed before launch.</p></div>
+<div class="rules"><div class="rule"><span>Profit objective</span><b>To be announced</b></div><div class="rule"><span>Daily loss limit</span><b>To be announced</b></div><div class="rule"><span>Maximum loss limit</span><b>To be announced</b></div><div class="rule"><span>Minimum trading days</span><b>To be announced</b></div><div class="rule"><span>Reward split / eligibility</span><b>Subject to terms</b></div></div>
+</div></section>
+<section id="faq"><div class="wrap"><div class="section-head"><div class="eyebrow">Questions</div><h2>Frequently asked</h2></div><div class="faq">
+<details><summary>Is Capital Commander accepting traders now?</summary><p>No. This is a pre-launch information page. Registration, payments, live accounts and payouts are not active.</p></details>
+<details><summary>Are the account sizes real cash accounts?</summary><p>No. The examples refer to proposed simulated evaluation account sizes. They do not represent cash deposits or guaranteed capital.</p></details>
+<details><summary>Which markets are planned?</summary><p>The concept covers Forex and selected crypto markets. Supported instruments and platform availability will be confirmed before launch.</p></details>
+<details><summary>Are profits or payouts guaranteed?</summary><p>No. Trading involves risk. No profit, reward, funding or payout is promised by this pre-launch page.</p></details>
+</div></div></section>
+<section id="contact" style="padding-top:0"><div class="wrap"><div class="card" style="text-align:center"><div class="eyebrow">Stay informed</div><h2>Capital Commander is preparing for launch.</h2><p class="muted">Contact details and registration will be added after the business setup and compliance review are complete.</p><a class="btn ghost" href="mailto:hello@capitalcommander.example">Email placeholder</a></div></div></section>
+</main>
+<footer><div class="wrap foot"><div><strong>CAPITAL COMMANDER</strong><br>Trade with discipline.</div><div>© 2026 Capital Commander · Pre-launch concept</div></div><div class="wrap" style="margin-top:18px;max-width:1120px">Risk disclosure: Trading in foreign exchange and crypto-assets involves substantial risk and may not be suitable for everyone. This website is informational only and is not an offer, solicitation, investment advice or guarantee of returns. Availability and legality depend on jurisdiction. Obtain independent legal and regulatory advice before operating or participating.</div></footer>
+</body></html>

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trader Dashboard | Capital Commander</title>
+<style>
+:root{--bg:#090b0d;--panel:#121619;--panel2:#171d20;--gold:#d7ad58;--gold2:#f1d28b;--text:#f5f3ed;--muted:#a6adae;--line:#293033;--green:#9bc7a3;--red:#df8c82}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,Arial,sans-serif}button{font:inherit;cursor:pointer}.layout{display:grid;grid-template-columns:245px 1fr;min-height:100vh}.side{background:#0d1113;border-right:1px solid var(--line);padding:25px 18px}.brand{font-weight:900;letter-spacing:1.2px;color:var(--gold2);font-size:15px}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:2px}.nav{margin-top:42px;display:grid;gap:8px}.nav button{background:none;border:0;color:var(--muted);text-align:left;padding:12px;border-radius:7px}.nav button.active,.nav button:hover{background:#211d14;color:var(--gold2)}.side-note{position:sticky;top:85vh;color:var(--muted);font-size:11px;margin-top:70px}.main{padding:28px clamp(18px,4vw,48px);max-width:1400px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:20px}.eyebrow{color:var(--gold);letter-spacing:2px;font-size:10px;font-weight:800}.top h1{margin:4px 0;font-size:27px}.user{border:1px solid var(--line);border-radius:30px;padding:8px 13px;color:var(--muted)}.banner{margin:22px 0;background:#211d14;border:1px solid #59492d;color:#d8c9a8;padding:13px 16px;border-radius:8px;font-size:12px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:19px}.label{color:var(--muted);font-size:12px}.value{font-size:25px;font-weight:800;margin:7px 0;color:var(--gold2)}.delta{font-size:11px;color:var(--green)}.columns{display:grid;grid-template-columns:1.5fr 1fr;gap:15px}.card h3{margin:0 0 15px;font-size:15px}.chart{height:180px;background:repeating-linear-gradient(to bottom,transparent 0 43px,#273033 44px);border-bottom:1px solid var(--line);display:flex;align-items:end;gap:7px;padding:10px}.bar{flex:1;background:linear-gradient(#d7ad58,#7d6231);border-radius:4px 4px 0 0;opacity:.85}.status{display:inline-block;color:var(--green);background:#17241b;border:1px solid #294331;border-radius:30px;padding:3px 9px;font-size:10px}.rows{display:grid;gap:0}.row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:12px}.row:last-child{border:0}.muted{color:var(--muted)}.section{display:none}.section.active{display:block}.table{width:100%;border-collapse:collapse;font-size:12px}.table th,.table td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line)}.table th{color:var(--muted);font-weight:600}.pill{color:var(--gold2);border:1px solid #59492d;border-radius:30px;padding:3px 8px;font-size:10px}.btn{background:var(--gold);border:0;color:#111;font-weight:800;border-radius:5px;padding:10px 14px}.footer{color:var(--muted);font-size:10px;margin-top:25px}.mobile-menu{display:none}
+[hidden]{display:none!important}.user-wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.user b{color:var(--text);font-weight:700}.user span{margin-left:8px}.btn.ghost{background:transparent;border:1px solid #665535;color:var(--gold2)}.btn.ghost:hover{border-color:var(--gold)}
+.auth{min-height:100vh;display:grid;place-items:center;padding:30px 18px;background:radial-gradient(ellipse at 78% 20%,#3c301b55,transparent 40%),linear-gradient(120deg,#090b0d,#101416 65%,#17150f)}.auth-box{width:min(420px,100%)}.auth .brand{text-align:center;margin-bottom:24px}.auth-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:26px;box-shadow:0 20px 70px #0008}.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#0d1113;border:1px solid var(--line);border-radius:8px;padding:4px;margin-bottom:20px}.tabs button{background:none;border:0;color:var(--muted);padding:9px;border-radius:6px;font-weight:700}.tabs button.active{background:#211d14;color:var(--gold2)}.field{display:grid;gap:6px;margin-bottom:14px}.field label{color:var(--muted);font-size:12px}.field input{background:#0d1113;border:1px solid var(--line);color:var(--text);border-radius:6px;padding:11px 12px;font:inherit}.field input:focus{outline:none;border-color:var(--gold)}.auth .btn{width:100%;margin-top:4px}.auth .btn:disabled{opacity:.6;cursor:wait}.msg{border-radius:7px;padding:11px 13px;font-size:12px;margin-bottom:14px}.msg.error{background:#2a1714;border:1px solid #5a2f2a;color:var(--red)}.msg.ok{background:#17241b;border:1px solid #294331;color:var(--green)}.auth .footer{text-align:center}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.side{padding:15px 18px;border-right:0;border-bottom:1px solid var(--line)}.nav{display:flex;overflow:auto;margin-top:15px}.nav button{white-space:nowrap}.side-note{display:none}.grid{grid-template-columns:repeat(2,1fr)}.columns{grid-template-columns:1fr}.main{padding-top:20px}}
+@media(max-width:420px){.grid{grid-template-columns:1fr 1fr}.value{font-size:21px}.top h1{font-size:23px}}
+</style></head>
+<body>
+<div class="auth" id="auth">
+<div class="auth-box">
+<div class="brand">◆ CAPITAL COMMANDER<small>TRADE WITH DISCIPLINE</small></div>
+<div class="auth-card">
+<div id="auth-loading" class="muted" style="text-align:center">Checking your session…</div>
+<div id="auth-forms" hidden>
+<div class="tabs" role="tablist"><button type="button" class="active" data-tab="login">Log in</button><button type="button" data-tab="signup">Sign up</button></div>
+<div id="auth-msg" class="msg" role="alert" hidden></div>
+<form id="login-form" novalidate>
+<div class="field"><label for="login-email">Email</label><input id="login-email" type="email" autocomplete="email" required></div>
+<div class="field"><label for="login-password">Password</label><input id="login-password" type="password" autocomplete="current-password" required></div>
+<button class="btn" type="submit">Log in</button>
+</form>
+<form id="signup-form" novalidate hidden>
+<div class="field"><label for="signup-name">Full name</label><input id="signup-name" type="text" autocomplete="name" required></div>
+<div class="field"><label for="signup-email">Email</label><input id="signup-email" type="email" autocomplete="email" required></div>
+<div class="field"><label for="signup-password">Password</label><input id="signup-password" type="password" autocomplete="new-password" minlength="6" required></div>
+<button class="btn" type="submit">Create account</button>
+</form>
+</div>
+</div>
+<div class="footer">© 2026 Capital Commander · Pre-launch prototype. Not a broker, exchange, investment adviser or offer of financial services.</div>
+</div>
+</div>
+<div class="layout" id="app" hidden>
+<aside class="side"><div class="brand">◆ CAPITAL COMMANDER<small>TRADE WITH DISCIPLINE</small></div>
+<nav class="nav"><button class="active" data-page="overview">Overview</button><button data-page="accounts">My Accounts</button><button data-page="trades">Trade History</button><button data-page="rules">Trading Rules</button><button data-page="profile">Profile</button></nav>
+<div class="side-note">PRE-LAUNCH DEMO<br>Sample data only · No live trading</div></aside>
+<main class="main"><header class="top"><div><div class="eyebrow">TRADER PORTAL / DEMO</div><h1 id="heading">Dashboard Overview</h1></div><div class="user-wrap"><div class="user"><b id="user-name">Trader</b><span id="user-email"></span>&nbsp; ●</div><button class="btn ghost" id="logout" type="button">Log out</button></div></header>
+<div class="banner"><b>Prototype notice:</b> This is a visual demo with fictional sample figures. No account is connected to a broker, exchange, payment system or live trading platform. Do not use these figures to make trading or payout decisions.</div>
+<section id="overview" class="section active"><div class="grid">
+<div class="card"><div class="label">Demo account size</div><div class="value">$10,000</div><div class="delta">SIMULATED</div></div>
+<div class="card"><div class="label">Current balance</div><div class="value">$10,240</div><div class="delta">+$240 sample result</div></div>
+<div class="card"><div class="label">Profit target</div><div class="value">8%</div><div class="label">Illustrative only</div></div>
+<div class="card"><div class="label">Daily drawdown</div><div class="value">1.2%</div><div class="label">Sample metric</div></div></div>
+<div class="columns"><div class="card"><h3>Performance snapshot <span class="pill">DEMO DATA</span></h3><div class="chart"><div class="bar" style="height:35%"></div><div class="bar" style="height:48%"></div><div class="bar" style="height:42%"></div><div class="bar" style="height:65%"></div><div class="bar" style="height:58%"></div><div class="bar" style="height:78%"></div><div class="bar" style="height:88%"></div><div class="bar" style="height:72%"></div><div class="bar" style="height:96%"></div></div><div class="row"><span class="muted">Last 30 days</span><b>Illustrative chart</b></div></div>
+<div class="card"><h3>Account status</h3><div class="row"><span class="muted">Evaluation</span><span class="status">DEMO ACTIVE</span></div><div class="row"><span class="muted">Trading platform</span><b>Not connected</b></div><div class="row"><span class="muted">Last sync</span><b>Not available</b></div><div class="row"><span class="muted">Reward eligibility</span><b>Not enabled</b></div></div></div>
+</section>
+<section id="accounts" class="section"><div class="card"><h3>My Accounts</h3><table class="table"><thead><tr><th>Account</th><th>Type</th><th>Balance</th><th>Status</th></tr></thead><tbody><tr><td>CC-DEMO-1001</td><td>10K Evaluation</td><td>$10,240</td><td><span class="status">Sample</span></td></tr></tbody></table><p class="muted">This account is fictional sample data, not an issued trading account.</p></div></section>
+<section id="trades" class="section"><div class="card"><h3>Trade History</h3><table class="table"><thead><tr><th>Instrument</th><th>Side</th><th>Volume</th><th>Result</th><th>Status</th></tr></thead><tbody><tr><td>EUR/USD</td><td>Buy</td><td>0.10</td><td>+$85</td><td>Sample</td></tr><tr><td>BTC/USD</td><td>Sell</td><td>0.01</td><td>+$42</td><td>Sample</td></tr><tr><td>XAU/USD</td><td>Buy</td><td>0.05</td><td>-$18</td><td>Sample</td></tr></tbody></table><p class="muted">No real orders have been placed. Rows are for layout preview only.</p></div></section>
+<section id="rules" class="section"><div class="card"><h3>Programme Rules</h3><div class="row"><span>Profit objective</span><b>To be announced</b></div><div class="row"><span>Daily loss limit</span><b>To be announced</b></div><div class="row"><span>Maximum loss limit</span><b>To be announced</b></div><div class="row"><span>Minimum trading days</span><b>To be announced</b></div><div class="row"><span>Reward / payout terms</span><b>Not active</b></div><p class="muted">Final terms require legal, risk and operational review before any programme opens.</p></div></section>
+<section id="profile" class="section"><div class="card"><h3>Trader Profile</h3><div class="row"><span class="muted">Name</span><b id="profile-name">Demo Trader</b></div><div class="row"><span class="muted">Email</span><b id="profile-email">Not connected</b></div><div class="row"><span class="muted">Verification</span><b>Not available</b></div><div class="row"><span class="muted">Account security</span><b>No login system</b></div><p class="muted">Profile controls will be enabled only after secure authentication and privacy controls are implemented.</p></div></section>
+<div class="footer">© 2026 Capital Commander · Pre-launch prototype. Not a broker, exchange, investment adviser or offer of financial services.</div>
+</main></div>
+<script>
+const labels={overview:"Dashboard Overview",accounts:"My Accounts",trades:"Trade History",rules:"Trading Rules",profile:"Trader Profile"};
+document.querySelectorAll(".nav button").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));btn.classList.add("active");document.getElementById(btn.dataset.page).classList.add("active");document.getElementById("heading").textContent=labels[btn.dataset.page];}));
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+const SUPABASE_URL="https://vqjeyorxedpflgslhpke.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_6e8Ki8s7Pah6R42xgDiejg_ju_mms9w";
+const $=id=>document.getElementById(id);
+const authEl=$("auth"),appEl=$("app"),msg=$("auth-msg"),loginForm=$("login-form"),signupForm=$("signup-form");
+
+function showMsg(text,type){msg.textContent=text;msg.className="msg "+(type||"error");msg.hidden=false}
+function clearMsg(){msg.hidden=true;msg.textContent=""}
+function setTab(tab){document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));loginForm.hidden=tab!=="login";signupForm.hidden=tab!=="signup";clearMsg()}
+function busy(form,on,label){const b=form.querySelector("button[type=submit]");if(!b.dataset.label)b.dataset.label=b.textContent;b.disabled=on;b.textContent=on?label:b.dataset.label}
+function showAuth(){appEl.hidden=true;authEl.hidden=false;$("auth-loading").hidden=true;$("auth-forms").hidden=false}
+
+if(!window.supabase||!window.supabase.createClient){showAuth();showMsg("Could not load the sign-in service. Check your connection and refresh the page.");loginForm.querySelector("button").disabled=true;signupForm.querySelector("button").disabled=true;return}
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+
+function friendlyError(err){
+  const code=(err&&err.code)||"",m=((err&&err.message)||"").toLowerCase();
+  if(code==="invalid_credentials"||m.includes("invalid login credentials"))return "Incorrect email or password. Please try again.";
+  if(code==="email_not_confirmed"||m.includes("email not confirmed"))return "Your email is not confirmed yet. Check your inbox for the confirmation link, then log in.";
+  if(code==="user_already_exists"||code==="email_exists"||m.includes("already registered")||m.includes("already exists"))return "This email is already registered. Please log in instead.";
+  if(code==="weak_password"||m.includes("password should be"))return err.message;
+  if(code==="over_email_send_rate_limit"||code==="over_request_rate_limit"||m.includes("rate limit"))return "Too many attempts. Please wait a moment and try again.";
+  return (err&&err.message)||"Something went wrong. Please try again.";
+}
+
+let currentUserId=null;
+function showApp(user){
+  authEl.hidden=true;appEl.hidden=false;
+  const email=user.email||"";
+  let name=(user.user_metadata&&(user.user_metadata.full_name||user.user_metadata.name))||"";
+  const paint=()=>{$("user-name").textContent=name||email.split("@")[0]||"Trader";$("user-email").textContent=email;$("profile-name").textContent=name||"Not set";$("profile-email").textContent=email||"Not connected"};
+  paint();
+  if(currentUserId===user.id)return;
+  currentUserId=user.id;
+  // Defer the query so it does not run inside the auth state callback.
+  setTimeout(async()=>{try{const {data}=await sb.from("profiles").select("*").eq("id",user.id).maybeSingle();if(data&&(data.full_name||data.name)&&currentUserId===user.id){name=data.full_name||data.name;paint()}}catch(e){}},0);
+}
+
+function render(session){if(session&&session.user)showApp(session.user);else{currentUserId=null;showAuth()}}
+
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab)));
+
+loginForm.addEventListener("submit",async e=>{
+  e.preventDefault();clearMsg();
+  const email=$("login-email").value.trim(),password=$("login-password").value;
+  if(!email||!password){showMsg("Enter your email and password.");return}
+  busy(loginForm,true,"Logging in…");
+  const {error}=await sb.auth.signInWithPassword({email,password});
+  busy(loginForm,false);
+  if(error)showMsg(friendlyError(error));
+});
+
+signupForm.addEventListener("submit",async e=>{
+  e.preventDefault();clearMsg();
+  const full_name=$("signup-name").value.trim(),email=$("signup-email").value.trim(),password=$("signup-password").value;
+  if(!full_name||!email||!password){showMsg("Enter your full name, email and password.");return}
+  if(password.length<6){showMsg("Password must be at least 6 characters.");return}
+  busy(signupForm,true,"Creating account…");
+  const {data,error}=await sb.auth.signUp({email,password,options:{data:{full_name},emailRedirectTo:window.location.origin+window.location.pathname}});
+  busy(signupForm,false);
+  if(error){showMsg(friendlyError(error));return}
+  // With email confirmation on, Supabase returns a user with no identities when the email is already registered.
+  if(data&&data.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0){showMsg("This email is already registered. Please log in instead.");return}
+  if(data&&data.session)return; // confirmation disabled: already signed in
+  signupForm.reset();
+  showMsg("Check your email to confirm your account.","ok");
+});
+
+$("logout").addEventListener("click",async()=>{
+  const b=$("logout");b.disabled=true;
+  await sb.auth.signOut();
+  b.disabled=false;setTab("login");render(null);
+});
+
+const hash=new URLSearchParams(window.location.hash.slice(1));
+const linkError=hash.get("error_description");
+
+sb.auth.onAuthStateChange((_event,session)=>render(session));
+sb.auth.getSession().then(({data})=>{
+  render(data.session);
+  if(!data.session&&linkError){showMsg(linkError.replace(/\+/g," "));history.replaceState(null,"",window.location.pathname)}
+});
+})();
+</script></body></html>
