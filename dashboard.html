@@ -465,4 +465,25 @@ setTimeout(async function(){
     });
   }
 },5200);
+</script><script>
+setTimeout(function(){
+  const banner=document.querySelector(".banner");
+  if(!banner) return;
+  let t=banner.innerHTML;
+  let size="";
+  if(t.includes("challenge-1k")){ size="$1,000"; t=t.replace("challenge-1k","1-Step Challenge · $1,000"); }
+  if(t.includes("challenge-5k")){ size="$5,000"; t=t.replace("challenge-5k","1-Step Challenge · $5,000"); }
+  if(t.includes("challenge-10k")){ size="$10,000"; t=t.replace("challenge-10k","1-Step Challenge · $10,000"); }
+  if(t.includes("challenge-25k")){ size="$25,000"; t=t.replace("challenge-25k","1-Step Challenge · $25,000"); }
+  if(t.includes("challenge-50k")){ size="$50,000"; t=t.replace("challenge-50k","1-Step Challenge · $50,000"); }
+  if(t.includes("challenge-100k")){ size="$100,000"; t=t.replace("challenge-100k","1-Step Challenge · $100,000"); }
+  banner.innerHTML=t;
+  if(size){
+    document.querySelectorAll("*").forEach(function(el){
+      if(el.children.length==0 && el.textContent.trim()=="$10,000"){
+        el.textContent=size;
+      }
+    });
+  }
+},5600);
 </script></body></html>
