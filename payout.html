@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Payout | CapitalFunded</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#070707;color:#fff;font-family:Arial,sans-serif;padding:20px}
+.box{max-width:900px;margin:auto}
+h1{color:#e3b959;margin-bottom:6px}
+.muted{color:#cbd5e1;line-height:1.6}
+.card{background:#111;border:1px solid #333;border-radius:16px;padding:20px;margin:16px 0}
+.row{border-bottom:1px solid #2b2b2b;padding:14px 0;line-height:1.7;word-break:break-all}
+.row:last-child{border-bottom:0}
+button,.btn{display:inline-block;padding:13px 18px;margin:8px 8px 0 0;background:#e3b959;color:#000;border:0;border-radius:10px;font-weight:bold;text-decoration:none;cursor:pointer;font-size:15px}
+button:disabled{opacity:.55;cursor:not-allowed}
+input,select{width:100%;padding:14px;margin-top:12px;background:#000;color:#fff;border:1px solid #333;border-radius:10px;font-size:16px}
+label{display:block;margin-top:16px;color:#cbd5e1}
+.green{color:#22c55e}.red{color:#ef4444}.gold{color:#e3b959}.yellow{color:#facc15}
+.hidden{display:none}
+#msg{line-height:1.6}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>CapitalFunded Payout</h1>
+  <p class="muted">Funded traders can request payout every 14 days. Profit split is 80% to the trader, minimum payout is 20 USDT, paid on BEP20 only. Admin manually verifies the MT5 demo account before approval.</p>
+
+  <div id="loading" class="card">Loading your trader accounts...</div>
+
+  <div id="loginBox" class="card hidden">
+    <h2>Please login first</h2>
+    <p class="muted">Use the same email you used to buy your CapitalFunded account.</p>
+    <a class="btn" href="dashboard.html">Login / Sign up</a>
+  </div>
+
+  <div id="app" class="hidden">
+    <div class="card">
+      <h2>Your trader accounts</h2>
+      <div id="accounts">Loading...</div>
+    </div>
+
+    <div class="card">
+      <h2>Request payout</h2>
+      <p class="muted">Enter only the new profit made in the current payout cycle. Example: $100 profit = $80 payout.</p>
+
+      <label>Funded account</label>
+      <select id="accountSelect"></select>
+
+      <label>Current cycle profit (USDT)</label>
+      <input id="profit" type="number" min="25" step="0.01" placeholder="Minimum 25">
+
+      <label>Your BEP20 wallet address</label>
+      <input id="wallet" placeholder="0x...">
+
+      <p class="muted">Estimated payout: <b class="gold" id="estimate">$0.00</b></p>
+      <button id="requestBtn" onclick="requestPayout()">Request Payout</button>
+      <p id="msg"></p>
+    </div>
+
+    <div class="card">
+      <h2>Payout history</h2>
+      <div id="history">Loading...</div>
+    </div>
+
+    <a class="btn" href="dashboard.html">Dashboard</a>
+    <a class="btn" href="status.html">Account Status</a>
+    <a class="btn" href="referral.html">Referral</a>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://vqjeyorxedpflgslhpke.supabase.co";
+const SUPABASE_KEY = "sb_publishable_6e8Ki8s7Pah6R42xgDiejg_ju_mms9w";
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let accounts = [];
+
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, function(c) {
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c];
+  });
+}
+
+function money(value) {
+  return "$" + Number(value || 0).toFixed(2);
+}
+
+function niceDate(value) {
+  if (!value) return "-";
+  return new Date(value).toLocaleString();
+}
+
+function phaseName(phase) {
+  if (phase === "phase1") return "Phase 1";
+  if (phase === "phase2") return "Phase 2";
+  if (phase === "funded") return "Funded";
+  return phase || "-";
+}
+
+function eligibleDate(account) {
+  const funded = account.funded_at || account.issued_at;
+  const last = account.last_payout_at || funded;
+  const base = new Date(Math.max(new Date(funded).getTime(), new Date(last).getTime()));
+  return new Date(base.getTime() + 14 * 24 * 60 * 60 * 1000);
+}
+
+function accountStatus(account) {
+  if (account.status === "breached") return '<span class="red">Breached</span>';
+  if (account.status === "closed") return '<span class="red">Closed</span>';
+  if (account.phase !== "funded") return '<span class="yellow">Not funded yet</span>';
+  const date = eligibleDate(account);
+  if (new Date() < date) {
+    return '<span class="yellow">Next payout after ' + esc(niceDate(date)) + '</span>';
+  }
+  return '<span class="green">Payout available</span>';
+}
+
+async function loadPage() {
+  const { data: { session } } = await client.auth.getSession();
+
+  document.getElementById("loading").classList.add("hidden");
+
+  if (!session) {
+    document.getElementById("loginBox").classList.remove("hidden");
+    return;
+  }
+
+  document.getElementById("app").classList.remove("hidden");
+
+  const accountResult = await client
+    .from("trader_accounts")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  const historyResult = await client
+    .from("payout_requests")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (accountResult.error) {
+    document.getElementById("accounts").innerHTML =
+      '<p class="red">' + esc(accountResult.error.message) + '</p>';
+    return;
+  }
+
+  accounts = accountResult.data || [];
+
+  if (!accounts.length) {
+    document.getElementById("accounts").innerHTML =
+      '<p class="muted">No trader account found yet. Your account will appear here after payment approval and MT5 details are issued.</p>';
+    document.getElementById("accountSelect").innerHTML =
+      '<option value="">No funded account</option>';
+    document.getElementById("requestBtn").disabled = true;
+  } else {
+    document.getElementById("accounts").innerHTML = accounts.map(function(a) {
+      return '<div class="row">' +
+        '<b class="gold">' + esc(a.plan) + ' — ' + money(a.account_size) + '</b><br>' +
+        'MT5 login: ' + esc(a.mt5_login || "-") + '<br>' +
+        'Server: ' + esc(a.mt5_server || "-") + '<br>' +
+        'Phase: ' + esc(phaseName(a.phase)) + '<br>' +
+        'Status: ' + accountStatus(a) +
+        (a.breach_reason ? '<br>Reason: ' + esc(a.breach_reason) : '') +
+        '</div>';
+    }).join("");
+
+    const funded = accounts.filter(function(a) {
+      return a.phase === "funded" && a.status === "active";
+    });
+
+    document.getElementById("accountSelect").innerHTML = funded.length
+      ? funded.map(function(a) {
+          return '<option value="' + esc(a.id) + '">' +
+            esc(a.plan) + ' | MT5 ' + esc(a.mt5_login || "-") +
+            ' | ' + money(a.account_size) + '</option>';
+        }).join("")
+      : '<option value="">No active funded account</option>';
+
+    document.getElementById("requestBtn").disabled = !funded.length;
+  }
+
+  if (historyResult.error) {
+    document.getElementById("history").innerHTML =
+      '<p class="red">' + esc(historyResult.error.message) + '</p>';
+    return;
+  }
+
+  const history = historyResult.data || [];
+
+  document.getElementById("history").innerHTML = history.length
+    ? history.map(function(r) {
+        return '<div class="row">' +
+          '<b class="gold">' + esc(r.status.toUpperCase()) + '</b><br>' +
+          'Plan: ' + esc(r.plan || "-") + ' | MT5: ' + esc(r.mt5_login || "-") + '<br>' +
+          'Claimed profit: ' + money(r.claimed_profit) + '<br>' +
+          'Requested payout: ' + money(r.requested_payout) + '<br>' +
+          (r.verified_profit !== null ? 'Verified profit: ' + money(r.verified_profit) + '<br>' : '') +
+          (r.approved_payout !== null ? 'Approved payout: ' + money(r.approved_payout) + '<br>' : '') +
+          'Wallet: ' + esc(r.wallet_address) + '<br>' +
+          (r.admin_note ? 'Admin note: ' + esc(r.admin_note) + '<br>' : '') +
+          (r.paid_txid ? 'Paid TxID: ' + esc(r.paid_txid) + '<br>' : '') +
+          'Date: ' + esc(niceDate(r.created_at)) +
+          '</div>';
+      }).join("")
+    : '<p class="muted">No payout requests yet.</p>';
+}
+
+function updateEstimate() {
+  const profit = Number(document.getElementById("profit").value || 0);
+  document.getElementById("estimate").innerText = money(profit * 0.80);
+}
+
+document.getElementById("profit").addEventListener("input", updateEstimate);
+
+async function requestPayout() {
+  const accountId = document.getElementById("accountSelect").value;
+  const profit = Number(document.getElementById("profit").value || 0);
+  const wallet = document.getElementById("wallet").value.trim();
+  const msg = document.getElementById("msg");
+  const btn = document.getElementById("requestBtn");
+
+  msg.className = "";
+  msg.innerText = "";
+
+  if (!accountId) {
+    msg.className = "red";
+    msg.innerText = "Please select a funded account.";
+    return;
+  }
+
+  if (profit < 25) {
+    msg.className = "red";
+    msg.innerText = "Minimum profit is 25 USDT, so minimum payout is 20 USDT.";
+    return;
+  }
+
+  if (!/^0x[0-9a-fA-F]{40}$/.test(wallet)) {
+    msg.className = "red";
+    msg.innerText = "Please enter a valid BEP20 wallet address.";
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerText = "Submitting...";
+
+  const { error } = await client.rpc("request_payout", {
+    p_trader_account_id: accountId,
+    p_claimed_profit: profit,
+    p_wallet_address: wallet
+  });
+
+  btn.disabled = false;
+  btn.innerText = "Request Payout";
+
+  if (error) {
+    msg.className = "red";
+    msg.innerText = error.message;
+    return;
+  }
+
+  msg.className = "green";
+  msg.innerText = "Payout request submitted. Admin will verify your MT5 account.";
+  document.getElementById("profit").value = "";
+  updateEstimate();
+  loadPage();
+}
+
+loadPage();
+</script>
+</body>
+</html>
