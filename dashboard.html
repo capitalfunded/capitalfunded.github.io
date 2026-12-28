@@ -538,4 +538,24 @@ setInterval(function(){
   const kind=t.includes("2-Step")?"2-Step Challenge":t.includes("Instant")?"Instant Funding":"1-Step Challenge";
   cfPlan=kind+" · "+sizeEl.textContent.trim();
 },500);
+</script><script>
+setInterval(function(){
+  const banner=document.querySelector(".banner");
+  if(!banner) return;
+  const t=banner.textContent;
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  let n;
+  while(n=walker.nextNode()){
+    if(t.includes("1-Step")){
+      n.nodeValue=n.nodeValue
+        .replace("Phase 1: 8% / Phase 2: 5%","8%")
+        .replace("After passing both phases","After passing the challenge");
+    }
+    if(t.includes("Instant")){
+      n.nodeValue=n.nodeValue
+        .replace("Phase 1: 8% / Phase 2: 5%","No profit target")
+        .replace("After passing both phases","From day one");
+    }
+  }
+},800);
 </script></body></html>
