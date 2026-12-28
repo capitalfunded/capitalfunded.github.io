@@ -77,7 +77,7 @@ async function submitTxid() {
   btn.innerText = "Submitting...";
   const { error } = await supabaseClient
     .from("payments")
-    .insert({ txid: txid, email: email, status: "pending" });
+    .insert({ txid: txid, email: email, status: "pending" });, plan: p, amount: plans[p] ? plans[p][1] : null
   btn.disabled = false;
   btn.innerText = "Submit TxID";
   if (error) {
