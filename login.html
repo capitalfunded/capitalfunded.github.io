@@ -3,27 +3,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Login - Capital Funded</title>
+<title>Login - Capital Commander</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-body{margin:0;font-family:Arial,sans-serif;background:#0b0f19;color:#fff;display:flex;justify-content:center;align-items:center;min-height:100vh}
-.box{background:#121a2b;padding:30px;border-radius:16px;width:90%;max-width:380px;text-align:center}
-h1{font-size:26px} input{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:1px solid #2a3550;background:#0b0f19;color:#fff;box-sizing:border-box}
-button{width:100%;padding:14px;margin-top:10px;border:0;border-radius:10px;background:#22c55e;color:#fff;font-size:16px;font-weight:bold}
-.link{color:#22c55e;cursor:pointer} #msg{color:#fbbf24;min-height:20px}body{background:radial-gradient(circle at top,#14532d 0,#050816 48%)}
-.box{background:rgba(17,24,39,.94);border:1px solid rgba(34,197,94,.4);border-radius:20px;box-shadow:0 0 45px rgba(34,197,94,.25)}
-h1::before{content:"CapitalFunded";display:block;font-size:21px;color:#22c55e;margin-bottom:12px}
-input:focus{outline:2px solid #22c55e}
-button{background:linear-gradient(90deg,#16a34a,#22c55e);color:#000}
-.box{width:92%;max-width:400px;box-sizing:border-box}input,button{width:100%;box-sizing:border-box}body{background:radial-gradient(circle at top,#2a2110 0,#050505 52%);color:#fff}
-.box{background:#0d0d0d;border:1px solid rgba(227,185,89,.45);box-shadow:0 0 45px rgba(227,185,89,.18)}
-h1::before{content:"CAPITAL COMMANDER";color:#e3b959;letter-spacing:2px;font-size:19px}
-input{background:#111;border:1px solid #333;color:#fff}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:20px;color:#fff;background:radial-gradient(circle at top,#2a2110 0,#050505 52%)}
+.box{background:#0d0d0d;border:1px solid rgba(227,185,89,.45);box-shadow:0 0 45px rgba(227,185,89,.18);padding:30px;border-radius:20px;width:100%;max-width:400px;text-align:center}
+h1{font-size:26px}
+h1::before{content:"CAPITAL COMMANDER";display:block;color:#e3b959;letter-spacing:2px;font-size:19px;margin-bottom:12px}
+input{width:100%;padding:14px;margin:8px 0;border-radius:10px;background:#111;border:1px solid #333;color:#fff}
 input:focus{outline:2px solid #e3b959}
-button{background:#e3b959;color:#000}
-a{color:#e3b959}button{background:#e3b959!important;color:#000!important}
-.card,.balance,.account{background:#111!important;border:1px solid rgba(227,185,89,.35)!important}
-.link{color:#e3b959!important}#dash>div{background:#111!important;border:1px solid rgba(227,185,89,.35)!important}</style>
+button{width:100%;padding:14px;margin-top:10px;border:0;border-radius:10px;background:#e3b959;color:#000;font-size:16px;font-weight:bold;cursor:pointer}
+.link{color:#e3b959;cursor:pointer}
+#msg{color:#fbbf24;min-height:20px}
+.account{background:#111;border:1px solid rgba(227,185,89,.35);border-radius:14px;padding:16px;margin:14px 0;text-align:left}
+.muted{color:#9ca3af}
+.gold{color:#e3b959}
+.buy{display:block;text-align:center;background:#e3b959;color:#000;font-weight:bold;padding:13px;border-radius:10px;text-decoration:none}
+</style>
 </head>
 <body>
 <div class="box">
@@ -33,30 +30,89 @@ a{color:#e3b959}button{background:#e3b959!important;color:#000!important}
 <input id="pass" type="password" placeholder="Password">
 <button id="btn" onclick="go()">Login</button>
 <p><span class="link" onclick="toggle()" id="switch">New here? Create account</span></p>
+
 <div id="dash" style="display:none">
-<h2>Welcome!</h2><p id="who"></p>
-<div style="background:#111827;border:1px solid #1f2937;border-radius:14px;padding:16px;margin:14px 0;text-align:left">
-<p style="color:#9ca3af;margin:0">Account Balance</p>
+<h2>Welcome!</h2>
+<p id="who"></p>
+<div class="account" id="accountBox">
+<p class="muted" style="margin:0">Account Balance</p>
 <h2 style="margin:6px 0">$0</h2>
-<p style="color:#9ca3af;margin:0">Active Challenge: None Yet</p>
-<p style="color:#9ca3af">Profit / Loss: $0</p>
-<a href="index.html#plans" style="display:block;text-align:center;background:#22c55e;color:#000;font-weight:bold;padding:13px;border-radius:10px;text-decoration:none">Buy Challenge</a>
+<p class="muted" style="margin:0">Active Challenge: None Yet</p>
+<p class="muted">Profit / Loss: $0</p>
+<a class="buy" href="index.html#plans">Buy Challenge</a>
 </div>
 <button onclick="out()">Logout</button>
 </div>
 </div>
+
 <script>
-const sb = supabase.createClient("https://vqjeyorxedpflgslhpke.supabase.co","sb_publishable_6e8Ki8s7Pah6R42xgDiejg_ju_mms9w");
-let mode="login";
-function toggle(){mode=mode=="login"?"signup":"login";title.innerText=mode=="login"?"Login":"Create Account";btn.innerText=mode=="login"?"Login":"Sign Up";document.getElementById("switch").innerText=mode=="login"?"New here? Create account":"Already have account? Login";}
-async function go(){msg.innerText="Wait...";let e=email.value,p=pass.value;
-let r=mode=="login"?await sb.auth.signInWithPassword({email:e,password:p}):await sb.auth.signUp({email:e,password:p});
-if(r.error){msg.innerText=r.error.message;return;}
-if(mode=="signup"&&!r.data.session){msg.innerText="Account ban gaya, email check karke confirm kar, fer login kar.";return;}
-show(r.data.user);}
-function show(u){email.style.display=pass.style.display=btn.style.display="none";document.getElementById("switch").style.display="none";title.innerText="Dashboard";msg.innerText="";dash.style.display="block";who.innerText=u.email;}
-async function out(){await sb.auth.signOut();location.reload();}
-sb.auth.getSession().then(r=>{if(r.data.session)show(r.data.session.user);});
+const sb = supabase.createClient(
+  "https://vqjeyorxedpflgslhpke.supabase.co",
+  "sb_publishable_6e8Ki8s7Pah6R42xgDiejg_ju_mms9w"
+);
+let mode = "login";
+
+function toggle(){
+  mode = mode=="login" ? "signup" : "login";
+  title.innerText = mode=="login" ? "Login" : "Create Account";
+  btn.innerText = mode=="login" ? "Login" : "Sign Up";
+  document.getElementById("switch").innerText =
+    mode=="login" ? "New here? Create account" : "Already have account? Login";
+}
+
+async function go(){
+  msg.innerText = "Wait...";
+  let e = email.value.trim(), p = pass.value;
+  let r = mode=="login"
+    ? await sb.auth.signInWithPassword({email:e,password:p})
+    : await sb.auth.signUp({email:e,password:p});
+  if(r.error){ msg.innerText = r.error.message; return; }
+  if(mode=="signup" && !r.data.session){
+    msg.innerText = "Account ban gaya, email check karke confirm kar, fer login kar.";
+    return;
+  }
+  show(r.data.user);
+}
+
+async function show(u){
+  email.style.display = pass.style.display = btn.style.display = "none";
+  document.getElementById("switch").style.display = "none";
+  title.innerText = "Dashboard";
+  msg.innerText = "";
+  dash.style.display = "block";
+  who.innerText = u.email;
+
+  const {data} = await sb.from("trading_accounts")
+    .select("*")
+    .eq("user_id", u.id)
+    .order("created_at", {ascending:false})
+    .limit(1)
+    .maybeSingle();
+
+  if(data){
+    const money = n => "$" + Number(n).toLocaleString();
+    document.getElementById("accountBox").innerHTML = `
+      <p class="muted" style="margin:0">Account Balance</p>
+      <h2 style="margin:6px 0">${money(data.balance)}</h2>
+      <p class="gold" style="margin:0"><b>${data.plan_name} · ${data.phase} · ${data.status}</b></p>
+      <p class="muted">
+        Account Size: ${money(data.account_size)}<br>
+        Profit Target: ${data.profit_target_percent}%<br>
+        Daily Loss Limit: ${data.daily_loss_percent}%<br>
+        Max Loss Limit: ${data.max_loss_percent}%
+      </p>
+      <a class="buy" href="index.html#plans">Buy Another Challenge</a>`;
+  }
+}
+
+async function out(){
+  await sb.auth.signOut();
+  location.reload();
+}
+
+sb.auth.getSession().then(r=>{
+  if(r.data.session) show(r.data.session.user);
+});
 </script>
 </body>
 </html>
