@@ -286,4 +286,17 @@ function saafKaro(){
 setTimeout(saafKaro,500);
 setTimeout(saafKaro,1800);
 setTimeout(saafKaro,3200);
+</script><script>
+function saaf2(){
+  const m={"DEMO ACTIVE":"ACTIVE","Not connected":"MT5",
+  "Not available":"-","Not enabled":"After profit target"};
+  document.querySelectorAll("body *").forEach(function(el){
+    if(el.children.length==0 && m[el.textContent.trim()]){
+      el.textContent=m[el.textContent.trim()];
+    }
+  });
+}
+setTimeout(saaf2,600);
+setTimeout(saaf2,2000);
+setTimeout(saaf2,3400);
 </script></body></html>
