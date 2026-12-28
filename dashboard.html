@@ -434,4 +434,35 @@ setTimeout(async function(){
       " &nbsp; <b>Server:</b> "+(x.account_server||"Waiting");
   }
 },4500);
+</script><script>
+setTimeout(async function(){
+  const sb7=window.supabase.createClient(
+    "https://vqjeyorxedpflgslhpke.supabase.co",
+    "sb_publishable_6e8Ki8s7Pah6R42xgDiejg_ju_mms9w"
+  );
+  const {data:{session}}=await sb7.auth.getSession();
+  if(!session) return;
+  const {data}=await sb7.from("payments")
+    .select("*").eq("email",session.user.email)
+    .eq("status","approved");
+  if(!data || data.length==0) return;
+  data.sort((a,b)=>new Date(a.created_at||0)-new Date(b.created_at||0));
+  const x=data[data.length-1];
+  const plan=x.plan||"";
+  const banner=document.querySelector(".banner");
+  if(banner && plan){
+    banner.innerHTML=banner.innerHTML.replace(
+      "2-Step Challenge · Phase 1 · Active",
+      plan+" · Active"
+    );
+  }
+  const m=plan.match(/\$[\d,]+/);
+  if(m){
+    document.querySelectorAll("*").forEach(function(el){
+      if(el.children.length==0 && el.textContent.trim()=="$10,000"){
+        el.textContent=m[0];
+      }
+    });
+  }
+},5200);
 </script></body></html>
