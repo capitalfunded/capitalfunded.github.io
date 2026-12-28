@@ -345,4 +345,21 @@ function profileTheekKaro(){
 }
 setTimeout(profileTheekKaro,600);
 setTimeout(profileTheekKaro,2000);
+</script><script>
+function bannerHatao(){
+  const els=[...document.querySelectorAll("div,section,p,span")].filter(function(e){
+    return e.textContent.includes("MT5 Login:") && e.textContent.includes("Password:");
+  });
+  els.sort(function(a,b){ return a.textContent.length-b.textContent.length; });
+  if(els[0]) els[0].style.display="none";
+
+  document.querySelectorAll("*").forEach(function(e){
+    if(e.children.length===0 && e.textContent.trim().startsWith("Not set")){
+      e.textContent="Karan";
+    }
+  });
+}
+setTimeout(bannerHatao,600);
+setTimeout(bannerHatao,2000);
+setInterval(bannerHatao,3000);
 </script></body></html>
