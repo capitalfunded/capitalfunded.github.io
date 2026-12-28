@@ -2,104 +2,284 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Referral | Capital Funded</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Referral | CapitalFunded</title>
 <style>
+*{box-sizing:border-box}
 body{margin:0;background:#070707;color:#fff;font-family:Arial,sans-serif;padding:20px}
 .box{max-width:900px;margin:auto}
-.card{background:#111;border:1px solid #333;border-radius:16px;padding:20px;margin:14px 0}
-.gold{color:#c9a24b}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
-.big{font-size:28px;font-weight:800}
-input{width:100%;padding:13px;border-radius:10px;border:1px solid #444;background:#000;color:#fff;box-sizing:border-box}
-button{background:#c9a24b;color:#000;border:0;padding:13px 18px;border-radius:10px;font-weight:800;cursor:pointer;margin-top:10px}
-.bar{height:12px;background:#222;border-radius:20px;overflow:hidden}
-.fill{height:100%;background:#c9a24b;width:0%}
-small{color:#aaa}
+h1{color:#e3b959;margin-bottom:6px}
+.muted{color:#cbd5e1;line-height:1.6}
+.card{background:#111;border:1px solid #333;border-radius:16px;padding:20px;margin:16px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.stat{background:#000;border:1px solid #333;border-radius:14px;padding:16px}
+.stat small{color:#cbd5e1}
+.stat b{display:block;font-size:26px;color:#e3b959;margin-top:6px;word-break:break-all}
+.code{font-size:28px;font-weight:bold;letter-spacing:1px;color:#e3b959;word-break:break-all}
+.link{background:#000;border:1px solid #333;border-radius:10px;padding:14px;word-break:break-all;margin:12px 0}
+button,.btn{display:inline-block;padding:13px 18px;margin:8px 8px 0 0;background:#e3b959;color:#000;border:0;border-radius:10px;font-weight:bold;text-decoration:none;cursor:pointer;font-size:15px}
+button:disabled{opacity:.55;cursor:not-allowed}
+input{width:100%;padding:14px;margin-top:12px;background:#000;color:#fff;border:1px solid #333;border-radius:10px;font-size:16px}
+.row{border-bottom:1px solid #2b2b2b;padding:13px 0;line-height:1.6;word-break:break-all}
+.row:last-child{border-bottom:0}
+.green{color:#22c55e}.red{color:#ef4444}.gold{color:#e3b959}
+#msg{line-height:1.6}
+.hidden{display:none}
 </style>
 </head>
 <body>
 <div class="box">
-<h1>Referral <span class="gold">System</span></h1>
-<a href="dashboard.html" style="color:#c9a24b">← Back to Dashboard</a>
+  <h1>CapitalFunded Referral</h1>
+  <p class="muted">Share your referral link. When your team member buys a plan and admin approves the payment, commission is added to your wallet automatically.</p>
 
-<div class="card">
-<h3>Your Referral Link</h3>
-<input id="link" readonly>
-<button onclick="copyLink()">Copy Link</button>
-<p><small>Bronze: You get 5%, buyer gets 5% cashback in wallet.</small></p>
+  <div id="loading" class="card">Loading your referral account...</div>
+
+  <div id="loginBox" class="card hidden">
+    <h2>Please login first</h2>
+    <p class="muted">Your referral code, team and wallet are connected to your CapitalFunded account.</p>
+    <a class="btn" href="dashboard.html">Login / Sign up</a>
+  </div>
+
+  <div id="app" class="hidden">
+    <div class="card">
+      <p class="muted" id="userLine"></p>
+      <div class="grid">
+        <div class="stat"><small>Level</small><b id="level">Bronze</b></div>
+        <div class="stat"><small>Team members</small><b id="teamCount">0</b></div>
+        <div class="stat"><small>Wallet balance</small><b id="wallet">$0.00</b></div>
+        <div class="stat"><small>Total commission</small><b id="totalCommission">$0.00</b></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Your referral code</h2>
+      <div class="code" id="refCode">-</div>
+      <div class="link" id="refLink">-</div>
+      <button onclick="copyText(document.getElementById('refCode').innerText,this)">Copy Code</button>
+      <button onclick="copyText(document.getElementById('refLink').innerText,this)">Copy Link</button>
+      <a class="btn" id="whatsappShare" target="_blank" rel="noopener">Share on WhatsApp</a>
+    </div>
+
+    <div class="card">
+      <h2>Referral levels</h2>
+      <div class="row"><b class="gold">Bronze</b><br>5% plan commission + buyer gets 5% cashback in wallet.</div>
+      <div class="row"><b class="gold">Silver — 10 team members</b><br>10% plan commission + buyer gets 5% cashback in wallet.</div>
+      <div class="row"><b class="gold">Gold — 30 team members</b><br>10% plan commission + buyer gets 5% cashback + one-time $300 Gold bonus.</div>
+    </div>
+
+    <div class="card">
+      <h2>Withdraw wallet</h2>
+      <p class="muted">Minimum 60 USDT, maximum 1000 USDT. Withdrawals are paid on BEP20 (BNB Smart Chain) only.</p>
+      <input id="withdrawAmount" type="number" min="60" max="1000" step="0.01" placeholder="Amount in USDT">
+      <input id="walletAddress" type="text" placeholder="Your BEP20 USDT wallet address">
+      <button id="withdrawBtn" onclick="requestWithdrawal()">Request Withdrawal</button>
+      <p id="msg"></p>
+    </div>
+
+    <div class="card">
+      <h2>Commission history</h2>
+      <div id="commissionHistory" class="muted">Loading...</div>
+    </div>
+
+    <div class="card">
+      <h2>Wallet history</h2>
+      <div id="walletHistory" class="muted">Loading...</div>
+    </div>
+
+    <div class="card">
+      <h2>Withdrawal history</h2>
+      <div id="withdrawalHistory" class="muted">Loading...</div>
+    </div>
+
+    <p><a class="btn" href="dashboard.html">Back to Dashboard</a> <a class="btn" href="index.html">Home</a></p>
+  </div>
 </div>
 
-<div class="grid">
-<div class="card"><small>Your Level</small><div class="big gold" id="level">Bronze</div></div>
-<div class="card"><small>Team Members</small><div class="big" id="team">0</div></div>
-<div class="card"><small>Wallet Balance</small><div class="big" id="wallet">$0.00</div></div>
-<div class="card"><small>Trade Commission</small><div class="big" id="rate">0%</div></div>
-</div>
-
-<div class="card">
-<h3>Next Level Progress</h3>
-<div class="bar"><div class="fill" id="fill"></div></div>
-<p id="progressText"></p>
-<p><small>Silver at 10 members: 10% plan commission + 5% team trade profit.<br>
-Gold at 30 members: One-time $300 reward + lifetime 20% team trade profit.</small></p>
-</div>
-
-<div class="card">
-<h3>Withdraw Commission</h3>
-<p><small>Minimum $60 · Maximum $1000 · Paid within 24 hours</small></p>
-<input id="amount" type="number" placeholder="Enter amount in $">
-<button onclick="withdraw()">Request Withdrawal</button>
-<p id="msg"></p>
-</div>
-</div>
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-let code = localStorage.getItem("cf_ref_code");
-if(!code){
-  code = "CF" + Math.random().toString(36).slice(2,8).toUpperCase();
-  localStorage.setItem("cf_ref_code", code);
+const supabaseClient = supabase.createClient(
+  "https://vqjeyorxedpflgslhpke.supabase.co",
+  "sb_publishable_6e8Ki8s7Pah6R42xgDiejg_ju_mms9w"
+);
+
+let currentUser = null;
+
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, function (c) {
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
 }
-document.getElementById("link").value =
-  location.origin + location.pathname.replace("referral.html","index.html") + "?ref=" + code;
 
-function copyLink(){
-  navigator.clipboard.writeText(document.getElementById("link").value);
-  alert("Referral link copied");
+function money(value) {
+  return "$" + Number(value || 0).toFixed(2);
 }
 
-function refresh(){
-  const team = Number(localStorage.getItem("cf_team_count") || 0);
-  const wallet = Number(localStorage.getItem("cf_wallet") || 0);
-
-  let level="Bronze", rate="0%", next=10;
-  if(team>=30){ level="Gold"; rate="20%"; next=30; }
-  else if(team>=10){ level="Silver"; rate="5%"; next=30; }
-
-  document.getElementById("level").textContent=level;
-  document.getElementById("team").textContent=team;
-  document.getElementById("wallet").textContent="$"+wallet.toFixed(2);
-  document.getElementById("rate").textContent=rate;
-  document.getElementById("fill").style.width=Math.min(team/next*100,100)+"%";
-  document.getElementById("progressText").textContent =
-    team>=30 ? "Gold level unlocked: $300 reward + lifetime 20% trade commission."
-             : team+" / "+next+" members for next level";
+function niceDate(value) {
+  if (!value) return "-";
+  return new Date(value).toLocaleString();
 }
-setInterval(refresh,1000); refresh();
 
-function withdraw(){
-  const amt=Number(document.getElementById("amount").value);
-  const wallet=Number(localStorage.getItem("cf_wallet") || 0);
-  const msg=document.getElementById("msg");
-
-  if(amt<60) return msg.textContent="Minimum withdrawal is $60.";
-  if(amt>1000) return msg.textContent="Maximum withdrawal is $1000.";
-  if(amt>wallet) return msg.textContent="Not enough wallet balance.";
-
-  localStorage.setItem("cf_wallet", wallet-amt);
-  msg.textContent="Withdrawal request submitted. Payment within 24 hours.";
-  refresh();
+async function copyText(text, btn) {
+  try {
+    await navigator.clipboard.writeText(text);
+    const old = btn.innerText;
+    btn.innerText = "Copied";
+    setTimeout(function () { btn.innerText = old; }, 1500);
+  } catch (e) {
+    alert(text);
+  }
 }
+
+async function loadReferral() {
+  const loading = document.getElementById("loading");
+  const loginBox = document.getElementById("loginBox");
+  const app = document.getElementById("app");
+
+  const { data: sessionData } = await supabaseClient.auth.getSession();
+  currentUser = sessionData && sessionData.session ? sessionData.session.user : null;
+
+  if (!currentUser) {
+    loading.classList.add("hidden");
+    loginBox.classList.remove("hidden");
+    app.classList.add("hidden");
+    return;
+  }
+
+  const { data: stats, error } = await supabaseClient.rpc("get_referral_stats");
+
+  if (error) {
+    loading.innerHTML = "Error: " + esc(error.message);
+    return;
+  }
+
+  loading.classList.add("hidden");
+  loginBox.classList.add("hidden");
+  app.classList.remove("hidden");
+
+  document.getElementById("userLine").innerText =
+    (stats.full_name ? stats.full_name + " • " : "") + (stats.email || currentUser.email || "");
+  document.getElementById("level").innerText = stats.level || "Bronze";
+  document.getElementById("teamCount").innerText = stats.team_count || 0;
+  document.getElementById("wallet").innerText = money(stats.wallet_balance);
+  document.getElementById("totalCommission").innerText = money(stats.total_commission);
+  document.getElementById("refCode").innerText = stats.referral_code || "-";
+
+  const base = location.href.split("?")[0].replace(/referral\.html$/i, "dashboard.html");
+  const link = base + "?ref=" + encodeURIComponent(stats.referral_code || "");
+  document.getElementById("refLink").innerText = link;
+  document.getElementById("whatsappShare").href =
+    "https://wa.me/?text=" + encodeURIComponent("Join CapitalFunded with my referral link: " + link);
+
+  await Promise.all([
+    loadCommissionHistory(),
+    loadWalletHistory(),
+    loadWithdrawalHistory()
+  ]);
+}
+
+async function loadCommissionHistory() {
+  const box = document.getElementById("commissionHistory");
+  const { data, error } = await supabaseClient
+    .from("referral_commissions")
+    .select("*")
+    .eq("referrer_id", currentUser.id)
+    .order("created_at", { ascending: false })
+    .limit(20);
+
+  if (error) { box.innerText = "Error: " + error.message; return; }
+  if (!data || data.length === 0) { box.innerText = "No commission yet."; return; }
+
+  box.innerHTML = data.map(function (c) {
+    return '<div class="row">' +
+      "<b>" + esc(c.plan || "-") + "</b> • " + esc(niceDate(c.created_at)) + "<br>" +
+      "Plan amount: " + money(c.amount_usdt) + " • Commission: <b class='green'>" +
+      money(c.commission_usdt) + "</b> (" + esc(c.commission_percent || 0) + "%)" +
+      "</div>";
+  }).join("");
+}
+
+async function loadWalletHistory() {
+  const box = document.getElementById("walletHistory");
+  const { data, error } = await supabaseClient
+    .from("wallet_transactions")
+    .select("*")
+    .eq("user_id", currentUser.id)
+    .order("created_at", { ascending: false })
+    .limit(20);
+
+  if (error) { box.innerText = "Error: " + error.message; return; }
+  if (!data || data.length === 0) { box.innerText = "No wallet transactions yet."; return; }
+
+  box.innerHTML = data.map(function (t) {
+    const amount = Number(t.amount || 0);
+    const cls = amount >= 0 ? "green" : "red";
+    const sign = amount >= 0 ? "+" : "-";
+    return '<div class="row">' +
+      "<b>" + esc(String(t.type || "").replaceAll("_", " ")) + "</b> • " + esc(niceDate(t.created_at)) + "<br>" +
+      "<b class='" + cls + "'>" + sign + money(Math.abs(amount)) + "</b>" +
+      "</div>";
+  }).join("");
+}
+
+async function loadWithdrawalHistory() {
+  const box = document.getElementById("withdrawalHistory");
+  const { data, error } = await supabaseClient
+    .from("withdrawal_requests")
+    .select("*")
+    .eq("user_id", currentUser.id)
+    .order("created_at", { ascending: false })
+    .limit(20);
+
+  if (error) { box.innerText = "Error: " + error.message; return; }
+  if (!data || data.length === 0) { box.innerText = "No withdrawal requests yet."; return; }
+
+  box.innerHTML = data.map(function (w) {
+    return '<div class="row">' +
+      "<b>" + money(w.amount) + "</b> • Status: <b class='gold'>" + esc(w.status || "-") + "</b><br>" +
+      esc(w.network || "BEP20") + " • " + esc(w.wallet_address || "-") + "<br>" +
+      esc(niceDate(w.created_at)) +
+      "</div>";
+  }).join("");
+}
+
+async function requestWithdrawal() {
+  const amount = Number(document.getElementById("withdrawAmount").value);
+  const address = document.getElementById("walletAddress").value.trim();
+  const msg = document.getElementById("msg");
+  const btn = document.getElementById("withdrawBtn");
+
+  if (!amount || amount < 60 || amount > 1000) {
+    msg.innerText = "Withdrawal amount must be between 60 and 1000 USDT.";
+    return;
+  }
+  if (address.length < 20) {
+    msg.innerText = "Please enter your correct BEP20 wallet address.";
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerText = "Submitting...";
+
+  const { error } = await supabaseClient.rpc("request_withdrawal", {
+    p_amount: amount,
+    p_wallet_address: address
+  });
+
+  btn.disabled = false;
+  btn.innerText = "Request Withdrawal";
+
+  if (error) {
+    msg.innerText = "Error: " + error.message;
+    return;
+  }
+
+  msg.innerText = "Withdrawal request submitted. Your wallet balance has been held for this request.";
+  document.getElementById("withdrawAmount").value = "";
+  document.getElementById("walletAddress").value = "";
+  await loadReferral();
+}
+
+loadReferral();
 </script>
 </body>
 </html>
