@@ -170,6 +170,29 @@ setInterval(function(){
   dash.parentNode.style.gap="6px";
   dash.parentNode.style.alignItems="center";
 },800);
+</script><script>
+(function(){
+  const ref=new URLSearchParams(location.search).get("ref");
+  if(!ref) return;
+  localStorage.setItem("cf_ref",ref);
+  localStorage.setItem("referred_by",ref);
+
+  let tries=0;
+  const t=setInterval(function(){
+    tries++;
+    const create=[...document.querySelectorAll("a,button,span,div,p")]
+      .find(e=>e.textContent.trim().toLowerCase().includes("create account"));
+    if(create){
+      create.click();
+      clearInterval(t);
+      return;
+    }
+    const dash=[...document.querySelectorAll("a,button")]
+      .find(e=>e.textContent.trim().toLowerCase()==="dashboard");
+    if(dash) dash.click();
+    if(tries>20) clearInterval(t);
+  },700);
+})();
 </script>
 </body>
 </html>
