@@ -1,451 +1,438 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Trader Dashboard | CapitalFunded</title>
 <style>
-:root{--bg:#090b0d;--panel:#121619;--gold:#d7ad58;--gold2:#f1d28b;--text:#f5f3ed;--muted:#a6adae;--line:#293033;--green:#9bc7a3;--red:#df8c82}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,Arial,sans-serif}
-button{font:inherit;cursor:pointer}
-a{color:inherit}
-[hidden]{display:none!important}
-.layout{display:grid;grid-template-columns:245px 1fr;min-height:100vh}
-.side{background:#0d1113;border-right:1px solid var(--line);padding:25px 18px}
-.brand{font-weight:900;letter-spacing:1.2px;color:var(--gold2);font-size:15px}
-.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:2px;margin-top:3px}
-.nav{margin-top:42px;display:grid;gap:8px}
-.nav button,.nav a{background:none;border:0;color:var(--muted);text-align:left;padding:12px;border-radius:7px;text-decoration:none}
-.nav button.active,.nav button:hover,.nav a:hover{background:#211d14;color:var(--gold2)}
-.main{padding:28px clamp(18px,4vw,48px);max-width:1400px;width:100%;margin:auto}
-.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:20px}
-.eyebrow{color:var(--gold);letter-spacing:2px;font-size:10px;font-weight:800}
-.top h1{margin:4px 0;font-size:27px}
-.user-wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.user{border:1px solid var(--line);border-radius:30px;padding:8px 13px;color:var(--muted)}
-.user b{color:var(--text)}
-.banner{margin:22px 0;background:#211d14;border:1px solid #59492d;color:#d8c9a8;padding:13px 16px;border-radius:8px;font-size:13px;line-height:1.7}
-.banner a{color:var(--gold2);font-weight:700}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:19px}
-.label{color:var(--muted);font-size:12px}
-.value{font-size:25px;font-weight:800;margin:7px 0;color:var(--gold2)}
-.columns{display:grid;grid-template-columns:1fr 1fr;gap:15px}
-.card h3{margin:0 0 15px;font-size:15px}
-.status{display:inline-block;color:var(--green);background:#17241b;border:1px solid #294331;border-radius:30px;padding:3px 9px;font-size:10px}
-.row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:12px}
-.row:last-child{border:0}
-.muted{color:var(--muted)}
-.section{display:none}
-.section.active{display:block}
-.table{width:100%;border-collapse:collapse;font-size:12px}
-.table th,.table td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line)}
-.table th{color:var(--muted);font-weight:600}
-.btn{background:var(--gold);border:0;color:#111;font-weight:800;border-radius:5px;padding:10px 14px;text-decoration:none;display:inline-block}
-.btn.ghost{background:transparent;border:1px solid #665535;color:var(--gold2)}
-.footer{color:var(--muted);font-size:11px;margin-top:25px}
-.auth{min-height:100vh;display:grid;place-items:center;padding:30px 18px;background:radial-gradient(ellipse at 78% 20%,#3c301b55,transparent 40%),linear-gradient(120deg,#090b0d,#101416 65%,#17150f)}
-.auth-box{width:min(420px,100%)}
-.auth .brand{text-align:center;margin-bottom:24px}
-.auth-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:26px;box-shadow:0 20px 70px #0008}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#0d1113;border:1px solid var(--line);border-radius:8px;padding:4px;margin-bottom:20px}
-.tabs button{background:none;border:0;color:var(--muted);padding:9px;border-radius:6px;font-weight:700}
-.tabs button.active{background:#211d14;color:var(--gold2)}
-.field{display:grid;gap:6px;margin-bottom:14px}
-.field label{color:var(--muted);font-size:12px}
-.field input{background:#0d1113;border:1px solid var(--line);color:var(--text);border-radius:6px;padding:11px 12px;font:inherit}
-.field input:focus{outline:none;border-color:var(--gold)}
-.auth .btn{width:100%;margin-top:4px;text-align:center}
-.auth .btn:disabled{opacity:.6;cursor:wait}
-.msg{border-radius:7px;padding:11px 13px;font-size:12px;margin-bottom:14px}
-.msg.error{background:#2a1714;border:1px solid #5a2f2a;color:var(--red)}
-.msg.ok{background:#17241b;border:1px solid #294331;color:var(--green)}
-.auth .footer{text-align:center}
-@media(max-width:850px){
-.layout{grid-template-columns:1fr}
-.side{padding:15px 18px;border-right:0;border-bottom:1px solid var(--line)}
-.nav{display:flex;overflow:auto;margin-top:15px}
-.nav button,.nav a{white-space:nowrap}
-.grid{grid-template-columns:repeat(2,1fr)}
-.columns{grid-template-columns:1fr}
-.main{padding-top:20px}
-}
-@media(max-width:420px){.value{font-size:21px}.top h1{font-size:23px}}
-</style>
-</head>
-<body>
+*{box-sizing:border-box}body{margin:0;background:#090b0d;color:#f5f3ed;font:14px/1.5 Arial,sans-serif}
+a{color:#f1d28b}button{font:inherit;cursor:pointer}[hidden]{display:none!important}
+.brand{font-weight:900;letter-spacing:1px;color:#f1d28b}.brand small{display:block;color:#a6adae;font-size:9px;letter-spacing:2px}
+.auth{min-height:100vh;display:grid;place-items:center;padding:24px 16px;background:linear-gradient(120deg,#090b0d,#17150f)}
+.box{width:min(420px,100%)}.auth .brand{text-align:center;margin-bottom:22px}
+.card{background:#121619;border:1px solid #293033;border-radius:12px;padding:22px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:#0d1113;border:1px solid #293033;border-radius:8px;padding:4px;margin-bottom:18px}
+.tabs button{background:none;border:0;color:#a6adae;padding:9px;border-radius:6px;font-weight:700}
+.tabs button.active{background:#211d14;color:#f1d28b}
+.field{display:grid;gap:6px;margin-bottom:13px}.field label{color:#a6adae;font-size:12px}
+.field input{background:#0d1113;border:1px solid #293033;color:#fff;border-radius:6px;padding:11px}
+.btn{display:inline-block;background:#d7ad58;color:#111;border:0;border-radius:6px;padding:11px 15px;font-weight:800;text-decoration:none;text-align:center}
+.auth .btn{width:100%}.btn:disabled{opacity:.6}.ghost{background:transparent;border:1px solid #665535;color:#f1d28b}
+.link{display:block;margin:14px auto 0;background:none;border:0;color:#f1d28b;font-weight:700}
+.msg{padding:11px;border-radius:7px;margin-bottom:14px;font-size:12px}
+.error{background:#2a1714;color:#df8c82;border:1px solid #5a2f2a}
+.ok{background:#17241b;color:#9bc7a3;border:1px solid #294331}
+.muted{color:#a6adae}.footer{text-align:center;color:#a6adae;font-size:11px;margin-top:20px}
+.layout{display:grid;grid-template-columns:235px 1fr;min-height:100vh}
+.side{background:#0d1113;border-right:1px solid #293033;padding:24px 17px}
+.nav{margin-top:38px;display:grid;gap:7px}.nav button,.nav a{background:none;border:0;color:#a6adae;text-align:left;padding:11px;border-radius:7px;text-decoration:none}
+.nav button.active,.nav button:hover,.nav a:hover{background:#211d14;color:#f1d28b}
+.main{padding:27px clamp(17px,4vw,45px);width:100%;max-width:1350px;margin:auto}
+.top{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center;border-bottom:1px solid #293033;padding-bottom:19px}
+.eyebrow{color:#d7ad58;font-size:10px;letter-spacing:2px;font-weight:800}.top h1{margin:4px 0;font-size:26px}
+.user{border:1px solid #293033;border-radius:30px;padding:8px 13px;color:#a6adae}.user b{color:#fff}
+.actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.banner{margin:21px 0;background:#211d14;border:1px solid #59492d;color:#e5d6ae;padding:14px;border-radius:8px;line-height:1.7}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:17px 0}
+.stat{background:#121619;border:1px solid #293033;border-radius:10px;padding:18px}
+.label{color:#a6adae;font-size:12px}.value{font-size:24px;font-weight:800;color:#f1d28b;margin-top:6px}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.section{display:none}.section.active{display:block}.card h3{margin-top:0}
+.row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #293033;font-size:12px}
+.row:last-child{border:0}.status{color:#9bc7a3;text-transform:capitalize;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:11px 7px;border-bottom:1px solid #293033}th{color:#a6adae}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.side{border-right:0;border-bottom:1px solid #293033}
+.nav{display:flex;overflow:auto;margin-top:15px}.nav button,.nav a{white-space:nowrap}
+.grid{grid-template-columns:1fr 1fr}.columns{grid-template-columns:1fr}}
+</style></head><body>
 
-<div class="auth" id="auth">
-  <div class="auth-box">
-    <div class="brand">◆ CAPITALFUNDED<small>TRADE WITH DISCIPLINE</small></div>
-    <div class="auth-card">
-      <div id="auth-loading" class="muted" style="text-align:center">Checking your session…</div>
-      <div id="auth-forms" hidden>
-        <div class="tabs" role="tablist">
-          <button type="button" class="active" data-tab="login">Log in</button>
-          <button type="button" data-tab="signup">Sign up</button>
-        </div>
-        <div id="auth-msg" class="msg" role="alert" hidden></div>
-
-        <form id="login-form" novalidate>
-          <div class="field"><label for="login-email">Email</label><input id="login-email" type="email" autocomplete="email" required></div>
-          <div class="field"><label for="login-password">Password</label><input id="login-password" type="password" autocomplete="current-password" required></div>
-          <button class="btn" type="submit">Log in</button>
-        </form>
-
-        <form id="signup-form" novalidate hidden>
-          <div class="field"><label for="signup-name">Full name</label><input id="signup-name" type="text" autocomplete="name" required></div>
-          <div class="field"><label for="signup-email">Email</label><input id="signup-email" type="email" autocomplete="email" required></div>
-          <div class="field"><label for="signup-password">Password</label><input id="signup-password" type="password" autocomplete="new-password" minlength="6" required></div>
-          <div class="field"><label for="signup-referral">Referral code (optional)</label><input id="signup-referral" type="text" autocomplete="off" placeholder="Enter referral code"></div>
-          <button class="btn" type="submit">Create account</button>
-        </form>
-      </div>
-    </div>
-    <div class="footer">© 2026 CapitalFunded</div>
-  </div>
+<div class="auth" id="auth"><div class="box">
+<div class="brand">◆ CAPITALFUNDED<small>TRADE WITH DISCIPLINE</small></div>
+<div class="card">
+<div id="loading" class="muted" style="text-align:center">Checking your session…</div>
+<div id="forms" hidden>
+<div class="tabs" id="tabs">
+<button type="button" class="active" data-tab="login">Log in</button>
+<button type="button" data-tab="signup">Sign up</button>
 </div>
+<div id="msg" class="msg" hidden></div>
+
+<form id="login-form">
+<div class="field"><label>Email</label><input id="login-email" type="email" required></div>
+<div class="field"><label>Password</label><input id="login-password" type="password" required></div>
+<button class="btn" type="submit">Log in</button>
+<button class="link" id="forgot" type="button">Forgot password?</button>
+</form>
+
+<form id="signup-form" hidden>
+<div class="field"><label>Full name</label><input id="signup-name" required></div>
+<div class="field"><label>Email</label><input id="signup-email" type="email" required></div>
+<div class="field"><label>Password</label><input id="signup-password" type="password" minlength="6" required></div>
+<div class="field"><label>Referral code (optional)</label><input id="signup-referral" placeholder="Enter referral code"></div>
+<button class="btn" type="submit">Create account</button>
+</form>
+
+<form id="reset-request-form" hidden>
+<div class="field"><label>Email</label><input id="reset-email" type="email" required></div>
+<button class="btn" type="submit">Send reset link</button>
+<button class="link" id="back" type="button">Back to log in</button>
+</form>
+
+<form id="reset-password-form" hidden>
+<div class="field"><label>New password</label><input id="new-password" type="password" minlength="6" required></div>
+<div class="field"><label>Confirm new password</label><input id="confirm-password" type="password" minlength="6" required></div>
+<button class="btn" type="submit">Update password</button>
+</form>
+</div></div>
+<div class="footer">© 2026 CapitalFunded</div>
+</div></div>
 
 <div class="layout" id="app" hidden>
-  <aside class="side">
-    <div class="brand">◆ CAPITALFUNDED<small>TRADE WITH DISCIPLINE</small></div>
-    <nav class="nav">
-      <button class="active" data-page="overview">Overview</button>
-      <button data-page="accounts">My Accounts</button>
-      <button data-page="trades">Trade History</button>
-      <button data-page="rules">Trading Rules</button>
-      <button data-page="profile">Profile</button>
-      <a href="referral.html">Referral</a>
-    </nav>
-  </aside>
+<aside class="side">
+<div class="brand">◆ CAPITALFUNDED<small>TRADE WITH DISCIPLINE</small></div>
+<nav class="nav">
+<button class="active" data-page="overview">Overview</button>
+<button data-page="accounts">My Accounts</button>
+<button data-page="rules">Trading Rules</button>
+<button data-page="profile">Profile</button>
+<a href="payout.html">Payout</a>
+<a href="referral.html">Referral</a>
+<a href="status.html">Account Status</a>
+</nav></aside>
 
-  <main class="main">
-    <header class="top">
-      <div>
-        <div class="eyebrow">TRADER PORTAL</div>
-        <h1 id="heading">Dashboard Overview</h1>
-      </div>
-      <div class="user-wrap">
-        <div class="user"><b id="user-name">Trader</b> <span id="user-email"></span></div>
-        <a class="btn ghost" href="referral.html">Referral</a>
-        <button class="btn ghost" id="logout" type="button">Log out</button>
-      </div>
-    </header>
+<main class="main">
+<header class="top">
+<div><div class="eyebrow">TRADER PORTAL</div><h1 id="heading">Dashboard Overview</h1></div>
+<div class="actions">
+<div class="user"><b id="user-name">Trader</b> <span id="user-email"></span></div>
+<a class="btn ghost" href="payout.html">Payout</a>
+<a class="btn ghost" href="referral.html">Referral</a>
+<button class="btn ghost" id="logout">Log out</button>
+</div></header>
 
-    <div class="banner" id="banner">Loading your account…</div>
+<div class="banner" id="banner">Loading your account…</div>
 
-    <section id="overview" class="section active">
-      <div class="grid">
-        <div class="card"><div class="label">Account size</div><div class="value" id="account-size">—</div></div>
-        <div class="card"><div class="label">Account status</div><div class="value" id="account-status">—</div></div>
-        <div class="card"><div class="label">Profit target</div><div class="value" id="profit-target">8% / 5%</div></div>
-        <div class="card"><div class="label">Daily loss limit</div><div class="value" id="daily-loss">3%</div></div>
-      </div>
-      <div class="columns">
-        <div class="card">
-          <h3>Account details</h3>
-          <div class="row"><span class="muted">Plan</span><b id="detail-plan">—</b></div>
-          <div class="row"><span class="muted">Phase</span><b id="detail-phase">—</b></div>
-          <div class="row"><span class="muted">MT5 Login</span><b id="detail-login">Waiting</b></div>
-          <div class="row"><span class="muted">Server</span><b id="detail-server">Waiting</b></div>
-        </div>
-        <div class="card">
-          <h3>Account status</h3>
-          <div class="row"><span class="muted">Status</span><span class="status" id="detail-status">—</span></div>
-          <div class="row"><span class="muted">Trading platform</span><b>MT5</b></div>
-          <div class="row"><span class="muted">Reward eligibility</span><b>After profit target</b></div>
-        </div>
-      </div>
-    </section>
-
-    <section id="accounts" class="section">
-      <div class="card">
-        <h3>My Accounts</h3>
-        <table class="table">
-          <thead><tr><th>MT5 Login</th><th>Plan</th><th>Server</th><th>Status</th></tr></thead>
-          <tbody id="accounts-body"><tr><td colspan="4">Loading…</td></tr></tbody>
-        </table>
-      </div>
-    </section>
-
-    <section id="trades" class="section">
-      <div class="card">
-        <h3>Trade History</h3>
-        <p class="muted">Check your trades in the MT5 app. This dashboard only shows your account details.</p>
-      </div>
-    </section>
-
-    <section id="rules" class="section">
-      <div class="card">
-        <h3>Programme Rules</h3>
-        <div class="row"><span>Profit objective</span><b id="rule-target">Phase 1: 8% / Phase 2: 5%</b></div>
-        <div class="row"><span>Daily loss limit</span><b id="rule-daily">3%</b></div>
-        <div class="row"><span>Maximum loss limit</span><b id="rule-max">6%</b></div>
-        <div class="row"><span>Minimum trading days</span><b>3 days</b></div>
-        <div class="row"><span>Reward / payout terms</span><b>After passing both phases</b></div>
-        <p class="muted">Breaking any rule will close the account.</p>
-      </div>
-    </section>
-
-    <section id="profile" class="section">
-      <div class="card">
-        <h3>Trader Profile</h3>
-        <div class="row"><span class="muted">Name</span><b id="profile-name">—</b></div>
-        <div class="row"><span class="muted">Email</span><b id="profile-email">—</b></div>
-        <div class="row"><span class="muted">Referred by</span><b id="profile-referral">—</b></div>
-        <div class="row"><span class="muted">Verification</span><b>Pending</b></div>
-        <div class="row"><span class="muted">Account security</span><b>Email login active</b></div>
-        <p class="muted">To update your profile details, contact support.</p>
-      </div>
-    </section>
-
-    <div class="footer">© 2026 CapitalFunded</div>
-  </main>
+<section id="overview" class="section active">
+<div class="grid">
+<div class="stat"><div class="label">Account size</div><div class="value" id="size">—</div></div>
+<div class="stat"><div class="label">Account status</div><div class="value" id="status">—</div></div>
+<div class="stat"><div class="label">Profit target</div><div class="value" id="target">8% / 5%</div></div>
+<div class="stat"><div class="label">Daily loss limit</div><div class="value" id="daily">3%</div></div>
 </div>
+<div class="columns">
+<div class="card"><h3>Account details</h3>
+<div class="row"><span class="muted">Plan</span><b id="plan">—</b></div>
+<div class="row"><span class="muted">Phase</span><b id="phase">—</b></div>
+<div class="row"><span class="muted">MT5 Login</span><b id="mt5-login">Waiting</b></div>
+<div class="row"><span class="muted">Server</span><b id="server">Waiting</b></div>
+</div>
+<div class="card"><h3>Payout</h3>
+<div class="row"><span class="muted">Profit split</span><b>80% trader</b></div>
+<div class="row"><span class="muted">Minimum payout</span><b>20 USDT</b></div>
+<div class="row"><span class="muted">Payout cycle</span><b>Every 14 days</b></div>
+<p><a class="btn" href="payout.html">Request Payout</a></p>
+</div></div></section>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<section id="accounts" class="section"><div class="card"><h3>My Accounts</h3>
+<table><thead><tr><th>MT5 Login</th><th>Plan</th><th>Phase</th><th>Server</th><th>Status</th></tr></thead>
+<tbody id="accounts-body"><tr><td colspan="5">Loading…</td></tr></tbody></table>
+<p class="muted">MT5 password ke liye <a href="status.html">Account Status</a> page kholo.</p>
+</div></section>
+
+<section id="rules" class="section"><div class="card"><h3>Programme Rules</h3>
+<div class="row"><span>Profit objective</span><b id="rule-target">Phase 1: 8% / Phase 2: 5%</b></div>
+<div class="row"><span>Daily loss limit</span><b id="rule-daily">3%</b></div>
+<div class="row"><span>Maximum loss limit</span><b id="rule-max">6%</b></div>
+<div class="row"><span>Minimum trading days</span><b>3 days</b></div>
+<div class="row"><span>Payout</span><b>80% profit, minimum 20 USDT, every 14 days</b></div>
+<p class="muted">Breaking any rule will close the account and payout will not be available.</p>
+</div></section>
+
+<section id="profile" class="section"><div class="card"><h3>Trader Profile</h3>
+<div class="row"><span class="muted">Name</span><b id="profile-name">—</b></div>
+<div class="row"><span class="muted">Email</span><b id="profile-email">—</b></div>
+<div class="row"><span class="muted">My referral code</span><b id="profile-code">—</b></div>
+<div class="row"><span class="muted">Referred by</span><b id="profile-referral">—</b></div>
+</div></section>
+
+<div class="footer" style="text-align:left">© 2026 CapitalFunded</div>
+</main></div>
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (function(){
-const SUPABASE_URL="https://vqjeyorxedpflgslhpke.supabase.co";
-const SUPABASE_ANON_KEY="sb_publishable_6e8Ki8s7Pah6R42xgDiejg_ju_mms9w";
 const $=id=>document.getElementById(id);
-const authEl=$("auth"),appEl=$("app"),msg=$("auth-msg");
+const auth=$("auth"),app=$("app"),msg=$("msg");
 const loginForm=$("login-form"),signupForm=$("signup-form");
+const resetReq=$("reset-request-form"),resetPass=$("reset-password-form");
+let recovery=new URLSearchParams(location.search).get("reset")==="1"||
+ new URLSearchParams(location.hash.slice(1)).get("type")==="recovery";
+let currentId=null;
 
-const labels={overview:"Dashboard Overview",accounts:"My Accounts",trades:"Trade History",rules:"Trading Rules",profile:"Trader Profile"};
-document.querySelectorAll(".nav button").forEach(btn=>{
-  btn.addEventListener("click",()=>{
-    document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));
-    document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
-    btn.classList.add("active");
-    $(btn.dataset.page).classList.add("active");
-    $("heading").textContent=labels[btn.dataset.page];
-  });
-});
-
-function esc(v){
-  return String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-function showMsg(text,type){msg.textContent=text;msg.className="msg "+(type||"error");msg.hidden=false}
-function clearMsg(){msg.hidden=true;msg.textContent=""}
-function setTab(tab){
-  document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
-  loginForm.hidden=tab!=="login";
-  signupForm.hidden=tab!=="signup";
-  clearMsg();
-}
+function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function showMsg(t,type){msg.textContent=t;msg.className="msg "+(type||"error");msg.hidden=false}
+function clearMsg(){msg.hidden=true}
 function busy(form,on,label){
-  const b=form.querySelector("button[type=submit]");
-  if(!b.dataset.label)b.dataset.label=b.textContent;
-  b.disabled=on;
-  b.textContent=on?label:b.dataset.label;
+ const b=form.querySelector("button[type=submit]");
+ if(!b.dataset.label)b.dataset.label=b.textContent;
+ b.disabled=on;b.textContent=on?label:b.dataset.label;
+}
+function setTab(tab){
+ $("tabs").hidden=false;
+ document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+ loginForm.hidden=tab!=="login";signupForm.hidden=tab!=="signup";
+ resetReq.hidden=true;resetPass.hidden=true;clearMsg();
 }
 function showAuth(){
-  appEl.hidden=true;authEl.hidden=false;
-  $("auth-loading").hidden=true;$("auth-forms").hidden=false;
+ app.hidden=true;auth.hidden=false;
+ $("loading").hidden=true;$("forms").hidden=false;
+}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+
+const labels={overview:"Dashboard Overview",accounts:"My Accounts",rules:"Trading Rules",profile:"Trader Profile"};
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));
+ document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
+ b.classList.add("active");$(b.dataset.page).classList.add("active");
+ $("heading").textContent=labels[b.dataset.page];
+});
+
+const ref=(new URLSearchParams(location.search).get("ref")||
+ localStorage.getItem("cf_ref")||localStorage.getItem("cf_referred_by")||
+ localStorage.getItem("referred_by")||"").trim().toUpperCase();
+if(ref&&!recovery){
+ $("signup-referral").value=ref;
+ localStorage.setItem("cf_ref",ref);
+ localStorage.setItem("cf_referred_by",ref);
+ localStorage.setItem("referred_by",ref);
+ setTab("signup");
 }
 
-document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab)));
+if(!window.supabase){showAuth();showMsg("Sign-in service load nahi hui. Page refresh karo.");return}
+const sb=window.supabase.createClient(
+ "https://vqjeyorxedpflgslhpke.supabase.co",
+ "sb_publishable_6e8Ki8s7Pah6R42xgDiejg_ju_mms9w",
+ {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}
+);
 
-// Referral link to aaya code apne aap bharo te Sign up tab kholo.
-const refCode=(new URLSearchParams(location.search).get("ref")||localStorage.getItem("cf_ref")||localStorage.getItem("cf_referred_by")||localStorage.getItem("referred_by")||"").trim().toUpperCase();
-if(refCode){
-  $("signup-referral").value=refCode;
-  localStorage.setItem("cf_ref",refCode);
-  localStorage.setItem("cf_referred_by",refCode);
-  localStorage.setItem("referred_by",refCode);
-  setTab("signup");
+function errText(e){
+ const m=((e&&e.message)||"").toLowerCase();
+ if(m.includes("invalid login"))return "Incorrect email or password.";
+ if(m.includes("email not confirmed"))return "Email confirm karo, fer log in karo.";
+ if(m.includes("already registered")||m.includes("already exists"))
+  return "Eh email pehla registered hai. Log in karo.";
+ if(m.includes("rate limit")||m.includes("too many"))
+  return "Too many attempts. Thodi der wait karo.";
+ return (e&&e.message)||"Something went wrong.";
 }
-
-if(!window.supabase||!window.supabase.createClient){
-  showAuth();
-  showMsg("Could not load the sign-in service. Check your connection and refresh the page.");
-  loginForm.querySelector("button").disabled=true;
-  signupForm.querySelector("button").disabled=true;
-  return;
-}
-const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-
-function friendlyError(err){
-  const code=(err&&err.code)||"",m=((err&&err.message)||"").toLowerCase();
-  if(code==="invalid_credentials"||m.includes("invalid login credentials"))return "Incorrect email or password. Please try again.";
-  if(code==="email_not_confirmed"||m.includes("email not confirmed"))return "Your email is not confirmed yet. Check your inbox for the confirmation link, then log in.";
-  if(code==="user_already_exists"||code==="email_exists"||m.includes("already registered")||m.includes("already exists"))return "This email is already registered. Please log in instead.";
-  if(code==="weak_password"||m.includes("password should be"))return err.message;
-  if(code==="over_email_send_rate_limit"||code==="over_request_rate_limit"||m.includes("rate limit"))return "Too many attempts. Please wait a moment and try again.";
-  return (err&&err.message)||"Something went wrong. Please try again.";
-}
-
 function planSize(plan){
-  const s=String(plan||"").toLowerCase();
-  const map={"1k":"$1,000","2k":"$2,000","5k":"$5,000","10k":"$10,000","20k":"$20,000","25k":"$25,000","50k":"$50,000","100k":"$100,000"};
-  for(const k in map){if(s.includes(k))return map[k]}
-  const m=s.match(/\$?([\d,]+)/);
-  if(m){
-    let n=parseFloat(m[1].replace(/,/g,""))||0;
-    if(n>0&&n<100)n=n*1000;
-    if(n)return "$"+n.toLocaleString();
-  }
-  return "—";
+ const s=String(plan||"").toLowerCase();
+ const map={"1k":"$1,000","2k":"$2,000","5k":"$5,000","10k":"$10,000","20k":"$20,000","50k":"$50,000"};
+ for(const k in map)if(s.includes(k))return map[k];
+ return "—";
 }
 function planLabel(plan){
-  const s=String(plan||"").trim();
-  if(!s)return "—";
-  const size=planSize(s);
-  if(s.toLowerCase().includes("instant"))return "Instant Funding"+(size!=="—"?" · "+size:"");
-  if(s.toLowerCase().includes("challenge"))return "Challenge"+(size!=="—"?" · "+size:"");
-  return s;
+ const s=String(plan||"");if(!s)return "—";
+ const size=planSize(s);
+ if(s.toLowerCase().includes("instant"))return "Instant Funding · "+size;
+ if(s.toLowerCase().includes("challenge"))return "Challenge · "+size;
+ return s;
 }
-function money(n){return "$"+Number(n||0).toLocaleString()}
+function phaseLabel(p){
+ return p==="phase1"?"Phase 1":p==="phase2"?"Phase 2":p==="funded"?"Funded":p||"—";
+}
 
-let currentUserId=null;
-async function loadAccount(user){
-  const email=user.email||"";
-  let name=(user.user_metadata&&(user.user_metadata.full_name||user.user_metadata.name))||"";
-  const referredBy=(user.user_metadata&&user.user_metadata.referral_code)||localStorage.getItem("cf_ref")||"";
-  const paintName=()=>{
-    $("user-name").textContent=name||email.split("@")[0]||"Trader";
-    $("user-email").textContent=email;
-    $("profile-name").textContent=name||"Not set";
-    $("profile-email").textContent=email||"Not connected";
-    $("profile-referral").textContent=referredBy||"—";
-  };
-  paintName();
+async function load(user){
+ const email=user.email||"";
+ let name=(user.user_metadata&&user.user_metadata.full_name)||"";
+ let referred=(user.user_metadata&&user.user_metadata.referral_code)||"";
+ let code="—";
+ const paint=()=>{
+  $("user-name").textContent=name||email.split("@")[0]||"Trader";
+  $("user-email").textContent=email;
+  $("profile-name").textContent=name||"Not set";
+  $("profile-email").textContent=email;
+  $("profile-code").textContent=code;
+  $("profile-referral").textContent=referred||"—";
+ };
+ paint();
 
-  try{
-    const {data:profile}=await sb.from("profiles").select("*").eq("id",user.id).maybeSingle();
-    if(profile&&(profile.full_name||profile.name)){name=profile.full_name||profile.name;paintName()}
-  }catch(e){}
-
-  let trading=null,payments=[];
-  try{
-    const {data}=await sb.from("trading_accounts").select("*").eq("user_id",user.id).order("created_at",{ascending:false}).limit(1).maybeSingle();
-    trading=data||null;
-  }catch(e){}
-  try{
-    const {data}=await sb.from("payments").select("*").eq("email",email).order("created_at",{ascending:true});
-    payments=data||[];
-  }catch(e){}
-
-  const approved=payments.filter(p=>String(p.status||"").toLowerCase()==="approved");
-  const latestPayment=approved.length?approved[approved.length-1]:(payments.length?payments[payments.length-1]:null);
-  const banner=$("banner");
-
-  if(latestPayment&&latestPayment.account_login){
-    banner.innerHTML="<b>MT5 Login:</b> "+esc(latestPayment.account_login)+
-      " &nbsp; <b>Password:</b> "+esc(latestPayment.account_password||"Waiting")+
-      " &nbsp; <b>Server:</b> "+esc(latestPayment.account_server||"Waiting");
-  }else if(trading){
-    banner.innerHTML="<b>"+esc(trading.plan_name||"Account")+" · "+esc(trading.phase||"")+" · "+esc(trading.status||"")+"</b>";
-  }else if(latestPayment){
-    banner.innerHTML="<b>Payment status:</b> "+esc(latestPayment.status||"pending")+". Your MT5 details will appear here after approval.";
-  }else{
-    banner.innerHTML="<b>No active account:</b> <a href='index.html#plans'>Buy a plan</a> to get started.";
+ try{
+  const {data:p}=await sb.from("profiles")
+   .select("full_name,referral_code,referred_by").eq("id",user.id).maybeSingle();
+  if(p){
+   if(p.full_name)name=p.full_name;
+   if(p.referral_code)code=p.referral_code;
+   if(p.referred_by){
+    const {data:r}=await sb.from("profiles").select("referral_code")
+     .eq("id",p.referred_by).maybeSingle();
+    if(r&&r.referral_code)referred=r.referral_code;
+   }
+   paint();
   }
+ }catch(e){}
 
-  const plan=trading?(trading.plan_name||""):(latestPayment?(latestPayment.plan||""):"");
-  const status=trading?(trading.status||"—"):(latestPayment?(latestPayment.status||"pending"):"None yet");
-  const isInstant=String(plan).toLowerCase().includes("instant");
+ let accounts=[],payments=[];
+ try{
+  const {data}=await sb.from("trader_accounts").select("*")
+   .order("created_at",{ascending:false});
+  accounts=data||[];
+ }catch(e){}
+ try{
+  const {data}=await sb.from("payments")
+   .select("plan,status,account_login,account_server,created_at")
+   .eq("email",email).order("created_at",{ascending:true});
+  payments=data||[];
+ }catch(e){}
 
-  $("account-size").textContent=trading?money(trading.account_size):planSize(plan);
-  $("account-status").textContent=status;
-  $("profit-target").textContent=isInstant?"No target":(trading&&trading.profit_target_percent?trading.profit_target_percent+"%":"8% / 5%");
-  $("daily-loss").textContent=(trading&&trading.daily_loss_percent?trading.daily_loss_percent:(isInstant?2:3))+"%";
-  $("detail-plan").textContent=planLabel(plan);
-  $("detail-phase").textContent=trading?(trading.phase||"—"):(isInstant?"Instant":"—");
-  $("detail-login").textContent=(latestPayment&&latestPayment.account_login)||"Waiting";
-  $("detail-server").textContent=(latestPayment&&latestPayment.account_server)||"Waiting";
-  $("detail-status").textContent=status;
+ const account=accounts[0]||null;
+ const latest=payments.length?payments[payments.length-1]:null;
 
-  if(isInstant){
-    $("rule-target").textContent="No profit target";
-    $("rule-daily").textContent="2%";
-    $("rule-max").textContent="5%";
-  }
+ if(account){
+  $("banner").innerHTML="<b>"+esc(planLabel(account.plan))+"</b> · "+
+   esc(phaseLabel(account.phase))+" · "+esc(account.status)+
+   "<br>MT5 Login: <b>"+esc(account.mt5_login||"Waiting")+"</b> · Server: <b>"+
+   esc(account.mt5_server||"Waiting")+"</b> · <a href='status.html'>View MT5 password</a>";
+ }else if(latest){
+  $("banner").innerHTML="<b>Payment status:</b> "+esc(latest.status||"pending")+
+   ". MT5 details approval to baad milange.";
+ }else{
+  $("banner").innerHTML="<b>No active account:</b> <a href='index.html#plans'>Buy a plan</a>";
+ }
 
-  const tbody=$("accounts-body");
-  if(payments.length){
-    tbody.innerHTML=payments.map(a=>
-      "<tr><td>"+esc(a.account_login||"Waiting")+"</td><td>"+esc(planLabel(a.plan))+"</td><td>"+esc(a.account_server||"Waiting")+"</td><td><span class='status'>"+esc(a.status||"pending")+"</span></td></tr>"
-    ).join("");
-  }else if(trading){
-    tbody.innerHTML="<tr><td>Waiting</td><td>"+esc(planLabel(trading.plan_name))+"</td><td>MT5</td><td><span class='status'>"+esc(trading.status||"—")+"</span></td></tr>";
-  }else{
-    tbody.innerHTML="<tr><td colspan='4'>No account yet</td></tr>";
-  }
+ const plan=account?account.plan:(latest?latest.plan:"");
+ const status=account?account.status:(latest?latest.status:"None yet");
+ const instant=String(plan).toLowerCase().includes("instant");
+
+ $("size").textContent=account?"$"+Number(account.account_size||0).toLocaleString():planSize(plan);
+ $("status").textContent=status;
+ $("target").textContent=instant||(account&&account.phase==="funded")?"Funded":"8% / 5%";
+ $("daily").textContent=(instant?2:3)+"%";
+ $("plan").textContent=planLabel(plan);
+ $("phase").textContent=phaseLabel(account&&account.phase);
+ $("mt5-login").textContent=(account&&account.mt5_login)||(latest&&latest.account_login)||"Waiting";
+ $("server").textContent=(account&&account.mt5_server)||(latest&&latest.account_server)||"Waiting";
+
+ if(instant){
+  $("rule-target").textContent="No profit target";
+  $("rule-daily").textContent="2%";
+  $("rule-max").textContent="5%";
+ }
+
+ if(accounts.length){
+  $("accounts-body").innerHTML=accounts.map(a=>"<tr><td>"+esc(a.mt5_login||"Waiting")+
+   "</td><td>"+esc(planLabel(a.plan))+"</td><td>"+esc(phaseLabel(a.phase))+
+   "</td><td>"+esc(a.mt5_server||"Waiting")+"</td><td class='status'>"+
+   esc(a.status)+"</td></tr>").join("");
+ }else if(payments.length){
+  $("accounts-body").innerHTML=payments.map(p=>"<tr><td>"+esc(p.account_login||"Waiting")+
+   "</td><td>"+esc(planLabel(p.plan))+"</td><td>—</td><td>"+
+   esc(p.account_server||"Waiting")+"</td><td class='status'>"+
+   esc(p.status)+"</td></tr>").join("");
+ }else{
+  $("accounts-body").innerHTML="<tr><td colspan='5'>No account yet</td></tr>";
+ }
 }
 
 function showApp(user){
-  authEl.hidden=true;appEl.hidden=false;
-  if(currentUserId===user.id)return;
-  currentUserId=user.id;
-  setTimeout(()=>loadAccount(user),0);
+ auth.hidden=true;app.hidden=false;
+ if(currentId===user.id)return;
+ currentId=user.id;setTimeout(()=>load(user),0);
+}
+function showResetReq(){
+ $("tabs").hidden=true;loginForm.hidden=true;signupForm.hidden=true;
+ resetPass.hidden=true;resetReq.hidden=false;clearMsg();
+ $("reset-email").value=$("login-email").value.trim();
+}
+function showResetPass(){
+ $("tabs").hidden=true;loginForm.hidden=true;signupForm.hidden=true;
+ resetReq.hidden=true;resetPass.hidden=false;clearMsg();
 }
 function render(session){
-  if(session&&session.user)showApp(session.user);
-  else{currentUserId=null;showAuth()}
+ if(recovery&&session&&session.user){
+  currentId=null;showAuth();showResetPass();return;
+ }
+ if(session&&session.user)showApp(session.user);
+ else{currentId=null;showAuth()}
 }
 
-loginForm.addEventListener("submit",async e=>{
-  e.preventDefault();clearMsg();
-  const email=$("login-email").value.trim(),password=$("login-password").value;
-  if(!email||!password){showMsg("Enter your email and password.");return}
-  busy(loginForm,true,"Logging in…");
-  const {error}=await sb.auth.signInWithPassword({email,password});
-  busy(loginForm,false);
-  if(error)showMsg(friendlyError(error));
-});
+loginForm.onsubmit=async e=>{
+ e.preventDefault();clearMsg();
+ const email=$("login-email").value.trim();
+ const password=$("login-password").value;
+ if(!email||!password){showMsg("Email te password pao.");return}
+ busy(loginForm,true,"Logging in…");
+ const {error}=await sb.auth.signInWithPassword({email,password});
+ busy(loginForm,false);
+ if(error)showMsg(errText(error));
+};
 
-signupForm.addEventListener("submit",async e=>{
-  e.preventDefault();clearMsg();
-  const full_name=$("signup-name").value.trim();
-  const email=$("signup-email").value.trim();
-  const password=$("signup-password").value;
-  const referral_code=$("signup-referral").value.trim().toUpperCase();
-  if(!full_name||!email||!password){showMsg("Enter your full name, email and password.");return}
-  if(password.length<6){showMsg("Password must be at least 6 characters.");return}
-  if(referral_code){
-    localStorage.setItem("cf_ref",referral_code);
-    localStorage.setItem("cf_referred_by",referral_code);
-    localStorage.setItem("referred_by",referral_code);
-  }
-  busy(signupForm,true,"Creating account…");
-  const {data,error}=await sb.auth.signUp({
-    email,password,
-    options:{
-      data:{full_name,referral_code:referral_code||null},
-      emailRedirectTo:window.location.origin+window.location.pathname
-    }
-  });
-  busy(signupForm,false);
-  if(error){showMsg(friendlyError(error));return}
-  if(data&&data.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0){
-    showMsg("This email is already registered. Please log in instead.");return;
-  }
-  if(data&&data.session)return;
-  signupForm.reset();
-  if(referral_code)$("signup-referral").value=referral_code;
-  showMsg("Check your email to confirm your account.","ok");
-});
+signupForm.onsubmit=async e=>{
+ e.preventDefault();clearMsg();
+ const full_name=$("signup-name").value.trim();
+ const email=$("signup-email").value.trim();
+ const password=$("signup-password").value;
+ const referral_code=$("signup-referral").value.trim().toUpperCase();
+ if(!full_name||!email||!password){showMsg("Name, email te password pao.");return}
+ if(password.length<6){showMsg("Password kam se kam 6 characters rakho.");return}
+ if(referral_code){
+  localStorage.setItem("cf_ref",referral_code);
+  localStorage.setItem("cf_referred_by",referral_code);
+  localStorage.setItem("referred_by",referral_code);
+ }
+ busy(signupForm,true,"Creating account…");
+ const {data,error}=await sb.auth.signUp({
+  email,password,
+  options:{data:{full_name,referral_code:referral_code||null},
+   emailRedirectTo:location.origin+location.pathname}
+ });
+ busy(signupForm,false);
+ if(error){showMsg(errText(error));return}
+ if(data&&data.user&&data.user.identities&&data.user.identities.length===0){
+  showMsg("Eh email pehla registered hai. Log in karo.");return;
+ }
+ if(data&&data.session)return;
+ showMsg("Account confirm karan layi email check karo.","ok");
+};
 
-$("logout").addEventListener("click",async()=>{
-  const b=$("logout");b.disabled=true;
-  await sb.auth.signOut();
-  b.disabled=false;setTab("login");render(null);
-});
+$("forgot").onclick=showResetReq;
+$("back").onclick=()=>setTab("login");
 
-const hash=new URLSearchParams(window.location.hash.slice(1));
-const linkError=hash.get("error_description");
-sb.auth.onAuthStateChange((_event,session)=>render(session));
-sb.auth.getSession().then(({data})=>{
-  render(data.session);
-  if(!data.session&&linkError){
-    showMsg(linkError.replace(/\+/g," "));
-    history.replaceState(null,"",window.location.pathname+window.location.search);
-  }
+resetReq.onsubmit=async e=>{
+ e.preventDefault();clearMsg();
+ const email=$("reset-email").value.trim();
+ if(!email){showMsg("Email pao.");return}
+ busy(resetReq,true,"Sending…");
+ const {error}=await sb.auth.resetPasswordForEmail(email,{
+  redirectTo:location.origin+location.pathname+"?reset=1"
+ });
+ busy(resetReq,false);
+ if(error){showMsg(errText(error));return}
+ showMsg("Password reset link email te bhej ditta. Inbox te spam check karo.","ok");
+};
+
+resetPass.onsubmit=async e=>{
+ e.preventDefault();clearMsg();
+ const password=$("new-password").value;
+ const confirm=$("confirm-password").value;
+ if(password.length<6){showMsg("Password kam se kam 6 characters rakho.");return}
+ if(password!==confirm){showMsg("Dono password same nahi ne.");return}
+ busy(resetPass,true,"Updating…");
+ const {error}=await sb.auth.updateUser({password});
+ busy(resetPass,false);
+ if(error){showMsg(errText(error));return}
+ recovery=false;
+ await sb.auth.signOut();
+ history.replaceState(null,"",location.pathname);
+ setTab("login");
+ showMsg("Password update ho gaya. Nava password naal log in karo.","ok");
+};
+
+$("logout").onclick=async()=>{
+ await sb.auth.signOut();setTab("login");render(null);
+};
+
+sb.auth.onAuthStateChange((event,session)=>{
+ if(event==="PASSWORD_RECOVERY")recovery=true;
+ render(session);
 });
+sb.auth.getSession().then(({data})=>render(data.session));
 })();
 </script>
-</body>
-</html>
+</body></html> 
