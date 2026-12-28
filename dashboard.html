@@ -1,80 +1,270 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Trader Dashboard | Capital Commander</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trader Dashboard | CapitalFunded</title>
 <style>
-:root{--bg:#090b0d;--panel:#121619;--panel2:#171d20;--gold:#d7ad58;--gold2:#f1d28b;--text:#f5f3ed;--muted:#a6adae;--line:#293033;--green:#9bc7a3;--red:#df8c82}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,Arial,sans-serif}button{font:inherit;cursor:pointer}.layout{display:grid;grid-template-columns:245px 1fr;min-height:100vh}.side{background:#0d1113;border-right:1px solid var(--line);padding:25px 18px}.brand{font-weight:900;letter-spacing:1.2px;color:var(--gold2);font-size:15px}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:2px}.nav{margin-top:42px;display:grid;gap:8px}.nav button{background:none;border:0;color:var(--muted);text-align:left;padding:12px;border-radius:7px}.nav button.active,.nav button:hover{background:#211d14;color:var(--gold2)}.side-note{position:sticky;top:85vh;color:var(--muted);font-size:11px;margin-top:70px}.main{padding:28px clamp(18px,4vw,48px);max-width:1400px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:20px}.eyebrow{color:var(--gold);letter-spacing:2px;font-size:10px;font-weight:800}.top h1{margin:4px 0;font-size:27px}.user{border:1px solid var(--line);border-radius:30px;padding:8px 13px;color:var(--muted)}.banner{margin:22px 0;background:#211d14;border:1px solid #59492d;color:#d8c9a8;padding:13px 16px;border-radius:8px;font-size:12px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:19px}.label{color:var(--muted);font-size:12px}.value{font-size:25px;font-weight:800;margin:7px 0;color:var(--gold2)}.delta{font-size:11px;color:var(--green)}.columns{display:grid;grid-template-columns:1.5fr 1fr;gap:15px}.card h3{margin:0 0 15px;font-size:15px}.chart{height:180px;background:repeating-linear-gradient(to bottom,transparent 0 43px,#273033 44px);border-bottom:1px solid var(--line);display:flex;align-items:end;gap:7px;padding:10px}.bar{flex:1;background:linear-gradient(#d7ad58,#7d6231);border-radius:4px 4px 0 0;opacity:.85}.status{display:inline-block;color:var(--green);background:#17241b;border:1px solid #294331;border-radius:30px;padding:3px 9px;font-size:10px}.rows{display:grid;gap:0}.row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:12px}.row:last-child{border:0}.muted{color:var(--muted)}.section{display:none}.section.active{display:block}.table{width:100%;border-collapse:collapse;font-size:12px}.table th,.table td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line)}.table th{color:var(--muted);font-weight:600}.pill{color:var(--gold2);border:1px solid #59492d;border-radius:30px;padding:3px 8px;font-size:10px}.btn{background:var(--gold);border:0;color:#111;font-weight:800;border-radius:5px;padding:10px 14px}.footer{color:var(--muted);font-size:10px;margin-top:25px}.mobile-menu{display:none}
-[hidden]{display:none!important}.user-wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.user b{color:var(--text);font-weight:700}.user span{margin-left:8px}.btn.ghost{background:transparent;border:1px solid #665535;color:var(--gold2)}.btn.ghost:hover{border-color:var(--gold)}
-.auth{min-height:100vh;display:grid;place-items:center;padding:30px 18px;background:radial-gradient(ellipse at 78% 20%,#3c301b55,transparent 40%),linear-gradient(120deg,#090b0d,#101416 65%,#17150f)}.auth-box{width:min(420px,100%)}.auth .brand{text-align:center;margin-bottom:24px}.auth-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:26px;box-shadow:0 20px 70px #0008}.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#0d1113;border:1px solid var(--line);border-radius:8px;padding:4px;margin-bottom:20px}.tabs button{background:none;border:0;color:var(--muted);padding:9px;border-radius:6px;font-weight:700}.tabs button.active{background:#211d14;color:var(--gold2)}.field{display:grid;gap:6px;margin-bottom:14px}.field label{color:var(--muted);font-size:12px}.field input{background:#0d1113;border:1px solid var(--line);color:var(--text);border-radius:6px;padding:11px 12px;font:inherit}.field input:focus{outline:none;border-color:var(--gold)}.auth .btn{width:100%;margin-top:4px}.auth .btn:disabled{opacity:.6;cursor:wait}.msg{border-radius:7px;padding:11px 13px;font-size:12px;margin-bottom:14px}.msg.error{background:#2a1714;border:1px solid #5a2f2a;color:var(--red)}.msg.ok{background:#17241b;border:1px solid #294331;color:var(--green)}.auth .footer{text-align:center}
-@media(max-width:850px){.layout{grid-template-columns:1fr}.side{padding:15px 18px;border-right:0;border-bottom:1px solid var(--line)}.nav{display:flex;overflow:auto;margin-top:15px}.nav button{white-space:nowrap}.side-note{display:none}.grid{grid-template-columns:repeat(2,1fr)}.columns{grid-template-columns:1fr}.main{padding-top:20px}}
-@media(max-width:420px){.grid{grid-template-columns:1fr 1fr}.value{font-size:21px}.top h1{font-size:23px}}
-</style></head>
+:root{--bg:#090b0d;--panel:#121619;--gold:#d7ad58;--gold2:#f1d28b;--text:#f5f3ed;--muted:#a6adae;--line:#293033;--green:#9bc7a3;--red:#df8c82}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,Arial,sans-serif}
+button{font:inherit;cursor:pointer}
+a{color:inherit}
+[hidden]{display:none!important}
+.layout{display:grid;grid-template-columns:245px 1fr;min-height:100vh}
+.side{background:#0d1113;border-right:1px solid var(--line);padding:25px 18px}
+.brand{font-weight:900;letter-spacing:1.2px;color:var(--gold2);font-size:15px}
+.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:2px;margin-top:3px}
+.nav{margin-top:42px;display:grid;gap:8px}
+.nav button,.nav a{background:none;border:0;color:var(--muted);text-align:left;padding:12px;border-radius:7px;text-decoration:none}
+.nav button.active,.nav button:hover,.nav a:hover{background:#211d14;color:var(--gold2)}
+.main{padding:28px clamp(18px,4vw,48px);max-width:1400px;width:100%;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:20px}
+.eyebrow{color:var(--gold);letter-spacing:2px;font-size:10px;font-weight:800}
+.top h1{margin:4px 0;font-size:27px}
+.user-wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.user{border:1px solid var(--line);border-radius:30px;padding:8px 13px;color:var(--muted)}
+.user b{color:var(--text)}
+.banner{margin:22px 0;background:#211d14;border:1px solid #59492d;color:#d8c9a8;padding:13px 16px;border-radius:8px;font-size:13px;line-height:1.7}
+.banner a{color:var(--gold2);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:19px}
+.label{color:var(--muted);font-size:12px}
+.value{font-size:25px;font-weight:800;margin:7px 0;color:var(--gold2)}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.card h3{margin:0 0 15px;font-size:15px}
+.status{display:inline-block;color:var(--green);background:#17241b;border:1px solid #294331;border-radius:30px;padding:3px 9px;font-size:10px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:12px}
+.row:last-child{border:0}
+.muted{color:var(--muted)}
+.section{display:none}
+.section.active{display:block}
+.table{width:100%;border-collapse:collapse;font-size:12px}
+.table th,.table td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line)}
+.table th{color:var(--muted);font-weight:600}
+.btn{background:var(--gold);border:0;color:#111;font-weight:800;border-radius:5px;padding:10px 14px;text-decoration:none;display:inline-block}
+.btn.ghost{background:transparent;border:1px solid #665535;color:var(--gold2)}
+.footer{color:var(--muted);font-size:11px;margin-top:25px}
+.auth{min-height:100vh;display:grid;place-items:center;padding:30px 18px;background:radial-gradient(ellipse at 78% 20%,#3c301b55,transparent 40%),linear-gradient(120deg,#090b0d,#101416 65%,#17150f)}
+.auth-box{width:min(420px,100%)}
+.auth .brand{text-align:center;margin-bottom:24px}
+.auth-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:26px;box-shadow:0 20px 70px #0008}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#0d1113;border:1px solid var(--line);border-radius:8px;padding:4px;margin-bottom:20px}
+.tabs button{background:none;border:0;color:var(--muted);padding:9px;border-radius:6px;font-weight:700}
+.tabs button.active{background:#211d14;color:var(--gold2)}
+.field{display:grid;gap:6px;margin-bottom:14px}
+.field label{color:var(--muted);font-size:12px}
+.field input{background:#0d1113;border:1px solid var(--line);color:var(--text);border-radius:6px;padding:11px 12px;font:inherit}
+.field input:focus{outline:none;border-color:var(--gold)}
+.auth .btn{width:100%;margin-top:4px;text-align:center}
+.auth .btn:disabled{opacity:.6;cursor:wait}
+.msg{border-radius:7px;padding:11px 13px;font-size:12px;margin-bottom:14px}
+.msg.error{background:#2a1714;border:1px solid #5a2f2a;color:var(--red)}
+.msg.ok{background:#17241b;border:1px solid #294331;color:var(--green)}
+.auth .footer{text-align:center}
+@media(max-width:850px){
+.layout{grid-template-columns:1fr}
+.side{padding:15px 18px;border-right:0;border-bottom:1px solid var(--line)}
+.nav{display:flex;overflow:auto;margin-top:15px}
+.nav button,.nav a{white-space:nowrap}
+.grid{grid-template-columns:repeat(2,1fr)}
+.columns{grid-template-columns:1fr}
+.main{padding-top:20px}
+}
+@media(max-width:420px){.value{font-size:21px}.top h1{font-size:23px}}
+</style>
+</head>
 <body>
+
 <div class="auth" id="auth">
-<div class="auth-box">
-<div class="brand">◆ CAPITAL COMMANDER<small>TRADE WITH DISCIPLINE</small></div>
-<div class="auth-card">
-<div id="auth-loading" class="muted" style="text-align:center">Checking your session…</div>
-<div id="auth-forms" hidden>
-<div class="tabs" role="tablist"><button type="button" class="active" data-tab="login">Log in</button><button type="button" data-tab="signup">Sign up</button></div>
-<div id="auth-msg" class="msg" role="alert" hidden></div>
-<form id="login-form" novalidate>
-<div class="field"><label for="login-email">Email</label><input id="login-email" type="email" autocomplete="email" required></div>
-<div class="field"><label for="login-password">Password</label><input id="login-password" type="password" autocomplete="current-password" required></div>
-<button class="btn" type="submit">Log in</button>
-</form>
-<form id="signup-form" novalidate hidden>
-<div class="field"><label for="signup-name">Full name</label><input id="signup-name" type="text" autocomplete="name" required></div>
-<div class="field"><label for="signup-email">Email</label><input id="signup-email" type="email" autocomplete="email" required></div>
-<div class="field"><label for="signup-password">Password</label><input id="signup-password" type="password" autocomplete="new-password" minlength="6" required></div>
-<button class="btn" type="submit">Create account</button>
-</form>
+  <div class="auth-box">
+    <div class="brand">◆ CAPITALFUNDED<small>TRADE WITH DISCIPLINE</small></div>
+    <div class="auth-card">
+      <div id="auth-loading" class="muted" style="text-align:center">Checking your session…</div>
+      <div id="auth-forms" hidden>
+        <div class="tabs" role="tablist">
+          <button type="button" class="active" data-tab="login">Log in</button>
+          <button type="button" data-tab="signup">Sign up</button>
+        </div>
+        <div id="auth-msg" class="msg" role="alert" hidden></div>
+
+        <form id="login-form" novalidate>
+          <div class="field"><label for="login-email">Email</label><input id="login-email" type="email" autocomplete="email" required></div>
+          <div class="field"><label for="login-password">Password</label><input id="login-password" type="password" autocomplete="current-password" required></div>
+          <button class="btn" type="submit">Log in</button>
+        </form>
+
+        <form id="signup-form" novalidate hidden>
+          <div class="field"><label for="signup-name">Full name</label><input id="signup-name" type="text" autocomplete="name" required></div>
+          <div class="field"><label for="signup-email">Email</label><input id="signup-email" type="email" autocomplete="email" required></div>
+          <div class="field"><label for="signup-password">Password</label><input id="signup-password" type="password" autocomplete="new-password" minlength="6" required></div>
+          <div class="field"><label for="signup-referral">Referral code (optional)</label><input id="signup-referral" type="text" autocomplete="off" placeholder="Enter referral code"></div>
+          <button class="btn" type="submit">Create account</button>
+        </form>
+      </div>
+    </div>
+    <div class="footer">© 2026 CapitalFunded</div>
+  </div>
 </div>
-</div>
-<div class="footer">© 2026 Capital Commander · Pre-launch prototype. Not a broker, exchange, investment adviser or offer of financial services.</div>
-</div>
-</div>
+
 <div class="layout" id="app" hidden>
-<aside class="side"><div class="brand">◆ CAPITAL COMMANDER<small>TRADE WITH DISCIPLINE</small></div>
-<nav class="nav"><button class="active" data-page="overview">Overview</button><button data-page="accounts">My Accounts</button><button data-page="trades">Trade History</button><button data-page="rules">Trading Rules</button><button data-page="profile">Profile</button></nav>
-<div class="side-note">PRE-LAUNCH DEMO<br>Sample data only · No live trading</div></aside>
-<main class="main"><header class="top"><div><div class="eyebrow">TRADER PORTAL / DEMO</div><h1 id="heading">Dashboard Overview</h1></div><div class="user-wrap"><div class="user"><b id="user-name">Trader</b><span id="user-email"></span>&nbsp; ●</div><button class="btn ghost" id="logout" type="button">Log out</button></div></header>
-<div class="banner"><b>Prototype notice:</b> This is a visual demo with fictional sample figures. No account is connected to a broker, exchange, payment system or live trading platform. Do not use these figures to make trading or payout decisions.</div>
-<section id="overview" class="section active"><div class="grid">
-<div class="card"><div class="label">Demo account size</div><div class="value">$10,000</div><div class="delta">SIMULATED</div></div>
-<div class="card"><div class="label">Current balance</div><div class="value">$10,240</div><div class="delta">+$240 sample result</div></div>
-<div class="card"><div class="label">Profit target</div><div class="value">8%</div><div class="label">Illustrative only</div></div>
-<div class="card"><div class="label">Daily drawdown</div><div class="value">1.2%</div><div class="label">Sample metric</div></div></div>
-<div class="columns"><div class="card"><h3>Performance snapshot <span class="pill">DEMO DATA</span></h3><div class="chart"><div class="bar" style="height:35%"></div><div class="bar" style="height:48%"></div><div class="bar" style="height:42%"></div><div class="bar" style="height:65%"></div><div class="bar" style="height:58%"></div><div class="bar" style="height:78%"></div><div class="bar" style="height:88%"></div><div class="bar" style="height:72%"></div><div class="bar" style="height:96%"></div></div><div class="row"><span class="muted">Last 30 days</span><b>Illustrative chart</b></div></div>
-<div class="card"><h3>Account status</h3><div class="row"><span class="muted">Evaluation</span><span class="status">DEMO ACTIVE</span></div><div class="row"><span class="muted">Trading platform</span><b>Not connected</b></div><div class="row"><span class="muted">Last sync</span><b>Not available</b></div><div class="row"><span class="muted">Reward eligibility</span><b>Not enabled</b></div></div></div>
-</section>
-<section id="accounts" class="section"><div class="card"><h3>My Accounts</h3><table class="table"><thead><tr><th>Account</th><th>Type</th><th>Balance</th><th>Status</th></tr></thead><tbody><tr><td>CC-DEMO-1001</td><td>10K Evaluation</td><td>$10,240</td><td><span class="status">Sample</span></td></tr></tbody></table><p class="muted">This account is fictional sample data, not an issued trading account.</p></div></section>
-<section id="trades" class="section"><div class="card"><h3>Trade History</h3><table class="table"><thead><tr><th>Instrument</th><th>Side</th><th>Volume</th><th>Result</th><th>Status</th></tr></thead><tbody><tr><td>EUR/USD</td><td>Buy</td><td>0.10</td><td>+$85</td><td>Sample</td></tr><tr><td>BTC/USD</td><td>Sell</td><td>0.01</td><td>+$42</td><td>Sample</td></tr><tr><td>XAU/USD</td><td>Buy</td><td>0.05</td><td>-$18</td><td>Sample</td></tr></tbody></table><p class="muted">No real orders have been placed. Rows are for layout preview only.</p></div></section>
-<section id="rules" class="section"><div class="card"><h3>Programme Rules</h3><div class="row"><span>Profit objective</span><b>To be announced</b></div><div class="row"><span>Daily loss limit</span><b>To be announced</b></div><div class="row"><span>Maximum loss limit</span><b>To be announced</b></div><div class="row"><span>Minimum trading days</span><b>To be announced</b></div><div class="row"><span>Reward / payout terms</span><b>Not active</b></div><p class="muted">Final terms require legal, risk and operational review before any programme opens.</p></div></section>
-<section id="profile" class="section"><div class="card"><h3>Trader Profile</h3><div class="row"><span class="muted">Name</span><b id="profile-name">Demo Trader</b></div><div class="row"><span class="muted">Email</span><b id="profile-email">Not connected</b></div><div class="row"><span class="muted">Verification</span><b>Not available</b></div><div class="row"><span class="muted">Account security</span><b>No login system</b></div><p class="muted">Profile controls will be enabled only after secure authentication and privacy controls are implemented.</p></div></section>
-<div class="footer">© 2026 Capital Commander · Pre-launch prototype. Not a broker, exchange, investment adviser or offer of financial services.</div>
-</main></div>
-<script>
-const labels={overview:"Dashboard Overview",accounts:"My Accounts",trades:"Trade History",rules:"Trading Rules",profile:"Trader Profile"};
-document.querySelectorAll(".nav button").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));btn.classList.add("active");document.getElementById(btn.dataset.page).classList.add("active");document.getElementById("heading").textContent=labels[btn.dataset.page];}));
-</script>
+  <aside class="side">
+    <div class="brand">◆ CAPITALFUNDED<small>TRADE WITH DISCIPLINE</small></div>
+    <nav class="nav">
+      <button class="active" data-page="overview">Overview</button>
+      <button data-page="accounts">My Accounts</button>
+      <button data-page="trades">Trade History</button>
+      <button data-page="rules">Trading Rules</button>
+      <button data-page="profile">Profile</button>
+      <a href="referral.html">Referral</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <header class="top">
+      <div>
+        <div class="eyebrow">TRADER PORTAL</div>
+        <h1 id="heading">Dashboard Overview</h1>
+      </div>
+      <div class="user-wrap">
+        <div class="user"><b id="user-name">Trader</b> <span id="user-email"></span></div>
+        <a class="btn ghost" href="referral.html">Referral</a>
+        <button class="btn ghost" id="logout" type="button">Log out</button>
+      </div>
+    </header>
+
+    <div class="banner" id="banner">Loading your account…</div>
+
+    <section id="overview" class="section active">
+      <div class="grid">
+        <div class="card"><div class="label">Account size</div><div class="value" id="account-size">—</div></div>
+        <div class="card"><div class="label">Account status</div><div class="value" id="account-status">—</div></div>
+        <div class="card"><div class="label">Profit target</div><div class="value" id="profit-target">8% / 5%</div></div>
+        <div class="card"><div class="label">Daily loss limit</div><div class="value" id="daily-loss">3%</div></div>
+      </div>
+      <div class="columns">
+        <div class="card">
+          <h3>Account details</h3>
+          <div class="row"><span class="muted">Plan</span><b id="detail-plan">—</b></div>
+          <div class="row"><span class="muted">Phase</span><b id="detail-phase">—</b></div>
+          <div class="row"><span class="muted">MT5 Login</span><b id="detail-login">Waiting</b></div>
+          <div class="row"><span class="muted">Server</span><b id="detail-server">Waiting</b></div>
+        </div>
+        <div class="card">
+          <h3>Account status</h3>
+          <div class="row"><span class="muted">Status</span><span class="status" id="detail-status">—</span></div>
+          <div class="row"><span class="muted">Trading platform</span><b>MT5</b></div>
+          <div class="row"><span class="muted">Reward eligibility</span><b>After profit target</b></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="accounts" class="section">
+      <div class="card">
+        <h3>My Accounts</h3>
+        <table class="table">
+          <thead><tr><th>MT5 Login</th><th>Plan</th><th>Server</th><th>Status</th></tr></thead>
+          <tbody id="accounts-body"><tr><td colspan="4">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="trades" class="section">
+      <div class="card">
+        <h3>Trade History</h3>
+        <p class="muted">Check your trades in the MT5 app. This dashboard only shows your account details.</p>
+      </div>
+    </section>
+
+    <section id="rules" class="section">
+      <div class="card">
+        <h3>Programme Rules</h3>
+        <div class="row"><span>Profit objective</span><b id="rule-target">Phase 1: 8% / Phase 2: 5%</b></div>
+        <div class="row"><span>Daily loss limit</span><b id="rule-daily">3%</b></div>
+        <div class="row"><span>Maximum loss limit</span><b id="rule-max">6%</b></div>
+        <div class="row"><span>Minimum trading days</span><b>3 days</b></div>
+        <div class="row"><span>Reward / payout terms</span><b>After passing both phases</b></div>
+        <p class="muted">Breaking any rule will close the account.</p>
+      </div>
+    </section>
+
+    <section id="profile" class="section">
+      <div class="card">
+        <h3>Trader Profile</h3>
+        <div class="row"><span class="muted">Name</span><b id="profile-name">—</b></div>
+        <div class="row"><span class="muted">Email</span><b id="profile-email">—</b></div>
+        <div class="row"><span class="muted">Referred by</span><b id="profile-referral">—</b></div>
+        <div class="row"><span class="muted">Verification</span><b>Pending</b></div>
+        <div class="row"><span class="muted">Account security</span><b>Email login active</b></div>
+        <p class="muted">To update your profile details, contact support.</p>
+      </div>
+    </section>
+
+    <div class="footer">© 2026 CapitalFunded</div>
+  </main>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (function(){
 const SUPABASE_URL="https://vqjeyorxedpflgslhpke.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_6e8Ki8s7Pah6R42xgDiejg_ju_mms9w";
 const $=id=>document.getElementById(id);
-const authEl=$("auth"),appEl=$("app"),msg=$("auth-msg"),loginForm=$("login-form"),signupForm=$("signup-form");
+const authEl=$("auth"),appEl=$("app"),msg=$("auth-msg");
+const loginForm=$("login-form"),signupForm=$("signup-form");
 
+const labels={overview:"Dashboard Overview",accounts:"My Accounts",trades:"Trade History",rules:"Trading Rules",profile:"Trader Profile"};
+document.querySelectorAll(".nav button").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));
+    document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
+    btn.classList.add("active");
+    $(btn.dataset.page).classList.add("active");
+    $("heading").textContent=labels[btn.dataset.page];
+  });
+});
+
+function esc(v){
+  return String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
 function showMsg(text,type){msg.textContent=text;msg.className="msg "+(type||"error");msg.hidden=false}
 function clearMsg(){msg.hidden=true;msg.textContent=""}
-function setTab(tab){document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));loginForm.hidden=tab!=="login";signupForm.hidden=tab!=="signup";clearMsg()}
-function busy(form,on,label){const b=form.querySelector("button[type=submit]");if(!b.dataset.label)b.dataset.label=b.textContent;b.disabled=on;b.textContent=on?label:b.dataset.label}
-function showAuth(){appEl.hidden=true;authEl.hidden=false;$("auth-loading").hidden=true;$("auth-forms").hidden=false}
+function setTab(tab){
+  document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+  loginForm.hidden=tab!=="login";
+  signupForm.hidden=tab!=="signup";
+  clearMsg();
+}
+function busy(form,on,label){
+  const b=form.querySelector("button[type=submit]");
+  if(!b.dataset.label)b.dataset.label=b.textContent;
+  b.disabled=on;
+  b.textContent=on?label:b.dataset.label;
+}
+function showAuth(){
+  appEl.hidden=true;authEl.hidden=false;
+  $("auth-loading").hidden=true;$("auth-forms").hidden=false;
+}
 
-if(!window.supabase||!window.supabase.createClient){showAuth();showMsg("Could not load the sign-in service. Check your connection and refresh the page.");loginForm.querySelector("button").disabled=true;signupForm.querySelector("button").disabled=true;return}
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab)));
+
+// Referral link to aaya code apne aap bharo te Sign up tab kholo.
+const refCode=(new URLSearchParams(location.search).get("ref")||localStorage.getItem("cf_ref")||localStorage.getItem("cf_referred_by")||localStorage.getItem("referred_by")||"").trim().toUpperCase();
+if(refCode){
+  $("signup-referral").value=refCode;
+  localStorage.setItem("cf_ref",refCode);
+  localStorage.setItem("cf_referred_by",refCode);
+  localStorage.setItem("referred_by",refCode);
+  setTab("signup");
+}
+
+if(!window.supabase||!window.supabase.createClient){
+  showAuth();
+  showMsg("Could not load the sign-in service. Check your connection and refresh the page.");
+  loginForm.querySelector("button").disabled=true;
+  signupForm.querySelector("button").disabled=true;
+  return;
+}
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 
 function friendlyError(err){
@@ -87,22 +277,115 @@ function friendlyError(err){
   return (err&&err.message)||"Something went wrong. Please try again.";
 }
 
+function planSize(plan){
+  const s=String(plan||"").toLowerCase();
+  const map={"1k":"$1,000","2k":"$2,000","5k":"$5,000","10k":"$10,000","20k":"$20,000","25k":"$25,000","50k":"$50,000","100k":"$100,000"};
+  for(const k in map){if(s.includes(k))return map[k]}
+  const m=s.match(/\$?([\d,]+)/);
+  if(m){
+    let n=parseFloat(m[1].replace(/,/g,""))||0;
+    if(n>0&&n<100)n=n*1000;
+    if(n)return "$"+n.toLocaleString();
+  }
+  return "—";
+}
+function planLabel(plan){
+  const s=String(plan||"").trim();
+  if(!s)return "—";
+  const size=planSize(s);
+  if(s.toLowerCase().includes("instant"))return "Instant Funding"+(size!=="—"?" · "+size:"");
+  if(s.toLowerCase().includes("challenge"))return "Challenge"+(size!=="—"?" · "+size:"");
+  return s;
+}
+function money(n){return "$"+Number(n||0).toLocaleString()}
+
 let currentUserId=null;
-function showApp(user){
-  authEl.hidden=true;appEl.hidden=false;
+async function loadAccount(user){
   const email=user.email||"";
   let name=(user.user_metadata&&(user.user_metadata.full_name||user.user_metadata.name))||"";
-  const paint=()=>{$("user-name").textContent=name||email.split("@")[0]||"Trader";$("user-email").textContent=email;$("profile-name").textContent=name||"Not set";$("profile-email").textContent=email||"Not connected"};
-  paint();
-  if(currentUserId===user.id)return;
-  currentUserId=user.id;
-  // Defer the query so it does not run inside the auth state callback.
-  setTimeout(async()=>{try{const {data}=await sb.from("profiles").select("*").eq("id",user.id).maybeSingle();if(data&&(data.full_name||data.name)&&currentUserId===user.id){name=data.full_name||data.name;paint()}}catch(e){}},0);
+  const referredBy=(user.user_metadata&&user.user_metadata.referral_code)||localStorage.getItem("cf_ref")||"";
+  const paintName=()=>{
+    $("user-name").textContent=name||email.split("@")[0]||"Trader";
+    $("user-email").textContent=email;
+    $("profile-name").textContent=name||"Not set";
+    $("profile-email").textContent=email||"Not connected";
+    $("profile-referral").textContent=referredBy||"—";
+  };
+  paintName();
+
+  try{
+    const {data:profile}=await sb.from("profiles").select("*").eq("id",user.id).maybeSingle();
+    if(profile&&(profile.full_name||profile.name)){name=profile.full_name||profile.name;paintName()}
+  }catch(e){}
+
+  let trading=null,payments=[];
+  try{
+    const {data}=await sb.from("trading_accounts").select("*").eq("user_id",user.id).order("created_at",{ascending:false}).limit(1).maybeSingle();
+    trading=data||null;
+  }catch(e){}
+  try{
+    const {data}=await sb.from("payments").select("*").eq("email",email).order("created_at",{ascending:true});
+    payments=data||[];
+  }catch(e){}
+
+  const approved=payments.filter(p=>String(p.status||"").toLowerCase()==="approved");
+  const latestPayment=approved.length?approved[approved.length-1]:(payments.length?payments[payments.length-1]:null);
+  const banner=$("banner");
+
+  if(latestPayment&&latestPayment.account_login){
+    banner.innerHTML="<b>MT5 Login:</b> "+esc(latestPayment.account_login)+
+      " &nbsp; <b>Password:</b> "+esc(latestPayment.account_password||"Waiting")+
+      " &nbsp; <b>Server:</b> "+esc(latestPayment.account_server||"Waiting");
+  }else if(trading){
+    banner.innerHTML="<b>"+esc(trading.plan_name||"Account")+" · "+esc(trading.phase||"")+" · "+esc(trading.status||"")+"</b>";
+  }else if(latestPayment){
+    banner.innerHTML="<b>Payment status:</b> "+esc(latestPayment.status||"pending")+". Your MT5 details will appear here after approval.";
+  }else{
+    banner.innerHTML="<b>No active account:</b> <a href='index.html#plans'>Buy a plan</a> to get started.";
+  }
+
+  const plan=trading?(trading.plan_name||""):(latestPayment?(latestPayment.plan||""):"");
+  const status=trading?(trading.status||"—"):(latestPayment?(latestPayment.status||"pending"):"None yet");
+  const isInstant=String(plan).toLowerCase().includes("instant");
+
+  $("account-size").textContent=trading?money(trading.account_size):planSize(plan);
+  $("account-status").textContent=status;
+  $("profit-target").textContent=isInstant?"No target":(trading&&trading.profit_target_percent?trading.profit_target_percent+"%":"8% / 5%");
+  $("daily-loss").textContent=(trading&&trading.daily_loss_percent?trading.daily_loss_percent:(isInstant?2:3))+"%";
+  $("detail-plan").textContent=planLabel(plan);
+  $("detail-phase").textContent=trading?(trading.phase||"—"):(isInstant?"Instant":"—");
+  $("detail-login").textContent=(latestPayment&&latestPayment.account_login)||"Waiting";
+  $("detail-server").textContent=(latestPayment&&latestPayment.account_server)||"Waiting";
+  $("detail-status").textContent=status;
+
+  if(isInstant){
+    $("rule-target").textContent="No profit target";
+    $("rule-daily").textContent="2%";
+    $("rule-max").textContent="5%";
+  }
+
+  const tbody=$("accounts-body");
+  if(payments.length){
+    tbody.innerHTML=payments.map(a=>
+      "<tr><td>"+esc(a.account_login||"Waiting")+"</td><td>"+esc(planLabel(a.plan))+"</td><td>"+esc(a.account_server||"Waiting")+"</td><td><span class='status'>"+esc(a.status||"pending")+"</span></td></tr>"
+    ).join("");
+  }else if(trading){
+    tbody.innerHTML="<tr><td>Waiting</td><td>"+esc(planLabel(trading.plan_name))+"</td><td>MT5</td><td><span class='status'>"+esc(trading.status||"—")+"</span></td></tr>";
+  }else{
+    tbody.innerHTML="<tr><td colspan='4'>No account yet</td></tr>";
+  }
 }
 
-function render(session){if(session&&session.user)showApp(session.user);else{currentUserId=null;showAuth()}}
-
-document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab)));
+function showApp(user){
+  authEl.hidden=true;appEl.hidden=false;
+  if(currentUserId===user.id)return;
+  currentUserId=user.id;
+  setTimeout(()=>loadAccount(user),0);
+}
+function render(session){
+  if(session&&session.user)showApp(session.user);
+  else{currentUserId=null;showAuth()}
+}
 
 loginForm.addEventListener("submit",async e=>{
   e.preventDefault();clearMsg();
@@ -116,17 +399,33 @@ loginForm.addEventListener("submit",async e=>{
 
 signupForm.addEventListener("submit",async e=>{
   e.preventDefault();clearMsg();
-  const full_name=$("signup-name").value.trim(),email=$("signup-email").value.trim(),password=$("signup-password").value;
+  const full_name=$("signup-name").value.trim();
+  const email=$("signup-email").value.trim();
+  const password=$("signup-password").value;
+  const referral_code=$("signup-referral").value.trim().toUpperCase();
   if(!full_name||!email||!password){showMsg("Enter your full name, email and password.");return}
   if(password.length<6){showMsg("Password must be at least 6 characters.");return}
+  if(referral_code){
+    localStorage.setItem("cf_ref",referral_code);
+    localStorage.setItem("cf_referred_by",referral_code);
+    localStorage.setItem("referred_by",referral_code);
+  }
   busy(signupForm,true,"Creating account…");
-  const {data,error}=await sb.auth.signUp({email,password,options:{data:{full_name},emailRedirectTo:window.location.origin+window.location.pathname}});
+  const {data,error}=await sb.auth.signUp({
+    email,password,
+    options:{
+      data:{full_name,referral_code:referral_code||null},
+      emailRedirectTo:window.location.origin+window.location.pathname
+    }
+  });
   busy(signupForm,false);
   if(error){showMsg(friendlyError(error));return}
-  // With email confirmation on, Supabase returns a user with no identities when the email is already registered.
-  if(data&&data.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0){showMsg("This email is already registered. Please log in instead.");return}
-  if(data&&data.session)return; // confirmation disabled: already signed in
+  if(data&&data.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0){
+    showMsg("This email is already registered. Please log in instead.");return;
+  }
+  if(data&&data.session)return;
   signupForm.reset();
+  if(referral_code)$("signup-referral").value=referral_code;
   showMsg("Check your email to confirm your account.","ok");
 });
 
@@ -138,436 +437,15 @@ $("logout").addEventListener("click",async()=>{
 
 const hash=new URLSearchParams(window.location.hash.slice(1));
 const linkError=hash.get("error_description");
-
 sb.auth.onAuthStateChange((_event,session)=>render(session));
 sb.auth.getSession().then(({data})=>{
   render(data.session);
-  if(!data.session&&linkError){showMsg(linkError.replace(/\+/g," "));history.replaceState(null,"",window.location.pathname)}
+  if(!data.session&&linkError){
+    showMsg(linkError.replace(/\+/g," "));
+    history.replaceState(null,"",window.location.pathname+window.location.search);
+  }
 });
 })();
-</script><script>
-(async function(){
-  const sb2 = window.supabase.createClient(
-    "https://vqjeyorxedpflgslhpke.supabase.co",
-    "sb_publishable_6e8Ki8s7Pah6R42xgDiejg_ju_mms9w"
-  );
-  const {data:{session}} = await sb2.auth.getSession();
-  if(!session) return;
-  const {data} = await sb2.from("trading_accounts")
-    .select("*").eq("user_id", session.user.id)
-    .order("created_at",{ascending:false}).limit(1).maybeSingle();
-  const vals = document.querySelectorAll("#overview .grid .value");
-  const banner = document.querySelector(".banner");
-  if(!data){
-    if(vals[0]) vals[0].textContent = "None Yet";
-    if(vals[1]) vals[1].textContent = "$0";
-    if(banner) banner.innerHTML = "<b>No active challenge:</b> Buy a challenge to get started.";
-    return;
-  }
-  const money = n => "$" + Number(n).toLocaleString();
-  if(vals[0]) vals[0].textContent = money(data.account_size);
-  if(vals[1]) vals[1].textContent = money(data.balance);
-  if(vals[2]) vals[2].textContent = data.profit_target_percent + "%";
-  if(vals[3]) vals[3].textContent = data.daily_loss_percent + "%";
-  if(banner) banner.innerHTML = "<b>" + data.plan_name + " · " + data.phase + " · " + data.status + "</b>";
-  const tbody = document.querySelector("#accounts tbody");
-  if(tbody) tbody.innerHTML = "<tr><td>CC-" + data.id.slice(0,8).toUpperCase() + "</td><td>" + data.plan_name + " · " + data.phase + "</td><td>" + money(data.balance) + "</td><td><span class='status'>" + data.status + "</span></td></tr>";
-})();
-</script><script>
-setTimeout(async function(){
-  const sb3 = window.supabase.createClient(
-    "https://vqjeyorxedpflgslhpke.supabase.co",
-    "sb_publishable_6e8Ki8s7Pah6R42xgDiejg_ju_mms9w"
-  );
-  const {data:{session}} = await sb3.auth.getSession();
-  if(!session) return;
-  const {data} = await sb3.from("payments")
-    .select("*").eq("email", session.user.email);
-  const vals = document.querySelectorAll("#overview .grid .value");
-  const banner = document.querySelector(".banner");
-  const tbody = document.querySelector("#accounts tbody");
-  if(!data || data.length==0){
-    if(vals[0]) vals[0].textContent = "None Yet";
-    if(vals[1]) vals[1].textContent = "$0";
-    if(banner) banner.innerHTML = "<b>No active account:</b> Buy a plan to get started.";
-    if(tbody) tbody.innerHTML = "<tr><td colspan='4'>No account yet</td></tr>";
-    return;
-  }
-  const x = data[data.length-1];
-  if(vals[0]) vals[0].textContent = "$" + Number(x.plan).toLocaleString();
-  if(vals[1]) vals[1].textContent = x.status || "pending";
-  if(vals[2]) vals[2].textContent = "8% / 5%";
-  if(vals[3]) vals[3].textContent = "3%";
-  if(banner) banner.innerHTML = "<b>MT5 Login:</b> " + (x.account_login||"Waiting") +
-    " &nbsp; <b>Password:</b> " + (x.account_password||"Waiting") +
-    " &nbsp; <b>Server:</b> " + (x.account_server||"Waiting");
-  if(tbody) tbody.innerHTML = data.map(a =>
-    "<tr><td>" + (a.account_login||"Waiting") + "</td><td>$" +
-    Number(a.plan).toLocaleString() + " Plan</td><td>" +
-    (a.account_server||"Waiting") + "</td><td><span class='status'>" +
-    (a.status||"pending") + "</span></td></tr>"
-  ).join("");
-}, 1500);
-</script><script>
-setTimeout(async function(){
-  const sb4 = window.supabase.createClient(
-    "https://vqjeyorxedpflgslhpke.supabase.co",
-    "sb_publishable_6e8Ki8s7Pah6R42xgDiejg_ju_mms9w"
-  );
-  const {data:{session}} = await sb4.auth.getSession();
-  if(!session) return;
-  const {data} = await sb4.from("payments")
-    .select("*").eq("email", session.user.email);
-  if(!data || data.length==0) return;
-  data.sort((a,b)=> new Date(a.created_at||0) - new Date(b.created_at||0));
-  const x = data[data.length-1];
-  function amt(p){
-    let n = parseFloat(String(p).replace(/[^0-9.]/g,"")) || 0;
-    if(n>0 && n<100) n = n*1000;
-    return "$" + n.toLocaleString();
-  }
-  const vals = document.querySelectorAll("#overview .grid .value");
-  if(vals[0]) vals[0].textContent = amt(x.plan);
-  if(vals[1]) vals[1].textContent = x.status || "pending";
-  const banner = document.querySelector(".banner");
-  if(banner) banner.innerHTML = "<b>MT5 Login:</b> " + (x.account_login||"Waiting") +
-    " &nbsp; <b>Password:</b> " + (x.account_password||"Waiting") +
-    " &nbsp; <b>Server:</b> " + (x.account_server||"Waiting");
-  const tbody = document.querySelector("#accounts tbody");
-  if(tbody) tbody.innerHTML = data.map(a =>
-    "<tr><td>" + (a.account_login||"Waiting") + "</td><td>" + amt(a.plan) +
-    " Plan</td><td>" + (a.account_server||"Waiting") +
-    "</td><td><span class='status'>" + (a.status||"pending") + "</span></td></tr>"
-  ).join("");
-}, 2500);
-</script><script>
-setTimeout(function(){
-  document.querySelectorAll("th").forEach(function(th){
-    if(th.textContent.trim()=="Balance") th.textContent="Server";
-  });
-  const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
-  let n;
-  while(n=walk.nextNode()){
-    n.textContent=n.textContent
-      .replace("TRADER PORTAL / DEMO","TRADER PORTAL")
-      .replace("DEMO DATA","")
-      .replace("This account is fictional sample data, not an issued trading account.","")
-      .replace("Sample result for illustration only.","")
-      .replace("Pre-launch prototype.","");
-  }
-},2600);
-</script><script>
-function saafKaro(){
-  const badlo={
-    "TRADER PORTAL / DEMO":"TRADER PORTAL",
-    "Demo account size":"Account size",
-    "SIMULATED":"",
-    "Current balance":"Account status",
-    "+$240 sample result":"",
-    "Illustrative only":"",
-    "Sample metric":"",
-    "DEMO DATA":""
-  };
-  document.querySelectorAll("body *").forEach(function(el){
-    if(el.children.length==0 && badlo.hasOwnProperty(el.textContent.trim())){
-      el.textContent=badlo[el.textContent.trim()];
-    }
-    if(el.children.length==0 && el.textContent.trim()=="Balance"){
-      el.textContent="Server";
-    }
-  });
-  document.querySelectorAll("h1,h2,h3").forEach(function(h){
-    if(h.textContent.includes("Performance snapshot")){
-      let box=h.parentElement;
-      if(box) box.style.display="none";
-    }
-  });
-}
-setTimeout(saafKaro,500);
-setTimeout(saafKaro,1800);
-setTimeout(saafKaro,3200);
-</script><script>
-function saaf2(){
-  const m={"DEMO ACTIVE":"ACTIVE","Not connected":"MT5",
-  "Not available":"-","Not enabled":"After profit target"};
-  document.querySelectorAll("body *").forEach(function(el){
-    if(el.children.length==0 && m[el.textContent.trim()]){
-      el.textContent=m[el.textContent.trim()];
-    }
-  });
-}
-setTimeout(saaf2,600);
-setTimeout(saaf2,2000);
-setTimeout(saaf2,3400);
-</script><script>
-function saaf3(){
-  const t=document.querySelector("#trades tbody");
-  if(t) t.innerHTML="<tr><td colspan='5'>Apne trade MT5 app ch dekho. Dashboard ch sirf account detail hai.</td></tr>";
-  document.querySelectorAll("#trades p").forEach(function(p){
-    p.textContent="";
-  });
-}
-setTimeout(saaf3,600);
-setTimeout(saaf3,2000);
-</script><script>
-setTimeout(function(){
-  const t=document.querySelector("#trades tbody");
-  if(t) t.innerHTML="<tr><td colspan='5'>Check your trades in the MT5 app. This dashboard only shows your account details.</td></tr>";
-},2600);
-</script><script>
-function rulesBharo(){
-  const rows=document.querySelectorAll("#rules .row b");
-  if(rows[0]) rows[0].textContent="Phase 1: 8% / Phase 2: 5%";
-  if(rows[1]) rows[1].textContent="3%";
-  if(rows[2]) rows[2].textContent="6%";
-  if(rows[3]) rows[3].textContent="3 days";
-  if(rows[4]) rows[4].textContent="After passing both phases";
-  document.querySelectorAll("#rules p").forEach(function(p){
-    p.textContent="Breaking any rule will close the account.";
-  });
-}
-setTimeout(rulesBharo,600);
-setTimeout(rulesBharo,2000);
-</script><script>
-function profileTheekKaro(){
-  document.querySelectorAll("div").forEach(function(el){
-    if(el.children.length===0 && el.textContent.includes("MT5 Login:")){
-      el.parentElement.style.display="none";
-    }
-  });
-  const rows=document.querySelectorAll("#profile .row b");
-  if(rows[0]) rows[0].textContent="Karan";
-  if(rows[2]) rows[2].textContent="Pending";
-  if(rows[3]) rows[3].textContent="Email login active";
-  document.querySelectorAll("#profile p").forEach(function(p){
-    p.textContent="To update your profile details, contact support.";
-  });
-}
-setTimeout(profileTheekKaro,600);
-setTimeout(profileTheekKaro,2000);
-</script><script>
-function bannerHatao(){
-  const els=[...document.querySelectorAll("div,section,p,span")].filter(function(e){
-    return e.textContent.includes("MT5 Login:") && e.textContent.includes("Password:");
-  });
-  els.sort(function(a,b){ return a.textContent.length-b.textContent.length; });
-  if(els[0]) els[0].style.display="none";
-
-  document.querySelectorAll("*").forEach(function(e){
-    if(e.children.length===0 && e.textContent.trim().startsWith("Not set")){
-      e.textContent="Karan";
-    }
-  });
-}
-setTimeout(bannerHatao,600);
-setTimeout(bannerHatao,2000);
-setInterval(bannerHatao,3000);
-</script><script>
-setInterval(function(){
-  const banner=document.querySelector(".banner");
-  if(banner) banner.style.display="block";
-  const pn=document.getElementById("profile-name");
-  const un=document.getElementById("user-name");
-  if(pn && un && pn.textContent.trim()=="Not set"){
-    pn.textContent=un.textContent;
-  }
-},1000);
-</script><script>
-setInterval(function(){
-  const banner=document.querySelector(".banner");
-  if(banner) banner.style.setProperty("display","block","important");
-},200);
-</script><script>
-setTimeout(async function(){
-  document.title="Trader Dashboard | CapitalFunded";
-  document.querySelectorAll(".brand").forEach(function(b){
-    b.innerHTML="◆ CAPITALFUNDED<small>TRADE WITH DISCIPLINE</small>";
-  });
-  document.querySelectorAll(".footer").forEach(function(f){
-    f.textContent="© 2026 CapitalFunded";
-  });
-  const sb5=window.supabase.createClient(
-    "https://vqjeyorxedpflgslhpke.supabase.co",
-    "sb_publishable_6e8Ki8s7Pah6R42xgDiejg_ju_mms9w"
-  );
-  const {data:{session}}=await sb5.auth.getSession();
-  if(!session) return;
-  const {data}=await sb5.from("trading_accounts")
-    .select("*").eq("user_id",session.user.id)
-    .order("created_at",{ascending:false}).limit(1).maybeSingle();
-  if(!data) return;
-  const money=n=>"$"+Number(n).toLocaleString();
-  const vals=document.querySelectorAll("#overview .grid .value");
-  if(vals[0]) vals[0].textContent=money(data.account_size);
-  if(vals[1]) vals[1].textContent=data.status;
-  if(vals[2]) vals[2].textContent="8% / 5%";
-  if(vals[3]) vals[3].textContent="3%";
-  const banner=document.querySelector(".banner");
-  if(banner){
-    banner.style.display="block";
-    banner.innerHTML="<b>"+data.plan_name+" · "+data.phase+" · "+data.status+"</b>";
-  }
-  const tbody=document.querySelector("#accounts tbody");
-  if(tbody) tbody.innerHTML="<tr><td>"+data.plan_name+"</td><td>"+data.phase+"</td><td>MT5</td><td><span class='status'>"+data.status+"</span></td></tr>";
-},3500);
-</script><script>
-setTimeout(async function(){
-  const sb6=window.supabase.createClient(
-    "https://vqjeyorxedpflgslhpke.supabase.co",
-    "sb_publishable_6e8Ki8s7Pah6R42xgDiejg_ju_mms9w"
-  );
-  const {data:{session}}=await sb6.auth.getSession();
-  if(!session) return;
-  const {data}=await sb6.from("payments")
-    .select("*").eq("email",session.user.email)
-    .eq("status","approved");
-  if(!data || data.length==0) return;
-  data.sort((a,b)=>new Date(a.created_at||0)-new Date(b.created_at||0));
-  const x=data[data.length-1];
-  if(!x.account_login) return;
-  const banner=document.querySelector(".banner");
-  if(banner){
-    banner.style.display="block";
-    banner.innerHTML=banner.innerHTML+
-      "<br><b>MT5 Login:</b> "+x.account_login+
-      " &nbsp; <b>Password:</b> "+(x.account_password||"Waiting")+
-      " &nbsp; <b>Server:</b> "+(x.account_server||"Waiting");
-  }
-},4500);
-</script><script>
-setTimeout(async function(){
-  const sb7=window.supabase.createClient(
-    "https://vqjeyorxedpflgslhpke.supabase.co",
-    "sb_publishable_6e8Ki8s7Pah6R42xgDiejg_ju_mms9w"
-  );
-  const {data:{session}}=await sb7.auth.getSession();
-  if(!session) return;
-  const {data}=await sb7.from("payments")
-    .select("*").eq("email",session.user.email)
-    .eq("status","approved");
-  if(!data || data.length==0) return;
-  data.sort((a,b)=>new Date(a.created_at||0)-new Date(b.created_at||0));
-  const x=data[data.length-1];
-  const plan=x.plan||"";
-  const banner=document.querySelector(".banner");
-  if(banner && plan){
-    banner.innerHTML=banner.innerHTML.replace(
-      "2-Step Challenge · Phase 1 · Active",
-      plan+" · Active"
-    );
-  }
-  const m=plan.match(/\$[\d,]+/);
-  if(m){
-    document.querySelectorAll("*").forEach(function(el){
-      if(el.children.length==0 && el.textContent.trim()=="$10,000"){
-        el.textContent=m[0];
-      }
-    });
-  }
-},5200);
-</script><script>
-setTimeout(function(){
-  const banner=document.querySelector(".banner");
-  if(!banner) return;
-  let t=banner.innerHTML;
-  let size="";
-  if(t.includes("challenge-1k")){ size="$1,000"; t=t.replace("challenge-1k","1-Step Challenge · $1,000"); }
-  if(t.includes("challenge-5k")){ size="$5,000"; t=t.replace("challenge-5k","1-Step Challenge · $5,000"); }
-  if(t.includes("challenge-10k")){ size="$10,000"; t=t.replace("challenge-10k","1-Step Challenge · $10,000"); }
-  if(t.includes("challenge-25k")){ size="$25,000"; t=t.replace("challenge-25k","1-Step Challenge · $25,000"); }
-  if(t.includes("challenge-50k")){ size="$50,000"; t=t.replace("challenge-50k","1-Step Challenge · $50,000"); }
-  if(t.includes("challenge-100k")){ size="$100,000"; t=t.replace("challenge-100k","1-Step Challenge · $100,000"); }
-  banner.innerHTML=t;
-  if(size){
-    document.querySelectorAll("*").forEach(function(el){
-      if(el.children.length==0 && el.textContent.trim()=="$10,000"){
-        el.textContent=size;
-      }
-    });
-  }
-},5600);
-</script><script>
-let cfSize="";
-setInterval(function(){
-  const banner=document.querySelector(".banner");
-  if(!banner) return;
-  let t=banner.innerHTML;
-  if(t.includes("challenge-1k")){ cfSize="$1,000"; t=t.replace("challenge-1k","1-Step Challenge · $1,000"); }
-  if(t.includes("challenge-5k")){ cfSize="$5,000"; t=t.replace("challenge-5k","1-Step Challenge · $5,000"); }
-  if(t.includes("challenge-25k")){ cfSize="$25,000"; t=t.replace("challenge-25k","1-Step Challenge · $25,000"); }
-  if(t.includes("challenge-50k")){ cfSize="$50,000"; t=t.replace("challenge-50k","1-Step Challenge · $50,000"); }
-  if(t.includes("challenge-100k")){ cfSize="$100,000"; t=t.replace("challenge-100k","1-Step Challenge · $100,000"); }
-  if(t!=banner.innerHTML) banner.innerHTML=t;
-  if(cfSize && cfSize!="$10,000"){
-    document.querySelectorAll("*").forEach(function(el){
-      if(el.children.length==0 && el.textContent.trim()=="$10,000"){
-        el.textContent=cfSize;
-      }
-    });
-  }
-},500);
-</script><style>
-.banner{display:block !important}
-</style><script>
-</script><script>
-let cfPlan="";
-setInterval(function(){
-  const banner=document.querySelector(".banner");
-  const cells=document.querySelectorAll("#accounts tbody td");
-  if(!banner || cells.length<4) return;
-  const t=banner.textContent;
-  const login=(t.match(/MT5 Login:\s*(\S+)/)||[])[1];
-  const server=(t.match(/Server:\s*(\S+)/)||[])[1];
-  if(cells[0].textContent.includes("$")) cfPlan=cells[0].textContent.trim();
-  if(!cfPlan){
-    const size=(t.match(/\$[\d,]+/)||[])[0];
-    const kind=t.includes("2-Step")?"2-Step Challenge":t.includes("Instant")?"Instant Funding":"1-Step Challenge";
-    if(size) cfPlan=kind+" · "+size;
-  }
-  if(login) cells[0].textContent=login;
-  if(cfPlan) cells[1].textContent=cfPlan;
-  if(server) cells[2].textContent=server;
-},800);
-</script><script>
-setInterval(function(){
-  const banner=document.querySelector(".banner");
-  if(!banner) return;
-  const sizeEl=[...document.querySelectorAll("*")].find(e=>/^\$[\d,]+$/.test(e.textContent.trim()));
-  if(!sizeEl) return;
-  const t=banner.textContent;
-  const kind=t.includes("2-Step")?"2-Step Challenge":t.includes("Instant")?"Instant Funding":"1-Step Challenge";
-  cfPlan=kind+" · "+sizeEl.textContent.trim();
-},500);
-</script><script>
-setInterval(function(){
-  const banner=document.querySelector(".banner");
-  if(!banner) return;
-  const t=banner.textContent;
-  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
-  let n;
-  while(n=walker.nextNode()){
-    if(t.includes("1-Step")){
-      n.nodeValue=n.nodeValue
-        .replace("Phase 1: 8% / Phase 2: 5%","8%")
-        .replace("After passing both phases","After passing the challenge");
-    }
-    if(t.includes("Instant")){
-      n.nodeValue=n.nodeValue
-        .replace("Phase 1: 8% / Phase 2: 5%","No profit target")
-        .replace("After passing both phases","From day one");
-    }
-  }
-},800);
-</script><script>
-setInterval(function(){
-  if(document.getElementById("cfRef")) return;
-  const out=[...document.querySelectorAll("button,a")].find(e=>e.textContent.trim()==="Log out");
-  if(!out) return;
-  const b=document.createElement("a");
-  b.id="cfRef";
-  b.textContent="Referral";
-  b.href="referral.html";
-  b.style.cssText="background:#111;color:#c9a24b;border:1px solid #c9a24b;padding:10px 14px;border-radius:10px;font-weight:700;text-decoration:none;margin-right:8px;display:inline-block";
-  out.parentNode.insertBefore(b,out);
-},800);
-</script></body></html>
+</script>
+</body>
+</html>
