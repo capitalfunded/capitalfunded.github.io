@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin - CapitalFunded</title>
+<style>
+body{background:#000;color:#fff;font-family:Arial,sans-serif;margin:0;padding:20px}
+h1{color:#e3b959}
+.card{background:#111;border:1px solid #333;border-radius:12px;padding:16px;margin:12px 0;word-break:break-all}
+button{padding:10px 16px;margin:8px 8px 0 0;border:0;border-radius:8px;font-weight:bold}
+.approve{background:#22c55e;color:#000}
+.reject{background:#ef4444;color:#fff}
+input{width:100%;box-sizing:border-box;padding:14px;background:#111;color:#fff;border:1px solid #333;border-radius:10px;font-size:16px}
+</style>
+</head>
+<body>
+<h1>CapitalFunded Admin</h1>
+<div id="login">
+<input id="pass" type="password" placeholder="Admin password">
+<button class="approve" onclick="login()">Login</button>
+</div>
+<div id="list"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const supabaseClient = supabase.createClient(
+  "https://vqjeyorxedpflgslhpke.supabase.co",
+  "sb_publishable_6e8Ki8s7Pah6R42xgDiejg_ju_mms9w"
+);
+function login(){
+  if(document.getElementById("pass").value !== "capital123"){
+    alert("Wrong password"); return;
+  }
+  document.getElementById("login").style.display="none";
+  loadPayments();
+}
+async function loadPayments(){
+  const {data,error} = await supabaseClient
+    .from("payments").select("*")
+    .order("created_at",{ascending:false});
+  const list=document.getElementById("list");
+  if(error){ list.innerHTML="Error: "+error.message; return; }
+  list.innerHTML=data.map(p=>`
+    <div class="card">
+      <b>${p.plan||"-"}</b> | ${p.amount||"-"}<br>
+      Email: ${p.email}<br>
+      TxID: ${p.txid}<br>
+      Status: <b>${p.status}</b><br>
+      <button class="approve" onclick="setStatus('${p.id}','approved')">Approve</button>
+      <button class="reject" onclick="setStatus('${p.id}','rejected')">Reject</button>
+    </div>`).join("");
+}
+async function setStatus(id,status){
+  const {error}=await supabaseClient
+    .from("payments").update({status:status}).eq("id",id);
+  if(error) alert("Error: "+error.message);
+  else loadPayments();
+}
+</script>
+</body>
+</html>
