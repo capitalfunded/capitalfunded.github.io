@@ -486,4 +486,24 @@ setTimeout(function(){
     });
   }
 },5600);
+</script><script>
+let cfSize="";
+setInterval(function(){
+  const banner=document.querySelector(".banner");
+  if(!banner) return;
+  let t=banner.innerHTML;
+  if(t.includes("challenge-1k")){ cfSize="$1,000"; t=t.replace("challenge-1k","1-Step Challenge · $1,000"); }
+  if(t.includes("challenge-5k")){ cfSize="$5,000"; t=t.replace("challenge-5k","1-Step Challenge · $5,000"); }
+  if(t.includes("challenge-25k")){ cfSize="$25,000"; t=t.replace("challenge-25k","1-Step Challenge · $25,000"); }
+  if(t.includes("challenge-50k")){ cfSize="$50,000"; t=t.replace("challenge-50k","1-Step Challenge · $50,000"); }
+  if(t.includes("challenge-100k")){ cfSize="$100,000"; t=t.replace("challenge-100k","1-Step Challenge · $100,000"); }
+  if(t!=banner.innerHTML) banner.innerHTML=t;
+  if(cfSize && cfSize!="$10,000"){
+    document.querySelectorAll("*").forEach(function(el){
+      if(el.children.length==0 && el.textContent.trim()=="$10,000"){
+        el.textContent=cfSize;
+      }
+    });
+  }
+},500);
 </script></body></html>
