@@ -528,4 +528,14 @@ setInterval(function(){
   if(cfPlan) cells[1].textContent=cfPlan;
   if(server) cells[2].textContent=server;
 },800);
+</script><script>
+setInterval(function(){
+  const banner=document.querySelector(".banner");
+  if(!banner) return;
+  const sizeEl=[...document.querySelectorAll("*")].find(e=>/^\$[\d,]+$/.test(e.textContent.trim()));
+  if(!sizeEl) return;
+  const t=banner.textContent;
+  const kind=t.includes("2-Step")?"2-Step Challenge":t.includes("Instant")?"Instant Funding":"1-Step Challenge";
+  cfPlan=kind+" · "+sizeEl.textContent.trim();
+},500);
 </script></body></html>
