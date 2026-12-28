@@ -130,6 +130,9 @@ h1{font-size:40px}
 <div class="card"><h3>Can I retry?</h3><p>Yes. You can buy a new challenge or instant account anytime.</p></div>
 </div></div></section>
 
-<footer><div class="wrap">CapitalFunded. Trade with structure, get funded with discipline.<br><br><a href="status.html">Check Payment Status</a></div></footer>
+<footer><div class="wrap">CapitalFunded. Trade with structure, get funded with discipline.<br><br><a href="status.html">Check Payment Status</a></div></footer><script>
+const ref=new URLSearchParams(location.search).get("ref");
+if(ref) localStorage.setItem("cf_referred_by",ref);
+</script>
 </body>
 </html>
