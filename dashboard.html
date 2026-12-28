@@ -309,4 +309,9 @@ function saaf3(){
 }
 setTimeout(saaf3,600);
 setTimeout(saaf3,2000);
+</script><script>
+setTimeout(function(){
+  const t=document.querySelector("#trades tbody");
+  if(t) t.innerHTML="<tr><td colspan='5'>Check your trades in the MT5 app. This dashboard only shows your account details.</td></tr>";
+},2600);
 </script></body></html>
