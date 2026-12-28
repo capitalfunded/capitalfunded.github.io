@@ -11,6 +11,8 @@ h1{color:#e3b959}
 input{width:100%;box-sizing:border-box;padding:14px;margin-top:12px;background:#000;color:#fff;border:1px solid #333;border-radius:10px;font-size:16px}
 button{width:100%;padding:15px;margin-top:14px;background:#e3b959;color:#000;border:0;border-radius:10px;font-size:17px;font-weight:bold}
 .result{background:#000;border:1px solid #333;border-radius:10px;padding:14px;margin-top:14px;word-break:break-all;line-height:1.7}
+.account{border:1px solid #22c55e;border-radius:10px;padding:14px;margin-top:12px;line-height:1.8}
+.account b{color:#22c55e}
 a{color:#e3b959}
 </style>
 </head>
@@ -46,6 +48,16 @@ async function checkStatus(){
       Plan: <b>${p.plan||"-"}</b><br>
       Amount: ${p.amount||"-"}<br>
       Status: <b>${p.status||"-"}</b>
+      ${p.status==="approved" && p.account_login ? `
+      <div class="account">
+        <b>Your MT5 Account</b><br>
+        Login: <b>${p.account_login}</b><br>
+        Password: <b>${p.account_password||"-"}</b><br>
+        Server: <b>${p.account_server||"-"}</b><br>
+        Open MT5 app and login with these details.
+      </div>` : ""}
+      ${p.status==="approved" && !p.account_login ? `
+      <div class="account">Your account is being prepared. Please check again after some time.</div>` : ""}
     </div>`).join("");
 }
 </script>
