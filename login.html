@@ -111,7 +111,10 @@ async function out(){
 }
 
 sb.auth.getSession().then(r=>{
-  if(r.data.session) show(r.data.session.user);
+  if(r.data.session) sb.auth.getSession().then(r=>{
+  if(r.data.session)
+  location.href="dashboard.html";
+});
 });
 </script>
 </body>
