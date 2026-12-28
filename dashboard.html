@@ -558,4 +558,16 @@ setInterval(function(){
     }
   }
 },800);
+</script><script>
+setInterval(function(){
+  if(document.getElementById("cfRef")) return;
+  const out=[...document.querySelectorAll("button,a")].find(e=>e.textContent.trim()==="Log out");
+  if(!out) return;
+  const b=document.createElement("a");
+  b.id="cfRef";
+  b.textContent="Referral";
+  b.href="referral.html";
+  b.style.cssText="background:#111;color:#c9a24b;border:1px solid #c9a24b;padding:10px 14px;border-radius:10px;font-weight:700;text-decoration:none;margin-right:8px;display:inline-block";
+  out.parentNode.insertBefore(b,out);
+},800);
 </script></body></html>
