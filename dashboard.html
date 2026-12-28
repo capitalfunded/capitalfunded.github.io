@@ -240,4 +240,20 @@ setTimeout(async function(){
     "</td><td><span class='status'>" + (a.status||"pending") + "</span></td></tr>"
   ).join("");
 }, 2500);
+</script><script>
+setTimeout(function(){
+  document.querySelectorAll("th").forEach(function(th){
+    if(th.textContent.trim()=="Balance") th.textContent="Server";
+  });
+  const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  let n;
+  while(n=walk.nextNode()){
+    n.textContent=n.textContent
+      .replace("TRADER PORTAL / DEMO","TRADER PORTAL")
+      .replace("DEMO DATA","")
+      .replace("This account is fictional sample data, not an issued trading account.","")
+      .replace("Sample result for illustration only.","")
+      .replace("Pre-launch prototype.","");
+  }
+},2600);
 </script></body></html>
