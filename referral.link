@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Referral | Capital Funded</title>
+<style>
+body{margin:0;background:#070707;color:#fff;font-family:Arial,sans-serif;padding:20px}
+.box{max-width:900px;margin:auto}
+.card{background:#111;border:1px solid #333;border-radius:16px;padding:20px;margin:14px 0}
+.gold{color:#c9a24b}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.big{font-size:28px;font-weight:800}
+input{width:100%;padding:13px;border-radius:10px;border:1px solid #444;background:#000;color:#fff;box-sizing:border-box}
+button{background:#c9a24b;color:#000;border:0;padding:13px 18px;border-radius:10px;font-weight:800;cursor:pointer;margin-top:10px}
+.bar{height:12px;background:#222;border-radius:20px;overflow:hidden}
+.fill{height:100%;background:#c9a24b;width:0%}
+small{color:#aaa}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>Referral <span class="gold">System</span></h1>
+<a href="dashboard.html" style="color:#c9a24b">← Back to Dashboard</a>
+
+<div class="card">
+<h3>Your Referral Link</h3>
+<input id="link" readonly>
+<button onclick="copyLink()">Copy Link</button>
+<p><small>Bronze: You get 5%, buyer gets 5% cashback in wallet.</small></p>
+</div>
+
+<div class="grid">
+<div class="card"><small>Your Level</small><div class="big gold" id="level">Bronze</div></div>
+<div class="card"><small>Team Members</small><div class="big" id="team">0</div></div>
+<div class="card"><small>Wallet Balance</small><div class="big" id="wallet">$0.00</div></div>
+<div class="card"><small>Trade Commission</small><div class="big" id="rate">0%</div></div>
+</div>
+
+<div class="card">
+<h3>Next Level Progress</h3>
+<div class="bar"><div class="fill" id="fill"></div></div>
+<p id="progressText"></p>
+<p><small>Silver at 10 members: 10% plan commission + 5% team trade profit.<br>
+Gold at 30 members: One-time $300 reward + lifetime 20% team trade profit.</small></p>
+</div>
+
+<div class="card">
+<h3>Withdraw Commission</h3>
+<p><small>Minimum $60 · Maximum $1000 · Paid within 24 hours</small></p>
+<input id="amount" type="number" placeholder="Enter amount in $">
+<button onclick="withdraw()">Request Withdrawal</button>
+<p id="msg"></p>
+</div>
+</div>
+
+<script>
+let code = localStorage.getItem("cf_ref_code");
+if(!code){
+  code = "CF" + Math.random().toString(36).slice(2,8).toUpperCase();
+  localStorage.setItem("cf_ref_code", code);
+}
+document.getElementById("link").value =
+  location.origin + location.pathname.replace("referral.html","index.html") + "?ref=" + code;
+
+function copyLink(){
+  navigator.clipboard.writeText(document.getElementById("link").value);
+  alert("Referral link copied");
+}
+
+function refresh(){
+  const team = Number(localStorage.getItem("cf_team_count") || 0);
+  const wallet = Number(localStorage.getItem("cf_wallet") || 0);
+
+  let level="Bronze", rate="0%", next=10;
+  if(team>=30){ level="Gold"; rate="20%"; next=30; }
+  else if(team>=10){ level="Silver"; rate="5%"; next=30; }
+
+  document.getElementById("level").textContent=level;
+  document.getElementById("team").textContent=team;
+  document.getElementById("wallet").textContent="$"+wallet.toFixed(2);
+  document.getElementById("rate").textContent=rate;
+  document.getElementById("fill").style.width=Math.min(team/next*100,100)+"%";
+  document.getElementById("progressText").textContent =
+    team>=30 ? "Gold level unlocked: $300 reward + lifetime 20% trade commission."
+             : team+" / "+next+" members for next level";
+}
+setInterval(refresh,1000); refresh();
+
+function withdraw(){
+  const amt=Number(document.getElementById("amount").value);
+  const wallet=Number(localStorage.getItem("cf_wallet") || 0);
+  const msg=document.getElementById("msg");
+
+  if(amt<60) return msg.textContent="Minimum withdrawal is $60.";
+  if(amt>1000) return msg.textContent="Maximum withdrawal is $1000.";
+  if(amt>wallet) return msg.textContent="Not enough wallet balance.";
+
+  localStorage.setItem("cf_wallet", wallet-amt);
+  msg.textContent="Withdrawal request submitted. Payment within 24 hours.";
+  refresh();
+}
+</script>
+</body>
+</html>
