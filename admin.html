@@ -11,7 +11,7 @@ h1{color:#e3b959}
 button{padding:10px 16px;margin:8px 8px 0 0;border:0;border-radius:8px;font-weight:bold}
 .approve{background:#22c55e;color:#000}
 .reject{background:#ef4444;color:#fff}
-input{width:100%;box-sizing:border-box;padding:14px;background:#111;color:#fff;border:1px solid #333;border-radius:10px;font-size:16px}
+input{width:100%;box-sizing:border-box;padding:14px;margin-top:10px;background:#000;color:#fff;border:1px solid #333;border-radius:10px;font-size:16px}
 </style>
 </head>
 <body>
@@ -50,6 +50,9 @@ async function loadPayments(){
         Email: ${p.email||"-"}<br>
         TxID: ${p.txid||"-"}<br>
         Status: <b>${p.status||"-"}</b><br>
+        <input id="login-${p.id}" placeholder="MT5 Account Login" value="${p.account_login||""}">
+        <input id="password-${p.id}" placeholder="MT5 Account Password" value="${p.account_password||""}">
+        <input id="server-${p.id}" placeholder="Server" value="${p.account_server||"MetaQuotes-Demo"}">
         <button class="approve" onclick="setStatus('${p.id}','approved')">Approve</button>
         <button class="reject" onclick="setStatus('${p.id}','rejected')">Reject</button>
       </div>`).join("");
@@ -58,10 +61,21 @@ async function loadPayments(){
   }
 }
 async function setStatus(id,status){
+  let updateData={status:status};
+  if(status==="approved"){
+    const account_login=document.getElementById("login-"+id).value.trim();
+    const account_password=document.getElementById("password-"+id).value.trim();
+    const account_server=document.getElementById("server-"+id).value.trim();
+    if(!account_login || !account_password || !account_server){
+      alert("Pehla MT5 Login, Password te Server bharo");
+      return;
+    }
+    updateData={status:status,account_login:account_login,account_password:account_password,account_server:account_server};
+  }
   const {error}=await supabaseClient
-    .from("payments").update({status:status}).eq("id",id);
+    .from("payments").update(updateData).eq("id",id);
   if(error) alert("Error: "+error.message);
-  else loadPayments();
+  else { alert("Save ho gaya"); loadPayments(); }
 }
 </script>
 </body>
