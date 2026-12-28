@@ -314,4 +314,18 @@ setTimeout(function(){
   const t=document.querySelector("#trades tbody");
   if(t) t.innerHTML="<tr><td colspan='5'>Check your trades in the MT5 app. This dashboard only shows your account details.</td></tr>";
 },2600);
+</script><script>
+function rulesBharo(){
+  const rows=document.querySelectorAll("#rules .row b");
+  if(rows[0]) rows[0].textContent="Phase 1: 8% / Phase 2: 5%";
+  if(rows[1]) rows[1].textContent="3%";
+  if(rows[2]) rows[2].textContent="6%";
+  if(rows[3]) rows[3].textContent="3 days";
+  if(rows[4]) rows[4].textContent="After passing both phases";
+  document.querySelectorAll("#rules p").forEach(function(p){
+    p.textContent="Breaking any rule will close the account.";
+  });
+}
+setTimeout(rulesBharo,600);
+setTimeout(rulesBharo,2000);
 </script></body></html>
