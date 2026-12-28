@@ -11,9 +11,11 @@ h1{color:#e3b959}
 .price{font-size:34px;font-weight:bold}
 .addr{background:#000;border:1px solid #333;border-radius:10px;padding:14px;word-break:break-all}
 button{width:100%;padding:15px;margin-top:14px;background:#e3b959;color:#000;border:0;border-radius:10px;font-size:17px;font-weight:bold}
+input{width:100%;box-sizing:border-box;padding:14px;margin-top:12px;background:#000;color:#fff;border:1px solid #333;border-radius:10px;font-size:16px}
 .warn{color:#ffcc66}
 a{color:#e3b959}
 .rules{color:#cbd5e1;line-height:1.7}
+#msg{line-height:1.5}
 </style>
 </head>
 <body>
@@ -26,9 +28,14 @@ a{color:#e3b959}
 <p class="warn">Do not use TRC20 or any other network, funds will be lost.</p>
 <div class="addr" id="addr">0xf88c4a47d0435d90cca36cd58fd8e93e752c5d8e</div>
 <button onclick="navigator.clipboard.writeText(document.getElementById('addr').innerText);this.innerText='Copied'">Copy Address</button>
-<p>After payment, save your transaction screenshot and TxID.</p>
+<p>After payment, enter your email and TxID below.</p>
+<input id="email" type="email" placeholder="Your email">
+<input id="txid" type="text" placeholder="TxID / Transaction ID">
+<button id="submitBtn" onclick="submitTxid()">Submit TxID</button>
+<p id="msg"></p>
 <p><a href="index.html">Back to Home</a></p>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const plans = {
   "challenge-1k": ["$1K Challenge Account", "10 USDT", "Phase 1 target: 8% | Phase 2 target: 5% | Daily loss limit: 3% | Max loss limit: 6% | Minimum trading days: 3"],
@@ -49,8 +56,36 @@ if (plans[p]) {
   document.getElementById("rules").innerText = plans[p][2];
 } else {
   document.getElementById("plan").innerText = "Plan not selected";
-  document.getElementById("price").innerText = "";
   document.getElementById("rules").innerText = "Please go back and choose a plan first.";
+}
+
+const supabaseClient = supabase.createClient(
+  "https://vqjeyorxedpflgslhpke.supabase.co",
+  "sb_publishable_6e8Ki8s7Pah6R42xgDiejg_ju_mms9w"
+);
+
+async function submitTxid() {
+  const email = document.getElementById("email").value.trim();
+  const txid = document.getElementById("txid").value.trim();
+  const msg = document.getElementById("msg");
+  const btn = document.getElementById("submitBtn");
+  if (!email || !txid) {
+    msg.innerText = "Please enter your email and TxID.";
+    return;
+  }
+  btn.disabled = true;
+  btn.innerText = "Submitting...";
+  const { error } = await supabaseClient
+    .from("payments")
+    .insert({ txid: txid, email: email, status: "pending" });
+  btn.disabled = false;
+  btn.innerText = "Submit TxID";
+  if (error) {
+    msg.innerText = "Error: " + error.message;
+  } else {
+    msg.innerText = "TxID submitted successfully. Please wait for verification.";
+    document.getElementById("txid").value = "";
+  }
 }
 </script>
 </body>
