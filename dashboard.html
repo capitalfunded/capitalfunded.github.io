@@ -377,4 +377,37 @@ setInterval(function(){
   const banner=document.querySelector(".banner");
   if(banner) banner.style.setProperty("display","block","important");
 },200);
+</script><script>
+setTimeout(async function(){
+  document.title="Trader Dashboard | CapitalFunded";
+  document.querySelectorAll(".brand").forEach(function(b){
+    b.innerHTML="◆ CAPITALFUNDED<small>TRADE WITH DISCIPLINE</small>";
+  });
+  document.querySelectorAll(".footer").forEach(function(f){
+    f.textContent="© 2026 CapitalFunded";
+  });
+  const sb5=window.supabase.createClient(
+    "https://vqjeyorxedpflgslhpke.supabase.co",
+    "sb_publishable_6e8Ki8s7Pah6R42xgDiejg_ju_mms9w"
+  );
+  const {data:{session}}=await sb5.auth.getSession();
+  if(!session) return;
+  const {data}=await sb5.from("trading_accounts")
+    .select("*").eq("user_id",session.user.id)
+    .order("created_at",{ascending:false}).limit(1).maybeSingle();
+  if(!data) return;
+  const money=n=>"$"+Number(n).toLocaleString();
+  const vals=document.querySelectorAll("#overview .grid .value");
+  if(vals[0]) vals[0].textContent=money(data.account_size);
+  if(vals[1]) vals[1].textContent=data.status;
+  if(vals[2]) vals[2].textContent="8% / 5%";
+  if(vals[3]) vals[3].textContent="3%";
+  const banner=document.querySelector(".banner");
+  if(banner){
+    banner.style.display="block";
+    banner.innerHTML="<b>"+data.plan_name+" · "+data.phase+" · "+data.status+"</b>";
+  }
+  const tbody=document.querySelector("#accounts tbody");
+  if(tbody) tbody.innerHTML="<tr><td>"+data.plan_name+"</td><td>"+data.phase+"</td><td>MT5</td><td><span class='status'>"+data.status+"</span></td></tr>";
+},3500);
 </script></body></html>
