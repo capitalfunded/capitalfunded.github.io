@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Payment Status - CapitalFunded</title>
+<style>
+body{background:#000;color:#fff;font-family:Arial,sans-serif;margin:0;padding:24px}
+.card{max-width:480px;margin:40px auto;background:#111;border:1px solid rgba(227,185,89,.4);border-radius:16px;padding:24px}
+h1{color:#e3b959}
+input{width:100%;box-sizing:border-box;padding:14px;margin-top:12px;background:#000;color:#fff;border:1px solid #333;border-radius:10px;font-size:16px}
+button{width:100%;padding:15px;margin-top:14px;background:#e3b959;color:#000;border:0;border-radius:10px;font-size:17px;font-weight:bold}
+.result{background:#000;border:1px solid #333;border-radius:10px;padding:14px;margin-top:14px;word-break:break-all;line-height:1.7}
+a{color:#e3b959}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>CapitalFunded</h1>
+<h2>Check Payment Status</h2>
+<p>Enter the same email you used while submitting your TxID.</p>
+<input id="email" type="email" placeholder="Your email">
+<button onclick="checkStatus()">Check Status</button>
+<div id="out"></div>
+<p><a href="index.html">Back to Home</a></p>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const supabaseClient = supabase.createClient(
+  "https://vqjeyorxedpflgslhpke.supabase.co",
+  "sb_publishable_6e8Ki8s7Pah6R42xgDiejg_ju_mms9w"
+);
+async function checkStatus(){
+  const email=document.getElementById("email").value.trim();
+  const out=document.getElementById("out");
+  if(!email){ out.innerHTML='<div class="result">Please enter your email.</div>'; return; }
+  out.innerHTML='<div class="result">Checking...</div>';
+  const {data,error}=await supabaseClient
+    .from("payments").select("*").eq("email",email);
+  if(error){ out.innerHTML='<div class="result">Error: '+error.message+'</div>'; return; }
+  if(!data || data.length===0){
+    out.innerHTML='<div class="result">No payment found for this email.</div>'; return;
+  }
+  out.innerHTML=data.map(p=>`
+    <div class="result">
+      Plan: <b>${p.plan||"-"}</b><br>
+      Amount: ${p.amount||"-"}<br>
+      Status: <b>${p.status||"-"}</b>
+    </div>`).join("");
+}
+</script>
+</body>
+</html>
