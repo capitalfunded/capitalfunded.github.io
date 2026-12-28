@@ -1,1 +1,57 @@
-<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pay - CapitalFunded</title><style>body{background:#000;color:#fff;font-family:Arial;margin:0;padding:24px}.card{max-width:480px;margin:40px auto;background:#111;border:1px solid rgba(227,185,89,.4);border-radius:16px;padding:24px}h1{color:#e3b959}.price{font-size:34px;font-weight:bold}.addr{background:#000;border:1px solid #333;border-radius:10px;padding:14px;word-break:break-all}button{width:100%;padding:15px;margin-top:14px;background:#e3b959;color:#000;border:0;border-radius:10px;font-size:17px;font-weight:bold}.warn{color:#ffcc66}a{color:#e3b959}</style></head><body><div class="card"><h1>CapitalFunded</h1><h2 id="plan">Challenge</h2><p class="price" id="price"></p><p>Send USDT on <b>BEP20 (BNB Smart Chain)</b> network only.</p><p class="warn">Do not use TRC20 or any other network, funds will be lost.</p><div class="addr" id="addr">0xf88c4a47d0435d90cca36cd58fd8e93e752c5d8e</div><button onclick="navigator.clipboard.writeText(document.getElementById('addr').innerText);this.innerText='Copied'">Copy Address</button><p>After payment, save your transaction screenshot and TxID.</p><p><a href="index.html">Back to Home</a></p></div><script>let p=new URLSearchParams(location.search).get('plan');if(p=='100'){plan.innerText='$100K Challenge';price.innerText='449 USDT'}else{plan.innerText='$25K Challenge';price.innerText='149 USDT'}</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pay - CapitalFunded</title>
+<style>
+body{background:#000;color:#fff;font-family:Arial,sans-serif;margin:0;padding:24px}
+.card{max-width:480px;margin:40px auto;background:#111;border:1px solid rgba(227,185,89,.4);border-radius:16px;padding:24px}
+h1{color:#e3b959}
+.price{font-size:34px;font-weight:bold}
+.addr{background:#000;border:1px solid #333;border-radius:10px;padding:14px;word-break:break-all}
+button{width:100%;padding:15px;margin-top:14px;background:#e3b959;color:#000;border:0;border-radius:10px;font-size:17px;font-weight:bold}
+.warn{color:#ffcc66}
+a{color:#e3b959}
+.rules{color:#cbd5e1;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>CapitalFunded</h1>
+<h2 id="plan">Select a plan</h2>
+<p class="price" id="price"></p>
+<p class="rules" id="rules"></p>
+<p>Send USDT on <b>BEP20 (BNB Smart Chain)</b> network only.</p>
+<p class="warn">Do not use TRC20 or any other network, funds will be lost.</p>
+<div class="addr" id="addr">0xf88c4a47d0435d90cca36cd58fd8e93e752c5d8e</div>
+<button onclick="navigator.clipboard.writeText(document.getElementById('addr').innerText);this.innerText='Copied'">Copy Address</button>
+<p>After payment, save your transaction screenshot and TxID.</p>
+<p><a href="index.html">Back to Home</a></p>
+</div>
+<script>
+const plans = {
+  "challenge-1k": ["$1K Challenge Account", "10 USDT", "Phase 1 target: 8% | Phase 2 target: 5% | Daily loss limit: 3% | Max loss limit: 6% | Minimum trading days: 3"],
+  "challenge-2k": ["$2K Challenge Account", "15 USDT", "Phase 1 target: 8% | Phase 2 target: 5% | Daily loss limit: 3% | Max loss limit: 6% | Minimum trading days: 3"],
+  "challenge-5k": ["$5K Challenge Account", "30 USDT", "Phase 1 target: 8% | Phase 2 target: 5% | Daily loss limit: 3% | Max loss limit: 6% | Minimum trading days: 3"],
+  "challenge-10k": ["$10K Challenge Account", "50 USDT", "Phase 1 target: 8% | Phase 2 target: 5% | Daily loss limit: 3% | Max loss limit: 6% | Minimum trading days: 3"],
+  "challenge-20k": ["$20K Challenge Account", "80 USDT", "Phase 1 target: 8% | Phase 2 target: 5% | Daily loss limit: 3% | Max loss limit: 6% | Minimum trading days: 3"],
+  "challenge-50k": ["$50K Challenge Account", "120 USDT", "Phase 1 target: 8% | Phase 2 target: 5% | Daily loss limit: 3% | Max loss limit: 6% | Minimum trading days: 3"],
+  "instant-1k": ["$1K Instant Account", "20 USDT", "No phase, no challenge | Daily loss limit: 2% | Max loss limit: 5%"],
+  "instant-2k": ["$2K Instant Account", "25 USDT", "No phase, no challenge | Daily loss limit: 2% | Max loss limit: 5%"],
+  "instant-5k": ["$5K Instant Account", "50 USDT", "No phase, no challenge | Daily loss limit: 2% | Max loss limit: 5%"],
+  "instant-10k": ["$10K Instant Account", "80 USDT", "No phase, no challenge | Daily loss limit: 2% | Max loss limit: 5%"]
+};
+const p = new URLSearchParams(location.search).get("plan");
+if (plans[p]) {
+  document.getElementById("plan").innerText = plans[p][0];
+  document.getElementById("price").innerText = plans[p][1];
+  document.getElementById("rules").innerText = plans[p][2];
+} else {
+  document.getElementById("plan").innerText = "Plan not selected";
+  document.getElementById("price").innerText = "";
+  document.getElementById("rules").innerText = "Please go back and choose a plan first.";
+}
+</script>
+</body>
+</html>
