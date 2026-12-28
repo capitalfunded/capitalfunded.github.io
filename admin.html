@@ -35,20 +35,27 @@ function login(){
   loadPayments();
 }
 async function loadPayments(){
-  const {data,error} = await supabaseClient
-    .from("payments").select("*")
-    .order("created_at",{ascending:false});
   const list=document.getElementById("list");
-  if(error){ list.innerHTML="Error: "+error.message; return; }
-  list.innerHTML=data.map(p=>`
-    <div class="card">
-      <b>${p.plan||"-"}</b> | ${p.amount||"-"}<br>
-      Email: ${p.email}<br>
-      TxID: ${p.txid}<br>
-      Status: <b>${p.status}</b><br>
-      <button class="approve" onclick="setStatus('${p.id}','approved')">Approve</button>
-      <button class="reject" onclick="setStatus('${p.id}','rejected')">Reject</button>
-    </div>`).join("");
+  list.innerHTML="Loading...";
+  try{
+    const {data,error} = await supabaseClient
+      .from("payments").select("*");
+    if(error){ list.innerHTML="Error: "+error.message; return; }
+    if(!data || data.length===0){
+      list.innerHTML="No payments found"; return;
+    }
+    list.innerHTML=data.map(p=>`
+      <div class="card">
+        <b>${p.plan||"-"}</b> | ${p.amount||"-"}<br>
+        Email: ${p.email||"-"}<br>
+        TxID: ${p.txid||"-"}<br>
+        Status: <b>${p.status||"-"}</b><br>
+        <button class="approve" onclick="setStatus('${p.id}','approved')">Approve</button>
+        <button class="reject" onclick="setStatus('${p.id}','rejected')">Reject</button>
+      </div>`).join("");
+  }catch(e){
+    list.innerHTML="Error: "+e.message;
+  }
 }
 async function setStatus(id,status){
   const {error}=await supabaseClient
