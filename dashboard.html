@@ -256,4 +256,34 @@ setTimeout(function(){
       .replace("Pre-launch prototype.","");
   }
 },2600);
+</script><script>
+function saafKaro(){
+  const badlo={
+    "TRADER PORTAL / DEMO":"TRADER PORTAL",
+    "Demo account size":"Account size",
+    "SIMULATED":"",
+    "Current balance":"Account status",
+    "+$240 sample result":"",
+    "Illustrative only":"",
+    "Sample metric":"",
+    "DEMO DATA":""
+  };
+  document.querySelectorAll("body *").forEach(function(el){
+    if(el.children.length==0 && badlo.hasOwnProperty(el.textContent.trim())){
+      el.textContent=badlo[el.textContent.trim()];
+    }
+    if(el.children.length==0 && el.textContent.trim()=="Balance"){
+      el.textContent="Server";
+    }
+  });
+  document.querySelectorAll("h1,h2,h3").forEach(function(h){
+    if(h.textContent.includes("Performance snapshot")){
+      let box=h.parentElement;
+      if(box) box.style.display="none";
+    }
+  });
+}
+setTimeout(saafKaro,500);
+setTimeout(saafKaro,1800);
+setTimeout(saafKaro,3200);
 </script></body></html>
