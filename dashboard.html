@@ -328,4 +328,21 @@ function rulesBharo(){
 }
 setTimeout(rulesBharo,600);
 setTimeout(rulesBharo,2000);
+</script><script>
+function profileTheekKaro(){
+  document.querySelectorAll("div").forEach(function(el){
+    if(el.children.length===0 && el.textContent.includes("MT5 Login:")){
+      el.parentElement.style.display="none";
+    }
+  });
+  const rows=document.querySelectorAll("#profile .row b");
+  if(rows[0]) rows[0].textContent="Karan";
+  if(rows[2]) rows[2].textContent="Pending";
+  if(rows[3]) rows[3].textContent="Email login active";
+  document.querySelectorAll("#profile p").forEach(function(p){
+    p.textContent="To update your profile details, contact support.";
+  });
+}
+setTimeout(profileTheekKaro,600);
+setTimeout(profileTheekKaro,2000);
 </script></body></html>
