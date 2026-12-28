@@ -299,4 +299,14 @@ function saaf2(){
 setTimeout(saaf2,600);
 setTimeout(saaf2,2000);
 setTimeout(saaf2,3400);
+</script><script>
+function saaf3(){
+  const t=document.querySelector("#trades tbody");
+  if(t) t.innerHTML="<tr><td colspan='5'>Apne trade MT5 app ch dekho. Dashboard ch sirf account detail hai.</td></tr>";
+  document.querySelectorAll("#trades p").forEach(function(p){
+    p.textContent="";
+  });
+}
+setTimeout(saaf3,600);
+setTimeout(saaf3,2000);
 </script></body></html>
