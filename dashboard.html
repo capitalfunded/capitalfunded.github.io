@@ -145,4 +145,32 @@ sb.auth.getSession().then(({data})=>{
   if(!data.session&&linkError){showMsg(linkError.replace(/\+/g," "));history.replaceState(null,"",window.location.pathname)}
 });
 })();
+</script><script>
+(async function(){
+  const sb2 = window.supabase.createClient(
+    "https://vqjeyorxedpflgslhpke.supabase.co",
+    "sb_publishable_6e8Ki8s7Pah6R42xgDiejg_ju_mms9w"
+  );
+  const {data:{session}} = await sb2.auth.getSession();
+  if(!session) return;
+  const {data} = await sb2.from("trading_accounts")
+    .select("*").eq("user_id", session.user.id)
+    .order("created_at",{ascending:false}).limit(1).maybeSingle();
+  const vals = document.querySelectorAll("#overview .grid .value");
+  const banner = document.querySelector(".banner");
+  if(!data){
+    if(vals[0]) vals[0].textContent = "None Yet";
+    if(vals[1]) vals[1].textContent = "$0";
+    if(banner) banner.innerHTML = "<b>No active challenge:</b> Buy a challenge to get started.";
+    return;
+  }
+  const money = n => "$" + Number(n).toLocaleString();
+  if(vals[0]) vals[0].textContent = money(data.account_size);
+  if(vals[1]) vals[1].textContent = money(data.balance);
+  if(vals[2]) vals[2].textContent = data.profit_target_percent + "%";
+  if(vals[3]) vals[3].textContent = data.daily_loss_percent + "%";
+  if(banner) banner.innerHTML = "<b>" + data.plan_name + " · " + data.phase + " · " + data.status + "</b>";
+  const tbody = document.querySelector("#accounts tbody");
+  if(tbody) tbody.innerHTML = "<tr><td>CC-" + data.id.slice(0,8).toUpperCase() + "</td><td>" + data.plan_name + " · " + data.phase + "</td><td>" + money(data.balance) + "</td><td><span class='status'>" + data.status + "</span></td></tr>";
+})();
 </script></body></html>
