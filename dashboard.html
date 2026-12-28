@@ -508,4 +508,16 @@ setInterval(function(){
 },500);
 </script><style>
 .banner{display:block !important}
-</style></body></html>
+</style><script>
+setInterval(function(){
+  const banner=document.querySelector(".banner");
+  const cells=document.querySelectorAll("#accounts tbody td");
+  if(!banner || cells.length<4) return;
+  const t=banner.textContent;
+  const login=(t.match(/MT5 Login:\s*(\S+)/)||[])[1];
+  const server=(t.match(/Server:\s*(\S+)/)||[])[1];
+  if(login) cells[0].textContent=login;
+  cells[1].textContent="1-Step Challenge · $1,000";
+  if(server) cells[2].textContent=server;
+},800);
+</script></body></html>
