@@ -150,6 +150,26 @@ setInterval(function(){
   b.style.cssText="color:#c9a24b;border:1px solid #c9a24b;padding:10px 16px;border-radius:30px;font-weight:700;text-decoration:none;display:inline-block";
   dash.parentNode.insertBefore(b,dash.nextSibling);
 },800);
+</script><script>
+setInterval(function(){
+  const dash=[...document.querySelectorAll("a,button")]
+    .find(e=>e.textContent.trim().toLowerCase()==="dashboard");
+  const ref=document.getElementById("cfRefMenu");
+  const get=[...document.querySelectorAll("a,button")]
+    .find(e=>e.textContent.trim().toLowerCase().includes("get funded"));
+  if(!dash || !ref) return;
+
+  [dash,ref,get].forEach(b=>{
+    if(!b) return;
+    b.style.padding="8px 10px";
+    b.style.fontSize="13px";
+    b.style.whiteSpace="nowrap";
+  });
+
+  dash.parentNode.style.display="flex";
+  dash.parentNode.style.gap="6px";
+  dash.parentNode.style.alignItems="center";
+},800);
 </script>
 </body>
 </html>
