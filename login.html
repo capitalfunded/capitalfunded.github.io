@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login - Capital Funded</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{margin:0;font-family:Arial,sans-serif;background:#0b0f19;color:#fff;display:flex;justify-content:center;align-items:center;min-height:100vh}
+.box{background:#121a2b;padding:30px;border-radius:16px;width:90%;max-width:380px;text-align:center}
+h1{font-size:26px} input{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:1px solid #2a3550;background:#0b0f19;color:#fff;box-sizing:border-box}
+button{width:100%;padding:14px;margin-top:10px;border:0;border-radius:10px;background:#22c55e;color:#fff;font-size:16px;font-weight:bold}
+.link{color:#22c55e;cursor:pointer} #msg{color:#fbbf24;min-height:20px}
+</style>
+</head>
+<body>
+<div class="box">
+<h1 id="title">Login</h1>
+<p id="msg"></p>
+<input id="email" type="email" placeholder="Email">
+<input id="pass" type="password" placeholder="Password">
+<button id="btn" onclick="go()">Login</button>
+<p><span class="link" onclick="toggle()" id="switch">New here? Create account</span></p>
+<div id="dash" style="display:none">
+<h2>Welcome!</h2><p id="who"></p>
+<button onclick="out()">Logout</button>
+</div>
+</div>
+<script>
+const sb = supabase.createClient("https://vqjeyorxedpflgslhpke.supabase.co","sb_publishable_6e8Ki8s7Pah6R42xgDiejg_ju_mms9w");
+let mode="login";
+function toggle(){mode=mode=="login"?"signup":"login";title.innerText=mode=="login"?"Login":"Create Account";btn.innerText=mode=="login"?"Login":"Sign Up";document.getElementById("switch").innerText=mode=="login"?"New here? Create account":"Already have account? Login";}
+async function go(){msg.innerText="Wait...";let e=email.value,p=pass.value;
+let r=mode=="login"?await sb.auth.signInWithPassword({email:e,password:p}):await sb.auth.signUp({email:e,password:p});
+if(r.error){msg.innerText=r.error.message;return;}
+if(mode=="signup"&&!r.data.session){msg.innerText="Account ban gaya, email check karke confirm kar, fer login kar.";return;}
+show(r.data.user);}
+function show(u){email.style.display=pass.style.display=btn.style.display="none";document.getElementById("switch").style.display="none";title.innerText="Dashboard";msg.innerText="";dash.style.display="block";who.innerText=u.email;}
+async function out(){await sb.auth.signOut();location.reload();}
+sb.auth.getSession().then(r=>{if(r.data.session)show(r.data.session.user);});
+</script>
+</body>
+</html>
