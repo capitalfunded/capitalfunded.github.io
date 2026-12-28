@@ -362,4 +362,14 @@ function bannerHatao(){
 setTimeout(bannerHatao,600);
 setTimeout(bannerHatao,2000);
 setInterval(bannerHatao,3000);
+</script><script>
+setInterval(function(){
+  const banner=document.querySelector(".banner");
+  if(banner) banner.style.display="block";
+  const pn=document.getElementById("profile-name");
+  const un=document.getElementById("user-name");
+  if(pn && un && pn.textContent.trim()=="Not set"){
+    pn.textContent=un.textContent;
+  }
+},1000);
 </script></body></html>
