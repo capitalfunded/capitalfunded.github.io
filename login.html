@@ -10,7 +10,11 @@ body{margin:0;font-family:Arial,sans-serif;background:#0b0f19;color:#fff;display
 .box{background:#121a2b;padding:30px;border-radius:16px;width:90%;max-width:380px;text-align:center}
 h1{font-size:26px} input{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:1px solid #2a3550;background:#0b0f19;color:#fff;box-sizing:border-box}
 button{width:100%;padding:14px;margin-top:10px;border:0;border-radius:10px;background:#22c55e;color:#fff;font-size:16px;font-weight:bold}
-.link{color:#22c55e;cursor:pointer} #msg{color:#fbbf24;min-height:20px}
+.link{color:#22c55e;cursor:pointer} #msg{color:#fbbf24;min-height:20px}body{background:radial-gradient(circle at top,#14532d 0,#050816 48%)}
+.box{background:rgba(17,24,39,.94);border:1px solid rgba(34,197,94,.4);border-radius:20px;box-shadow:0 0 45px rgba(34,197,94,.25)}
+h1::before{content:"CapitalFunded";display:block;font-size:21px;color:#22c55e;margin-bottom:12px}
+input:focus{outline:2px solid #22c55e}
+button{background:linear-gradient(90deg,#16a34a,#22c55e);color:#000}
 </style>
 </head>
 <body>
@@ -23,6 +27,13 @@ button{width:100%;padding:14px;margin-top:10px;border:0;border-radius:10px;backg
 <p><span class="link" onclick="toggle()" id="switch">New here? Create account</span></p>
 <div id="dash" style="display:none">
 <h2>Welcome!</h2><p id="who"></p>
+<div style="background:#111827;border:1px solid #1f2937;border-radius:14px;padding:16px;margin:14px 0;text-align:left">
+<p style="color:#9ca3af;margin:0">Account Balance</p>
+<h2 style="margin:6px 0">$0</h2>
+<p style="color:#9ca3af;margin:0">Mera Challenge: Hale koi nahi</p>
+<p style="color:#9ca3af">Profit / Loss: $0</p>
+<a href="index.html#plans" style="display:block;text-align:center;background:#22c55e;color:#000;font-weight:bold;padding:13px;border-radius:10px;text-decoration:none">Buy Challenge</a>
+</div>
 <button onclick="out()">Logout</button>
 </div>
 </div>
