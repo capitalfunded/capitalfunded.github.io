@@ -173,4 +173,39 @@ sb.auth.getSession().then(({data})=>{
   const tbody = document.querySelector("#accounts tbody");
   if(tbody) tbody.innerHTML = "<tr><td>CC-" + data.id.slice(0,8).toUpperCase() + "</td><td>" + data.plan_name + " · " + data.phase + "</td><td>" + money(data.balance) + "</td><td><span class='status'>" + data.status + "</span></td></tr>";
 })();
+</script><script>
+setTimeout(async function(){
+  const sb3 = window.supabase.createClient(
+    "https://vqjeyorxedpflgslhpke.supabase.co",
+    "sb_publishable_6e8Ki8s7Pah6R42xgDiejg_ju_mms9w"
+  );
+  const {data:{session}} = await sb3.auth.getSession();
+  if(!session) return;
+  const {data} = await sb3.from("payments")
+    .select("*").eq("email", session.user.email);
+  const vals = document.querySelectorAll("#overview .grid .value");
+  const banner = document.querySelector(".banner");
+  const tbody = document.querySelector("#accounts tbody");
+  if(!data || data.length==0){
+    if(vals[0]) vals[0].textContent = "None Yet";
+    if(vals[1]) vals[1].textContent = "$0";
+    if(banner) banner.innerHTML = "<b>No active account:</b> Buy a plan to get started.";
+    if(tbody) tbody.innerHTML = "<tr><td colspan='4'>No account yet</td></tr>";
+    return;
+  }
+  const x = data[data.length-1];
+  if(vals[0]) vals[0].textContent = "$" + Number(x.plan).toLocaleString();
+  if(vals[1]) vals[1].textContent = x.status || "pending";
+  if(vals[2]) vals[2].textContent = "8% / 5%";
+  if(vals[3]) vals[3].textContent = "3%";
+  if(banner) banner.innerHTML = "<b>MT5 Login:</b> " + (x.account_login||"Waiting") +
+    " &nbsp; <b>Password:</b> " + (x.account_password||"Waiting") +
+    " &nbsp; <b>Server:</b> " + (x.account_server||"Waiting");
+  if(tbody) tbody.innerHTML = data.map(a =>
+    "<tr><td>" + (a.account_login||"Waiting") + "</td><td>$" +
+    Number(a.plan).toLocaleString() + " Plan</td><td>" +
+    (a.account_server||"Waiting") + "</td><td><span class='status'>" +
+    (a.status||"pending") + "</span></td></tr>"
+  ).join("");
+}, 1500);
 </script></body></html>
