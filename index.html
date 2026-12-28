@@ -133,6 +133,23 @@ h1{font-size:40px}
 <footer><div class="wrap">CapitalFunded. Trade with structure, get funded with discipline.<br><br><a href="status.html">Check Payment Status</a></div></footer><script>
 const ref=new URLSearchParams(location.search).get("ref");
 if(ref) localStorage.setItem("cf_referred_by",ref);
+</script><script>
+setInterval(function(){
+  if(document.getElementById("cfRefMenu")) return;
+  const dash=[...document.querySelectorAll("a,button")]
+    .find(e=>e.textContent.trim().toLowerCase()==="dashboard");
+  if(!dash) return;
+
+  dash.parentNode.style.flexWrap="wrap";
+  dash.parentNode.style.gap="8px";
+
+  const b=document.createElement("a");
+  b.id="cfRefMenu";
+  b.textContent="Referral";
+  b.href="referral.html";
+  b.style.cssText="color:#c9a24b;border:1px solid #c9a24b;padding:10px 16px;border-radius:30px;font-weight:700;text-decoration:none;display:inline-block";
+  dash.parentNode.insertBefore(b,dash.nextSibling);
+},800);
 </script>
 </body>
 </html>
