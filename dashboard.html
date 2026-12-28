@@ -509,6 +509,8 @@ setInterval(function(){
 </script><style>
 .banner{display:block !important}
 </style><script>
+</script><script>
+let cfPlan="";
 setInterval(function(){
   const banner=document.querySelector(".banner");
   const cells=document.querySelectorAll("#accounts tbody td");
@@ -516,8 +518,14 @@ setInterval(function(){
   const t=banner.textContent;
   const login=(t.match(/MT5 Login:\s*(\S+)/)||[])[1];
   const server=(t.match(/Server:\s*(\S+)/)||[])[1];
+  if(cells[0].textContent.includes("$")) cfPlan=cells[0].textContent.trim();
+  if(!cfPlan){
+    const size=(t.match(/\$[\d,]+/)||[])[0];
+    const kind=t.includes("2-Step")?"2-Step Challenge":t.includes("Instant")?"Instant Funding":"1-Step Challenge";
+    if(size) cfPlan=kind+" · "+size;
+  }
   if(login) cells[0].textContent=login;
-  cells[1].textContent="1-Step Challenge · $1,000";
+  if(cfPlan) cells[1].textContent=cfPlan;
   if(server) cells[2].textContent=server;
 },800);
 </script></body></html>
