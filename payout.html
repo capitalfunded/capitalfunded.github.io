@@ -25,7 +25,7 @@ label{display:block;margin-top:16px;color:#cbd5e1}
 <body>
 <div class="box">
   <h1>CapitalFunded Payout</h1>
-  <p class="muted">Funded traders can request payout every 14 days. Profit split is 80% to the trader, minimum payout is 20 USDT, paid on BEP20 only. Admin manually verifies the MT5 demo account before approval.</p>
+  <p class="muted">Funded traders can request payout every 14 days. Profit split is 80% to the trader, minimum payout is 100 USDT, paid on BEP20 only. CapitalFunded accounts are simulated/demo MT5 accounts, and admin manually verifies simulated profit and rule compliance before approval.</p>
 
   <div id="loading" class="card">Loading your trader accounts...</div>
 
@@ -43,13 +43,13 @@ label{display:block;margin-top:16px;color:#cbd5e1}
 
     <div class="card">
       <h2>Request payout</h2>
-      <p class="muted">Enter only the new profit made in the current payout cycle. Example: $100 profit = $80 payout.</p>
+      <p class="muted">Enter only the new simulated profit made in the current payout cycle. Minimum verified profit is 125 USDT. Example: $125 profit = $100 payout.</p>
 
       <label>Funded account</label>
       <select id="accountSelect"></select>
 
-      <label>Current cycle profit (USDT)</label>
-      <input id="profit" type="number" min="25" step="0.01" placeholder="Minimum 25">
+      <label>Current cycle simulated profit (USDT)</label>
+      <input id="profit" type="number" min="125" step="0.01" placeholder="Minimum 125">
 
       <label>Your BEP20 wallet address</label>
       <input id="wallet" placeholder="0x...">
@@ -150,14 +150,14 @@ async function loadPage() {
 
   if (!accounts.length) {
     document.getElementById("accounts").innerHTML =
-      '<p class="muted">No trader account found yet. Your account will appear here after payment approval and MT5 details are issued.</p>';
+      '<p class="muted">No trader account found yet. Your simulated account will appear here after payment approval and MT5 details are issued.</p>';
     document.getElementById("accountSelect").innerHTML =
       '<option value="">No funded account</option>';
     document.getElementById("requestBtn").disabled = true;
   } else {
     document.getElementById("accounts").innerHTML = accounts.map(function(a) {
       return '<div class="row">' +
-        '<b class="gold">' + esc(a.plan) + ' — ' + money(a.account_size) + '</b><br>' +
+        '<b class="gold">' + esc(a.plan) + ' — ' + money(a.account_size) + ' simulated</b><br>' +
         'MT5 login: ' + esc(a.mt5_login || "-") + '<br>' +
         'Server: ' + esc(a.mt5_server || "-") + '<br>' +
         'Phase: ' + esc(phaseName(a.phase)) + '<br>' +
@@ -174,7 +174,7 @@ async function loadPage() {
       ? funded.map(function(a) {
           return '<option value="' + esc(a.id) + '">' +
             esc(a.plan) + ' | MT5 ' + esc(a.mt5_login || "-") +
-            ' | ' + money(a.account_size) + '</option>';
+            ' | ' + money(a.account_size) + ' simulated</option>';
         }).join("")
       : '<option value="">No active funded account</option>';
 
@@ -194,9 +194,9 @@ async function loadPage() {
         return '<div class="row">' +
           '<b class="gold">' + esc(r.status.toUpperCase()) + '</b><br>' +
           'Plan: ' + esc(r.plan || "-") + ' | MT5: ' + esc(r.mt5_login || "-") + '<br>' +
-          'Claimed profit: ' + money(r.claimed_profit) + '<br>' +
+          'Claimed simulated profit: ' + money(r.claimed_profit) + '<br>' +
           'Requested payout: ' + money(r.requested_payout) + '<br>' +
-          (r.verified_profit !== null ? 'Verified profit: ' + money(r.verified_profit) + '<br>' : '') +
+          (r.verified_profit !== null ? 'Verified simulated profit: ' + money(r.verified_profit) + '<br>' : '') +
           (r.approved_payout !== null ? 'Approved payout: ' + money(r.approved_payout) + '<br>' : '') +
           'Wallet: ' + esc(r.wallet_address) + '<br>' +
           (r.admin_note ? 'Admin note: ' + esc(r.admin_note) + '<br>' : '') +
@@ -230,9 +230,9 @@ async function requestPayout() {
     return;
   }
 
-  if (profit < 25) {
+  if (profit < 125) {
     msg.className = "red";
-    msg.innerText = "Minimum profit is 25 USDT, so minimum payout is 20 USDT.";
+    msg.innerText = "Minimum simulated profit is 125 USDT, so minimum payout is 100 USDT.";
     return;
   }
 
@@ -261,7 +261,7 @@ async function requestPayout() {
   }
 
   msg.className = "green";
-  msg.innerText = "Payout request submitted. Admin will verify your MT5 account.";
+  msg.innerText = "Payout request submitted. Admin will verify your simulated MT5 account.";
   document.getElementById("profit").value = "";
   updateEstimate();
   loadPage();
