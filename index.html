@@ -10,12 +10,13 @@ body{font-family:Arial,sans-serif;background:#070b14;color:#fff}
 a{text-decoration:none;color:inherit}
 .wrap{width:92%;max-width:1100px;margin:auto}
 header{position:sticky;top:0;background:#070b14;border-bottom:1px solid #1e293b;z-index:10}
-.nav{display:flex;justify-content:space-between;align-items:center;padding:16px 0;gap:10px}
+.nav{display:flex;justify-content:space-between;align-items:center;padding:16px 0;gap:10px;flex-wrap:wrap}
 .logo{font-size:24px;font-weight:800}
 .logo span{color:#d4af37}
 .links{display:flex;gap:28px;color:#cbd5e1}
 .btn{display:inline-block;background:#d4af37;color:#000;font-weight:700;padding:14px 26px;border-radius:999px}
 .btn2{display:inline-block;border:1px solid #475569;color:#fff;font-weight:700;padding:14px 26px;border-radius:999px}
+.nav .btn,.nav .btn2{padding:9px 13px;font-size:13px;white-space:nowrap}
 .hero{padding:70px 0 50px}
 .hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center}
 .eyebrow{color:#d4af37;letter-spacing:3px;font-size:13px;font-weight:700;margin-bottom:18px}
@@ -23,7 +24,7 @@ h1{font-size:56px;line-height:1.05;margin-bottom:20px}
 h1 span{color:#d4af37}
 .lead{color:#cbd5e1;font-size:18px;line-height:1.6;margin-bottom:28px}
 .actions{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:22px}
-.tag{color:#94a3b8}
+.tag{color:#94a3b8;line-height:1.6}
 .chart{background:#0b1220;border:1px solid #1e293b;border-radius:20px;padding:22px}
 .chart-head{display:flex;justify-content:space-between;color:#94a3b8;margin-bottom:16px}
 .green{color:#22c55e;font-weight:700}
@@ -35,14 +36,17 @@ h1 span{color:#d4af37}
 .stat p{color:#94a3b8;margin-top:6px}
 section{padding:60px 0}
 h2{font-size:38px;text-align:center;margin-bottom:14px}
-.sub{text-align:center;color:#94a3b8;margin-bottom:36px}
+.sub{text-align:center;color:#94a3b8;margin-bottom:36px;line-height:1.6}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .card{background:#0b1220;border:1px solid #1e293b;border-radius:18px;padding:28px}
 .card h3{margin-bottom:12px;font-size:22px}
 .card p{color:#cbd5e1;line-height:1.6}
 .price{font-size:40px;font-weight:800;color:#d4af37;margin:16px 0}
 .card ul{list-style:none;color:#cbd5e1;line-height:2;margin-bottom:22px}
-footer{border-top:1px solid #1e293b;padding:30px 0;color:#94a3b8;text-align:center}
+.notice{background:#141005;border:1px solid #d4af37;border-radius:18px;padding:28px;line-height:1.7;color:#e7e5e4}
+.notice h3{color:#d4af37;margin-bottom:12px;font-size:24px}
+.notice ul{margin-left:20px}
+footer{border-top:1px solid #1e293b;padding:30px 0;color:#94a3b8;text-align:center;line-height:1.7}
 footer a{color:#d4af37}
 @media(max-width:800px){
 .links{display:none}
@@ -57,17 +61,18 @@ h1{font-size:40px}
 <header><div class="wrap nav">
 <div class="logo">Capital<span>Funded</span></div>
 <div class="links"><a href="#how">How it works</a><a href="#plans">Challenge</a><a href="#instant">Instant</a><a href="#rules">Rules</a><a href="#faq">FAQ</a><a href="status.html">Payment Status</a></div>
-<a class="btn2" style="padding:10px 16px" href="login.html">dashboard</a>
+<a class="btn2" href="dashboard.html">Dashboard</a>
+<a class="btn2" href="referral.html">Referral</a>
 <a class="btn" href="#plans">Get funded</a>
 </div></header>
 
 <div class="wrap hero"><div class="hero-grid">
 <div>
-<p class="eyebrow">PROP TRADING, SIMPLIFIED</p>
+<p class="eyebrow">SIMULATED TRADING, CLEAR RULES</p>
 <h1>Trade with structure. <span>Get funded</span> with discipline.</h1>
-<p class="lead">Start with a small challenge account, or skip the challenge with an instant funded account. Follow clear risk rules and trade without risking your own capital.</p>
+<p class="lead">Start with a simulated challenge account, or skip the challenge with an instant simulated account. Follow clear risk rules and earn payouts based on verified simulated profit.</p>
 <div class="actions"><a class="btn" href="#plans">Start challenge</a><a class="btn2" href="#instant">Instant account</a><a class="btn2" href="status.html">Check Payment Status</a></div>
-<p class="tag">Plans starting from only $10. Clear rules. No hidden traps.</p>
+<p class="tag">Plans starting from only $10. All trading accounts are simulated/demo accounts. Please read the payout and refund rules below before buying.</p>
 </div>
 <div class="chart">
 <div class="chart-head"><span>Evaluation progress</span><span class="green">+8.4%</span></div>
@@ -79,19 +84,19 @@ h1{font-size:40px}
 </div>
 
 <div class="stats">
-<div class="stat"><b>$50K</b><p>Max account size</p></div>
+<div class="stat"><b>$50K</b><p>Max simulated account size</p></div>
 <div class="stat"><b>$10</b><p>Plans starting from</p></div>
-<div class="stat"><b>24h</b><p>Payout processing</p></div>
-<div class="stat"><b>0</b><p>Hidden rules</p></div>
+<div class="stat"><b>80%</b><p>Trader payout split</p></div>
+<div class="stat"><b>$100</b><p>Minimum payout</p></div>
 </div>
 </div>
 
 <section id="how"><div class="wrap">
 <h2>How it works</h2><p class="sub">Choose a challenge account or go instant.</p>
 <div class="cards">
-<div class="card"><h3>1. Choose your plan</h3><p>Pick a challenge account from $1K to $50K, or choose an instant account with no challenge.</p></div>
+<div class="card"><h3>1. Choose your plan</h3><p>Pick a simulated challenge account from $1K to $50K, or choose an instant simulated account with no challenge.</p></div>
 <div class="card"><h3>2. Follow the rules</h3><p>Respect the daily loss limit and maximum loss limit while trading.</p></div>
-<div class="card"><h3>3. Get funded</h3><p>Pass both challenge phases, or start trading straight away with an instant account.</p></div>
+<div class="card"><h3>3. Request payout</h3><p>Funded traders can request a payout every 14 days. Approved payouts are paid in BEP20 USDT after manual verification.</p></div>
 </div></div></section>
 
 <section id="plans"><div class="wrap">
@@ -106,7 +111,7 @@ h1{font-size:40px}
 </div></div></section>
 
 <section id="instant"><div class="wrap">
-<h2>Instant Accounts</h2><p class="sub">No phase. No challenge. Start with a funded account straight away.</p>
+<h2>Instant Accounts</h2><p class="sub">No phase. No challenge. Start with a simulated funded account straight away.</p>
 <div class="cards">
 <div class="card"><h3>$1K Instant</h3><div class="price">$20</div><ul><li>No challenge</li><li>No profit target</li><li>Daily loss limit: 2%</li><li>Max loss limit: 5%</li></ul><a class="btn" href="pay.html?plan=instant-1k">Start now</a></div>
 <div class="card"><h3>$2K Instant</h3><div class="price">$25</div><ul><li>No challenge</li><li>No profit target</li><li>Daily loss limit: 2%</li><li>Max loss limit: 5%</li></ul><a class="btn" href="pay.html?plan=instant-2k">Start now</a></div>
@@ -119,79 +124,53 @@ h1{font-size:40px}
 <div class="cards">
 <div class="card"><h3>Challenge rules</h3><p>Phase 1 profit target is 8% and Phase 2 target is 5%. Daily loss limit is 3%, max loss limit is 6%, with a minimum of 3 trading days.</p></div>
 <div class="card"><h3>Instant rules</h3><p>No phase and no challenge. Daily loss limit is 2% and max loss limit is 5%.</p></div>
-<div class="card"><h3>Rule breach</h3><p>If you hit the loss limit, the account will be closed. You will need to buy a new account to start again.</p></div>
+<div class="card"><h3>Rule breach</h3><p>If you break a trading rule or hit a loss limit, the account will be marked breached/closed and payout eligibility will end. You will need to buy a new account to start again.</p></div>
+<div class="card"><h3>Payout rules</h3><p>Funded traders receive 80% of verified simulated profit. Minimum payout is $100, so minimum verified profit is $125. Payouts can be requested every 14 days and are paid in BEP20 USDT after manual verification.</p></div>
+<div class="card"><h3>Referral withdrawals</h3><p>Referral wallet withdrawals are available from $100 to $1,000 in BEP20 USDT, subject to admin approval and manual payment.</p></div>
+<div class="card"><h3>Refund policy</h3><p>Plan fees are non-refundable. Please read all account, trading, payout and withdrawal rules before making a payment.</p></div>
 </div></div></section>
+
+<section id="disclosure"><div class="wrap">
+<h2>Important disclosure</h2>
+<p class="sub">Please read this before buying a plan.</p>
+<div class="notice">
+<h3>Simulated accounts and payouts</h3>
+<ul>
+<li>CapitalFunded provides simulated/demo MT5 trading accounts for evaluation and simulated funded trading. Account sizes and demo balances do not represent real capital deposited for the trader.</li>
+<li>Demo-account profit is not real market profit and is not paid by the trading platform. Any approved trader payout is paid by CapitalFunded under the payout rules on this page.</li>
+<li>Profit, loss limits and rule compliance are checked manually before account progression or payout approval. A payout request does not guarantee approval.</li>
+<li>Breaking a rule, exceeding a loss limit, account sharing, abusive trading or providing false payment information may result in the account being breached or closed and payout being rejected.</li>
+<li>Payments and payouts use USDT on BEP20 (BNB Smart Chain) only. Always verify the wallet address and network before sending funds. Crypto transfers cannot be reversed.</li>
+<li>Plan fees are non-refundable.</li>
+</ul>
+</div>
+</div></section>
 
 <section id="faq"><div class="wrap">
 <h2>FAQ</h2><p class="sub">Common questions, answered clearly.</p>
 <div class="cards">
-<div class="card"><h3>What is an instant account?</h3><p>An instant account has no phase and no challenge. You receive the funded account straight away.</p></div>
-<div class="card"><h3>What happens if I hit the loss limit?</h3><p>Your account will be closed and you will need to buy a new account to trade again.</p></div>
+<div class="card"><h3>Is the trading account real?</h3><p>No. CapitalFunded accounts are simulated/demo MT5 accounts. Payouts are based on verified simulated profit and the rules on this page.</p></div>
+<div class="card"><h3>What is an instant account?</h3><p>An instant account has no phase and no challenge. You receive the simulated funded account straight away after payment approval.</p></div>
+<div class="card"><h3>How much payout can I request?</h3><p>Funded traders receive 80% of verified simulated profit. The minimum payout is $100, and payout requests are available every 14 days.</p></div>
+<div class="card"><h3>What happens if I hit the loss limit?</h3><p>Your account will be marked breached/closed, payout eligibility will end, and you will need to buy a new account to trade again.</p></div>
+<div class="card"><h3>Are plan fees refundable?</h3><p>No. Plan fees are non-refundable.</p></div>
 <div class="card"><h3>Can I retry?</h3><p>Yes. You can buy a new challenge or instant account anytime.</p></div>
 </div></div></section>
 
-<footer><div class="wrap">CapitalFunded. Trade with structure, get funded with discipline.<br><br><a href="status.html">Check Payment Status</a></div></footer><script>
-const ref=new URLSearchParams(location.search).get("ref");
-if(ref) localStorage.setItem("cf_referred_by",ref);
-</script><script>
-setInterval(function(){
-  if(document.getElementById("cfRefMenu")) return;
-  const dash=[...document.querySelectorAll("a,button")]
-    .find(e=>e.textContent.trim().toLowerCase()==="dashboard");
-  if(!dash) return;
+<footer><div class="wrap">
+CapitalFunded. Simulated trading accounts. Trade with structure, get funded with discipline.<br>
+Plan fees are non-refundable. Minimum trader payout and referral withdrawal: $100.<br><br>
+<a href="dashboard.html">Dashboard</a> · <a href="referral.html">Referral</a> · <a href="payout.html">Payout</a> · <a href="status.html">Check Payment Status</a>
+</div></footer>
 
-  dash.parentNode.style.flexWrap="wrap";
-  dash.parentNode.style.gap="8px";
-
-  const b=document.createElement("a");
-  b.id="cfRefMenu";
-  b.textContent="Referral";
-  b.href="referral.html";
-  b.style.cssText="color:#c9a24b;border:1px solid #c9a24b;padding:10px 16px;border-radius:30px;font-weight:700;text-decoration:none;display:inline-block";
-  dash.parentNode.insertBefore(b,dash.nextSibling);
-},800);
-</script><script>
-setInterval(function(){
-  const dash=[...document.querySelectorAll("a,button")]
-    .find(e=>e.textContent.trim().toLowerCase()==="dashboard");
-  const ref=document.getElementById("cfRefMenu");
-  const get=[...document.querySelectorAll("a,button")]
-    .find(e=>e.textContent.trim().toLowerCase().includes("get funded"));
-  if(!dash || !ref) return;
-
-  [dash,ref,get].forEach(b=>{
-    if(!b) return;
-    b.style.padding="8px 10px";
-    b.style.fontSize="13px";
-    b.style.whiteSpace="nowrap";
-  });
-
-  dash.parentNode.style.display="flex";
-  dash.parentNode.style.gap="6px";
-  dash.parentNode.style.alignItems="center";
-},800);
-</script><script>
-(function(){
-  const ref=new URLSearchParams(location.search).get("ref");
-  if(!ref) return;
-  localStorage.setItem("cf_ref",ref);
-  localStorage.setItem("referred_by",ref);
-
-  let tries=0;
-  const t=setInterval(function(){
-    tries++;
-    const create=[...document.querySelectorAll("a,button,span,div,p")]
-      .find(e=>e.textContent.trim().toLowerCase().includes("create account"));
-    if(create){
-      create.click();
-      clearInterval(t);
-      return;
-    }
-    const dash=[...document.querySelectorAll("a,button")]
-      .find(e=>e.textContent.trim().toLowerCase()==="dashboard");
-    if(dash) dash.click();
-    if(tries>20) clearInterval(t);
-  },700);
+<script>
+(function () {
+  var ref = new URLSearchParams(location.search).get("ref");
+  if (!ref) return;
+  localStorage.setItem("cf_referred_by", ref);
+  localStorage.setItem("cf_ref", ref);
+  localStorage.setItem("referred_by", ref);
+  location.replace("dashboard.html?ref=" + encodeURIComponent(ref));
 })();
 </script>
 </body>
