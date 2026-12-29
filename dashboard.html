@@ -121,6 +121,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;p
 <div class="row"><span class="muted">Plan</span><b id="plan">—</b></div>
 <div class="row"><span class="muted">Phase</span><b id="phase">—</b></div>
 <div class="row"><span class="muted">MT5 Login</span><b id="mt5-login">Waiting</b></div>
+<div class="row"><span class="muted">MT5 Password</span><span><b id="mt5-password">••••••</b> <button type="button" id="toggle-password" style="background:none;border:0;color:#f1d28b;font-weight:700">Show</button></span></div>
 <div class="row"><span class="muted">Server</span><b id="server">Waiting</b></div>
 <p class="muted">This is a simulated/demo MT5 account. Demo balance and profit do not represent real capital.</p>
 </div>
@@ -135,7 +136,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;p
 <section id="accounts" class="section"><div class="card"><h3>My Accounts</h3>
 <table><thead><tr><th>MT5 Login</th><th>Plan</th><th>Phase</th><th>Server</th><th>Status</th></tr></thead>
 <tbody id="accounts-body"><tr><td colspan="5">Loading…</td></tr></tbody></table>
-<p class="muted">To view your MT5 password, open the <a href="status.html">Account Status</a> page.</p>
+<p class="muted">Your MT5 password is shown on the Overview tab. Keep it private and do not share it with anyone.</p>
 </div></section>
 
 <section id="rules" class="section"><div class="card"><h3>Programme Rules</h3>
@@ -169,6 +170,14 @@ const resetReq=$("reset-request-form"),resetPass=$("reset-password-form");
 let recovery=new URLSearchParams(location.search).get("reset")==="1"||
  new URLSearchParams(location.hash.slice(1)).get("type")==="recovery";
 let currentId=null;
+let mt5Password="";let passwordShown=false;
+window.toggleMt5Password=function(){
+ passwordShown=!passwordShown;
+ const shown=passwordShown?(mt5Password||"Not saved yet"):"••••••";
+ const a=document.getElementById("mt5-password");if(a)a.textContent=shown;
+ const b=document.getElementById("banner-password");if(b)b.textContent=shown;
+ const t=document.getElementById("toggle-password");if(t)t.textContent=passwordShown?"Hide":"Show";
+};
 
 function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function showMsg(t,type){msg.textContent=t;msg.className="msg "+(type||"error");msg.hidden=false}
@@ -281,19 +290,24 @@ async function load(user){
  }catch(e){}
  try{
   const {data}=await sb.from("payments")
-   .select("plan,status,account_login,account_server,created_at")
+   .select("plan,status,account_login,account_password,account_server,created_at")
    .eq("email",email).order("created_at",{ascending:true});
   payments=data||[];
  }catch(e){}
 
  const account=accounts[0]||null;
  const latest=payments.length?payments[payments.length-1]:null;
+  const approvedPayment=[...payments].reverse().find(p=>p.status==="approved"&&p.account_password);
+  mt5Password=(account&&account.mt5_password)||(approvedPayment&&approvedPayment.account_password)||"";
+  passwordShown=false;
+  const pwEl=document.getElementById("mt5-password");if(pwEl)pwEl.textContent=mt5Password?"••••••":"Not saved yet";
+  const tg=document.getElementById("toggle-password");if(tg){tg.textContent="Show";tg.onclick=window.toggleMt5Password;}
 
  if(account){
   $("banner").innerHTML="<b>"+esc(planLabel(account.plan))+"</b> · "+
    esc(phaseLabel(account.phase))+" · "+esc(account.status)+
    "<br>MT5 Login: <b>"+esc(account.mt5_login||"Waiting")+"</b> · Server: <b>"+
-   esc(account.mt5_server||"Waiting")+"</b> · <a href='status.html'>View MT5 password</a>";
+   esc(account.mt5_server||"Waiting")+"</b> · MT5 Password: <b id='banner-password'>••••••</b> <button type='button' onclick='toggleMt5Password()' style='background:none;border:0;color:#f1d28b;font-weight:700'>Show</button>";
  }else if(latest){
   $("banner").innerHTML="<b>Payment status:</b> "+esc(latest.status||"pending")+
    ". MT5 details will be available after approval.";
