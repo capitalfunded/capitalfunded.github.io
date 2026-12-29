@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Referral | CapitalFunded</title>
+<link rel="icon" type="image/jpeg" href="4884a101-2ac1-7659-bd0a-81e6c1b8c126.jpeg">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#070707;color:#fff;font-family:Arial,sans-serif;padding:20px}
@@ -30,14 +31,14 @@ input{width:100%;padding:14px;margin-top:12px;background:#000;color:#fff;border:
 <body>
 <div class="box">
   <h1>CapitalFunded Referral</h1>
-  <p class="muted">Share your referral link. When your team member buys a plan and admin approves the payment, commission is added to your wallet automatically.</p>
+  <p class="muted">Share your referral link. A team member is counted only after they buy an account and admin approves their payment — sign-up alone does not count. Commission is then added to your wallet automatically.</p>
 
   <div id="loading" class="card">Loading your referral account...</div>
 
   <div id="loginBox" class="card hidden">
     <h2>Please login first</h2>
     <p class="muted">Your referral code, team and wallet are connected to your CapitalFunded account.</p>
-    <a class="btn" href="dashboard.html">Login / Sign up</a>
+    <a class="btn" href="login.html">Login / Sign up</a>
   </div>
 
   <div id="app" class="hidden">
@@ -45,7 +46,7 @@ input{width:100%;padding:14px;margin-top:12px;background:#000;color:#fff;border:
       <p class="muted" id="userLine"></p>
       <div class="grid">
         <div class="stat"><small>Level</small><b id="level">Bronze</b></div>
-        <div class="stat"><small>Team members</small><b id="teamCount">0</b></div>
+        <div class="stat"><small>Paid team members</small><b id="teamCount">0</b></div>
         <div class="stat"><small>Wallet balance</small><b id="wallet">$0.00</b></div>
         <div class="stat"><small>Total commission</small><b id="totalCommission">$0.00</b></div>
       </div>
@@ -62,9 +63,10 @@ input{width:100%;padding:14px;margin-top:12px;background:#000;color:#fff;border:
 
     <div class="card">
       <h2>Referral levels</h2>
+      <p class="muted">Levels are based on paid team members only. A member counts after buying an account and payment approval.</p>
       <div class="row"><b class="gold">Bronze</b><br>5% plan commission + buyer gets 5% cashback in wallet.</div>
-      <div class="row"><b class="gold">Silver — 10 team members</b><br>10% plan commission + buyer gets 5% cashback in wallet.</div>
-      <div class="row"><b class="gold">Gold — 30 team members</b><br>10% plan commission + buyer gets 5% cashback + one-time $300 Gold bonus.</div>
+      <div class="row"><b class="gold">Silver — 10 paid team members</b><br>10% plan commission + buyer gets 5% cashback in wallet.</div>
+      <div class="row"><b class="gold">Gold — 30 paid team members</b><br>10% plan commission + buyer gets 5% cashback + one-time $100 Gold bonus.</div>
     </div>
 
     <div class="card">
@@ -164,7 +166,7 @@ async function loadReferral() {
   document.getElementById("totalCommission").innerText = money(stats.total_commission);
   document.getElementById("refCode").innerText = stats.referral_code || "-";
 
-  const base = location.href.split("?")[0].replace(/referral\.html$/i, "dashboard.html");
+  const base = location.href.split("?")[0].replace(/referral\.html$/i, "login.html");
   const link = base + "?ref=" + encodeURIComponent(stats.referral_code || "");
   document.getElementById("refLink").innerText = link;
   document.getElementById("whatsappShare").href =
