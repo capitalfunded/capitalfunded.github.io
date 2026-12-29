@@ -63,7 +63,7 @@ h1{font-size:40px}
 <header><div class="wrap nav">
 <div class="logo"><img src="4884a101-2ac1-7659-bd0a-81e6c1b8c126.jpeg" alt="CapitalFunded logo"><span style="color:#fff">Capital</span><span>Funded</span></div>
 <div class="links"><a href="#how">How it works</a><a href="#plans">Challenge</a><a href="#instant">Instant</a><a href="#rules">Rules</a><a href="#faq">FAQ</a><a href="status.html">Payment Status</a></div>
-<a class="btn2" href="dashboard.html">Dashboard</a>
+<a class="btn2" id="authBtn" href="login.html">Login / Sign up</a>
 <a class="btn2" href="referral.html">Referral</a>
 <a class="btn2" href="https://t.me/capitalfunded1" target="_blank" rel="noopener">Join Telegram</a>
 <a class="btn" href="#plans">Get funded</a>
@@ -163,17 +163,34 @@ h1{font-size:40px}
 <footer><div class="wrap">
 CapitalFunded. Simulated trading accounts. Trade with structure, get funded with discipline.<br>
 Plan fees are non-refundable. Minimum trader payout and referral withdrawal: $100.<br><br>
-<a href="dashboard.html">Dashboard</a> · <a href="referral.html">Referral</a> · <a href="payout.html">Payout</a> · <a href="status.html">Check Payment Status</a> · <a href="https://t.me/capitalfunded1" target="_blank" rel="noopener">Join Telegram</a>
+<a href="login.html">Login / Sign up</a> · <a href="dashboard.html">Dashboard</a> · <a href="referral.html">Referral</a> · <a href="payout.html">Payout</a> · <a href="status.html">Check Payment Status</a> · <a href="https://t.me/capitalfunded1" target="_blank" rel="noopener">Join Telegram</a>
 </div></footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (function () {
   var ref = new URLSearchParams(location.search).get("ref");
-  if (!ref) return;
-  localStorage.setItem("cf_referred_by", ref);
-  localStorage.setItem("cf_ref", ref);
-  localStorage.setItem("referred_by", ref);
-  location.replace("dashboard.html?ref=" + encodeURIComponent(ref));
+  if (ref) {
+    localStorage.setItem("cf_referred_by", ref);
+    localStorage.setItem("cf_ref", ref);
+    localStorage.setItem("referred_by", ref);
+    location.replace("login.html?ref=" + encodeURIComponent(ref));
+    return;
+  }
+
+  if (!window.supabase) return;
+  var sb = window.supabase.createClient(
+    "https://vqjeyorxedpflgslhpke.supabase.co",
+    "sb_publishable_6e8Ki8s7Pah6R42xgDiejg_ju_mms9w"
+  );
+  sb.auth.getSession().then(function (result) {
+    var session = result.data && result.data.session;
+    if (session && session.user) {
+      var btn = document.getElementById("authBtn");
+      btn.textContent = "My Dashboard";
+      btn.href = "dashboard.html";
+    }
+  });
 })();
 </script>
 </body>
