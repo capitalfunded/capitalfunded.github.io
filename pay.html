@@ -13,11 +13,15 @@ h1{color:#e3b959}
 .addr{background:#000;border:1px solid #333;border-radius:10px;padding:14px;word-break:break-all}
 button{width:100%;padding:15px;margin-top:14px;background:#e3b959;color:#000;border:0;border-radius:10px;font-size:17px;font-weight:bold;cursor:pointer}
 button:disabled{opacity:.55;cursor:not-allowed}
-input{width:100%;padding:14px;margin-top:12px;background:#000;color:#fff;border:1px solid #333;border-radius:10px;font-size:16px}
+input[type=email],input[type=text]{width:100%;padding:14px;margin-top:12px;background:#000;color:#fff;border:1px solid #333;border-radius:10px;font-size:16px}
 .warn{color:#ffcc66}
 a{color:#e3b959}
 .rules{color:#cbd5e1;line-height:1.7}
 .note{color:#cbd5e1;line-height:1.6;font-size:14px}
+.notice{background:#141005;border:1px solid #e3b959;border-radius:12px;padding:16px;line-height:1.65;color:#e7e5e4;margin:18px 0}
+.notice b{color:#e3b959}
+.check{display:flex;gap:10px;align-items:flex-start;line-height:1.55;color:#cbd5e1;margin-top:16px;font-size:14px}
+.check input{width:20px;height:20px;margin-top:2px;flex:0 0 auto}
 #msg{line-height:1.5}
 </style>
 </head>
@@ -27,15 +31,30 @@ a{color:#e3b959}
 <h2 id="plan">Select a plan</h2>
 <p class="price" id="price"></p>
 <p class="rules" id="rules"></p>
-<p>Send USDT on <b>BEP20 (BNB Smart Chain)</b> network only.</p>
-<p class="warn">Do not use TRC20 or any other network, funds will be lost.</p>
+
+<div class="notice">
+<b>Before you pay</b><br>
+This is a simulated/demo MT5 trading account. The account size and demo balance do not represent real capital.<br>
+Plan fees are <b>non-refundable</b>.<br>
+Trader payout is 80% of verified simulated profit, minimum payout 100 USDT, requested every 14 days after manual verification.
+</div>
+
+<p>Send the exact plan amount in USDT on <b>BEP20 (BNB Smart Chain)</b> network only.</p>
+<p class="warn">Do not use TRC20 or any other network. Crypto transfers cannot be reversed and funds sent on the wrong network may be lost.</p>
 <div class="addr" id="addr">0xf88c4a47d0435d90cca36cd58fd8e93e752c5d8e</div>
 <button type="button" onclick="copyAddress(this)">Copy Address</button>
+
 <p>After payment, enter your email and TxID below.</p>
-<p class="note">Use the same email as your CapitalFunded account so your cashback and account can be connected correctly.</p>
+<p class="note">Use the same email as your CapitalFunded account so your cashback and account can be connected correctly. Payment and account approval are checked manually.</p>
 <input id="email" type="email" placeholder="Your email" autocomplete="email">
 <input id="txid" type="text" placeholder="TxID / Transaction ID" autocomplete="off">
 <input id="referral" type="text" placeholder="Referral code (optional)" autocomplete="off">
+
+<label class="check">
+<input id="agree" type="checkbox">
+<span>I understand this is a simulated/demo account, the plan fee is non-refundable, and payment must be sent in USDT on BEP20 only.</span>
+</label>
+
 <button id="submitBtn" type="button" onclick="submitTxid()">Submit TxID</button>
 <p id="msg"></p>
 <p><a href="status.html">Check Payment Status</a></p>
@@ -45,16 +64,16 @@ a{color:#e3b959}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const plans = {
-  "challenge-1k": ["$1K Challenge Account", "10 USDT", "Phase 1 target: 8% | Phase 2 target: 5% | Daily loss limit: 3% | Max loss limit: 6% | Minimum trading days: 3"],
-  "challenge-2k": ["$2K Challenge Account", "15 USDT", "Phase 1 target: 8% | Phase 2 target: 5% | Daily loss limit: 3% | Max loss limit: 6% | Minimum trading days: 3"],
-  "challenge-5k": ["$5K Challenge Account", "30 USDT", "Phase 1 target: 8% | Phase 2 target: 5% | Daily loss limit: 3% | Max loss limit: 6% | Minimum trading days: 3"],
-  "challenge-10k": ["$10K Challenge Account", "50 USDT", "Phase 1 target: 8% | Phase 2 target: 5% | Daily loss limit: 3% | Max loss limit: 6% | Minimum trading days: 3"],
-  "challenge-20k": ["$20K Challenge Account", "80 USDT", "Phase 1 target: 8% | Phase 2 target: 5% | Daily loss limit: 3% | Max loss limit: 6% | Minimum trading days: 3"],
-  "challenge-50k": ["$50K Challenge Account", "120 USDT", "Phase 1 target: 8% | Phase 2 target: 5% | Daily loss limit: 3% | Max loss limit: 6% | Minimum trading days: 3"],
-  "instant-1k": ["$1K Instant Account", "20 USDT", "No phase, no challenge | Daily loss limit: 2% | Max loss limit: 5%"],
-  "instant-2k": ["$2K Instant Account", "25 USDT", "No phase, no challenge | Daily loss limit: 2% | Max loss limit: 5%"],
-  "instant-5k": ["$5K Instant Account", "50 USDT", "No phase, no challenge | Daily loss limit: 2% | Max loss limit: 5%"],
-  "instant-10k": ["$10K Instant Account", "80 USDT", "No phase, no challenge | Daily loss limit: 2% | Max loss limit: 5%"]
+  "challenge-1k": ["$1K Simulated Challenge Account", "10 USDT", "Phase 1 target: 8% | Phase 2 target: 5% | Daily loss limit: 3% | Max loss limit: 6% | Minimum trading days: 3"],
+  "challenge-2k": ["$2K Simulated Challenge Account", "15 USDT", "Phase 1 target: 8% | Phase 2 target: 5% | Daily loss limit: 3% | Max loss limit: 6% | Minimum trading days: 3"],
+  "challenge-5k": ["$5K Simulated Challenge Account", "30 USDT", "Phase 1 target: 8% | Phase 2 target: 5% | Daily loss limit: 3% | Max loss limit: 6% | Minimum trading days: 3"],
+  "challenge-10k": ["$10K Simulated Challenge Account", "50 USDT", "Phase 1 target: 8% | Phase 2 target: 5% | Daily loss limit: 3% | Max loss limit: 6% | Minimum trading days: 3"],
+  "challenge-20k": ["$20K Simulated Challenge Account", "80 USDT", "Phase 1 target: 8% | Phase 2 target: 5% | Daily loss limit: 3% | Max loss limit: 6% | Minimum trading days: 3"],
+  "challenge-50k": ["$50K Simulated Challenge Account", "120 USDT", "Phase 1 target: 8% | Phase 2 target: 5% | Daily loss limit: 3% | Max loss limit: 6% | Minimum trading days: 3"],
+  "instant-1k": ["$1K Simulated Instant Account", "20 USDT", "No phase, no challenge | Daily loss limit: 2% | Max loss limit: 5%"],
+  "instant-2k": ["$2K Simulated Instant Account", "25 USDT", "No phase, no challenge | Daily loss limit: 2% | Max loss limit: 5%"],
+  "instant-5k": ["$5K Simulated Instant Account", "50 USDT", "No phase, no challenge | Daily loss limit: 2% | Max loss limit: 5%"],
+  "instant-10k": ["$10K Simulated Instant Account", "80 USDT", "No phase, no challenge | Daily loss limit: 2% | Max loss limit: 5%"]
 };
 
 const params = new URLSearchParams(location.search);
@@ -111,6 +130,7 @@ async function submitTxid() {
   const email = document.getElementById("email").value.trim().toLowerCase();
   const txid = document.getElementById("txid").value.trim();
   const referral = document.getElementById("referral").value.trim().toUpperCase();
+  const agree = document.getElementById("agree").checked;
   const msg = document.getElementById("msg");
   const btn = document.getElementById("submitBtn");
 
@@ -118,8 +138,16 @@ async function submitTxid() {
     msg.innerText = "Please go back and choose a plan first.";
     return;
   }
-  if (!email || !txid) {
-    msg.innerText = "Please enter your email and TxID.";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    msg.innerText = "Please enter your correct CapitalFunded account email.";
+    return;
+  }
+  if (!/^0x[0-9a-fA-F]{64}$/.test(txid)) {
+    msg.innerText = "Please enter a valid BEP20 TxID. It should start with 0x and contain 64 characters after 0x.";
+    return;
+  }
+  if (!agree) {
+    msg.innerText = "Please confirm that you understand the simulated account, non-refundable fee and BEP20-only payment rules.";
     return;
   }
 
@@ -149,8 +177,9 @@ async function submitTxid() {
   if (error) {
     msg.innerText = "Error: " + error.message;
   } else {
-    msg.innerText = "TxID submitted successfully. Please wait for verification.";
+    msg.innerText = "TxID submitted successfully. Please wait for manual verification.";
     document.getElementById("txid").value = "";
+    document.getElementById("agree").checked = false;
   }
 }
 </script>
