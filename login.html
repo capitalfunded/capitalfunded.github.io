@@ -2,120 +2,244 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Login - Capital Commander</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Login | CapitalFunded</title>
+<link rel="icon" type="image/jpeg" href="4884a101-2ac1-7659-bd0a-81e6c1b8c126.jpeg">
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:20px;color:#fff;background:radial-gradient(circle at top,#2a2110 0,#050505 52%)}
-.box{background:#0d0d0d;border:1px solid rgba(227,185,89,.45);box-shadow:0 0 45px rgba(227,185,89,.18);padding:30px;border-radius:20px;width:100%;max-width:400px;text-align:center}
-h1{font-size:26px}
-h1::before{content:"CAPITAL COMMANDER";display:block;color:#e3b959;letter-spacing:2px;font-size:19px;margin-bottom:12px}
-input{width:100%;padding:14px;margin:8px 0;border-radius:10px;background:#111;border:1px solid #333;color:#fff}
-input:focus{outline:2px solid #e3b959}
-button{width:100%;padding:14px;margin-top:10px;border:0;border-radius:10px;background:#e3b959;color:#000;font-size:16px;font-weight:bold;cursor:pointer}
-.link{color:#e3b959;cursor:pointer}
-#msg{color:#fbbf24;min-height:20px}
-.account{background:#111;border:1px solid rgba(227,185,89,.35);border-radius:14px;padding:16px;margin:14px 0;text-align:left}
-.muted{color:#9ca3af}
-.gold{color:#e3b959}
-.buy{display:block;text-align:center;background:#e3b959;color:#000;font-weight:bold;padding:13px;border-radius:10px;text-decoration:none}
+body{margin:0;background:#090b0d;color:#f5f3ed;font:14px/1.5 Arial,sans-serif}
+a{color:#f1d28b;text-decoration:none}
+button{font:inherit;cursor:pointer}
+[hidden]{display:none!important}
+.auth{min-height:100vh;display:grid;place-items:center;padding:24px 16px;background:linear-gradient(120deg,#090b0d,#17150f)}
+.box{width:min(420px,100%)}
+.brand{text-align:center;margin-bottom:22px;font-weight:900;letter-spacing:1px;color:#f1d28b;font-size:20px}
+.brand img{width:72px;height:72px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 10px}
+.brand small{display:block;color:#a6adae;font-size:9px;letter-spacing:2px;margin-top:4px}
+.card{background:#121619;border:1px solid #293033;border-radius:12px;padding:22px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:#0d1113;border:1px solid #293033;border-radius:8px;padding:4px;margin-bottom:18px}
+.tabs button{background:none;border:0;color:#a6adae;padding:9px;border-radius:6px;font-weight:700}
+.tabs button.active{background:#211d14;color:#f1d28b}
+.field{display:grid;gap:6px;margin-bottom:13px}
+.field label{color:#a6adae;font-size:12px}
+.field input{background:#0d1113;border:1px solid #293033;color:#fff;border-radius:6px;padding:11px;font-size:16px}
+.btn{display:inline-block;width:100%;background:#d7ad58;color:#111;border:0;border-radius:6px;padding:11px 15px;font-weight:800;text-align:center}
+.btn:disabled{opacity:.6}
+.link{display:block;margin:14px auto 0;background:none;border:0;color:#f1d28b;font-weight:700}
+.msg{padding:11px;border-radius:7px;margin-bottom:14px;font-size:12px}
+.error{background:#2a1714;color:#df8c82;border:1px solid #5a2f2a}
+.ok{background:#17241b;color:#9bc7a3;border:1px solid #294331}
+.muted{color:#a6adae;text-align:center}
+.footer{text-align:center;color:#a6adae;font-size:11px;margin-top:20px;line-height:1.6}
 </style>
 </head>
 <body>
-<div class="box">
-<h1 id="title">Login</h1>
-<p id="msg"></p>
-<input id="email" type="email" placeholder="Email">
-<input id="pass" type="password" placeholder="Password">
-<button id="btn" onclick="go()">Login</button>
-<p><span class="link" onclick="toggle()" id="switch">New here? Create account</span></p>
-
-<div id="dash" style="display:none">
-<h2>Welcome!</h2>
-<p id="who"></p>
-<div class="account" id="accountBox">
-<p class="muted" style="margin:0">Account Balance</p>
-<h2 style="margin:6px 0">$0</h2>
-<p class="muted" style="margin:0">Active Challenge: None Yet</p>
-<p class="muted">Profit / Loss: $0</p>
-<a class="buy" href="index.html#plans">Buy Challenge</a>
-</div>
-<button onclick="out()">Logout</button>
-</div>
+<div class="auth"><div class="box">
+<div class="brand">
+<img src="4884a101-2ac1-7659-bd0a-81e6c1b8c126.jpeg" alt="CapitalFunded logo">
+CAPITALFUNDED
+<small>TRADE WITH DISCIPLINE</small>
 </div>
 
+<div class="card">
+<div id="loading" class="muted">Checking your session…</div>
+
+<div id="forms" hidden>
+<div class="tabs" id="tabs">
+<button type="button" class="active" data-tab="login">Log in</button>
+<button type="button" data-tab="signup">Sign up</button>
+</div>
+<div id="msg" class="msg" hidden></div>
+
+<form id="login-form">
+<div class="field"><label>Email</label><input id="login-email" type="email" required></div>
+<div class="field"><label>Password</label><input id="login-password" type="password" required></div>
+<button class="btn" type="submit">Log in</button>
+<button class="link" id="forgot" type="button">Forgot password?</button>
+</form>
+
+<form id="signup-form" hidden>
+<div class="field"><label>Full name</label><input id="signup-name" required></div>
+<div class="field"><label>Email</label><input id="signup-email" type="email" required></div>
+<div class="field"><label>Password</label><input id="signup-password" type="password" minlength="6" required></div>
+<div class="field"><label>Referral code (optional)</label><input id="signup-referral" placeholder="Enter referral code"></div>
+<button class="btn" type="submit">Create account</button>
+</form>
+
+<form id="reset-request-form" hidden>
+<div class="field"><label>Email</label><input id="reset-email" type="email" required></div>
+<button class="btn" type="submit">Send reset link</button>
+<button class="link" id="back" type="button">Back to log in</button>
+</form>
+
+<form id="reset-password-form" hidden>
+<div class="field"><label>New password</label><input id="new-password" type="password" minlength="6" required></div>
+<div class="field"><label>Confirm new password</label><input id="confirm-password" type="password" minlength="6" required></div>
+<button class="btn" type="submit">Update password</button>
+</form>
+</div>
+</div>
+
+<div class="footer">
+CapitalFunded provides simulated/demo trading accounts.<br>
+<a href="index.html">Back to Home</a> · © 2026 CapitalFunded
+</div>
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const sb = supabase.createClient(
-  "https://vqjeyorxedpflgslhpke.supabase.co",
-  "sb_publishable_6e8Ki8s7Pah6R42xgDiejg_ju_mms9w"
+(function(){
+const $=id=>document.getElementById(id);
+const msg=$("msg");
+const loginForm=$("login-form"),signupForm=$("signup-form");
+const resetReq=$("reset-request-form"),resetPass=$("reset-password-form");
+let recovery=new URLSearchParams(location.search).get("reset")==="1"||
+ new URLSearchParams(location.hash.slice(1)).get("type")==="recovery";
+
+function showMsg(t,type){msg.textContent=t;msg.className="msg "+(type||"error");msg.hidden=false}
+function clearMsg(){msg.hidden=true}
+function busy(form,on,label){
+ const b=form.querySelector("button[type=submit]");
+ if(!b.dataset.label)b.dataset.label=b.textContent;
+ b.disabled=on;b.textContent=on?label:b.dataset.label;
+}
+function setTab(tab){
+ $("tabs").hidden=false;
+ document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+ loginForm.hidden=tab!=="login";signupForm.hidden=tab!=="signup";
+ resetReq.hidden=true;resetPass.hidden=true;clearMsg();
+}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+
+const ref=(new URLSearchParams(location.search).get("ref")||
+ localStorage.getItem("cf_ref")||localStorage.getItem("cf_referred_by")||
+ localStorage.getItem("referred_by")||"").trim().toUpperCase();
+if(ref&&!recovery){
+ $("signup-referral").value=ref;
+ localStorage.setItem("cf_ref",ref);
+ localStorage.setItem("cf_referred_by",ref);
+ localStorage.setItem("referred_by",ref);
+ setTab("signup");
+}
+
+if(!window.supabase){
+ $("loading").hidden=true;$("forms").hidden=false;
+ showMsg("Sign-in service could not load. Please refresh the page.");return;
+}
+const sb=window.supabase.createClient(
+ "https://vqjeyorxedpflgslhpke.supabase.co",
+ "sb_publishable_6e8Ki8s7Pah6R42xgDiejg_ju_mms9w",
+ {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}
 );
-let mode = "login";
 
-function toggle(){
-  mode = mode=="login" ? "signup" : "login";
-  title.innerText = mode=="login" ? "Login" : "Create Account";
-  btn.innerText = mode=="login" ? "Login" : "Sign Up";
-  document.getElementById("switch").innerText =
-    mode=="login" ? "New here? Create account" : "Already have account? Login";
+function errText(e){
+ const m=((e&&e.message)||"").toLowerCase();
+ if(m.includes("invalid login"))return "Incorrect email or password.";
+ if(m.includes("email not confirmed"))return "Please confirm your email, then log in.";
+ if(m.includes("already registered")||m.includes("already exists"))
+  return "This email is already registered. Please log in.";
+ if(m.includes("rate limit")||m.includes("too many"))
+  return "Too many attempts. Please wait a moment and try again.";
+ return (e&&e.message)||"Something went wrong.";
+}
+function goDashboard(){location.replace("dashboard.html")}
+function showForms(){
+ $("loading").hidden=true;$("forms").hidden=false;
+}
+function showResetReq(){
+ $("tabs").hidden=true;loginForm.hidden=true;signupForm.hidden=true;
+ resetPass.hidden=true;resetReq.hidden=false;clearMsg();
+ $("reset-email").value=$("login-email").value.trim();
+}
+function showResetPass(){
+ showForms();
+ $("tabs").hidden=true;loginForm.hidden=true;signupForm.hidden=true;
+ resetReq.hidden=true;resetPass.hidden=false;clearMsg();
 }
 
-async function go(){
-  msg.innerText = "Wait...";
-  let e = email.value.trim(), p = pass.value;
-  let r = mode=="login"
-    ? await sb.auth.signInWithPassword({email:e,password:p})
-    : await sb.auth.signUp({email:e,password:p});
-  if(r.error){ msg.innerText = r.error.message; return; }
-  if(mode=="signup" && !r.data.session){
-    msg.innerText = "Account ban gaya, email check karke confirm kar, fer login kar.";
-    return;
-  }
-  show(r.data.user);
-}
+loginForm.onsubmit=async e=>{
+ e.preventDefault();clearMsg();
+ const email=$("login-email").value.trim();
+ const password=$("login-password").value;
+ if(!email||!password){showMsg("Please enter your email and password.");return}
+ busy(loginForm,true,"Logging in…");
+ const {error}=await sb.auth.signInWithPassword({email,password});
+ busy(loginForm,false);
+ if(error){showMsg(errText(error));return}
+ goDashboard();
+};
 
-async function show(u){
-  email.style.display = pass.style.display = btn.style.display = "none";
-  document.getElementById("switch").style.display = "none";
-  title.innerText = "Dashboard";
-  msg.innerText = "";
-  dash.style.display = "block";
-  who.innerText = u.email;
+signupForm.onsubmit=async e=>{
+ e.preventDefault();clearMsg();
+ const full_name=$("signup-name").value.trim();
+ const email=$("signup-email").value.trim();
+ const password=$("signup-password").value;
+ const referral_code=$("signup-referral").value.trim().toUpperCase();
+ if(!full_name||!email||!password){showMsg("Please enter your name, email and password.");return}
+ if(password.length<6){showMsg("Password must be at least 6 characters.");return}
+ if(referral_code){
+  localStorage.setItem("cf_ref",referral_code);
+  localStorage.setItem("cf_referred_by",referral_code);
+  localStorage.setItem("referred_by",referral_code);
+ }
+ busy(signupForm,true,"Creating account…");
+ const {data,error}=await sb.auth.signUp({
+  email,password,
+  options:{data:{full_name,referral_code:referral_code||null},
+   emailRedirectTo:location.origin+location.pathname.replace("login.html","dashboard.html")}
+ });
+ busy(signupForm,false);
+ if(error){showMsg(errText(error));return}
+ if(data&&data.user&&data.user.identities&&data.user.identities.length===0){
+  showMsg("This email is already registered. Please log in.");return;
+ }
+ if(data&&data.session){goDashboard();return}
+ showMsg("Check your email to confirm your account.","ok");
+};
 
-  const {data} = await sb.from("trading_accounts")
-    .select("*")
-    .eq("user_id", u.id)
-    .order("created_at", {ascending:false})
-    .limit(1)
-    .maybeSingle();
+$("forgot").onclick=showResetReq;
+$("back").onclick=()=>setTab("login");
 
-  if(data){
-    const money = n => "$" + Number(n).toLocaleString();
-    document.getElementById("accountBox").innerHTML = `
-      <p class="muted" style="margin:0">Account Balance</p>
-      <h2 style="margin:6px 0">${money(data.balance)}</h2>
-      <p class="gold" style="margin:0"><b>${data.plan_name} · ${data.phase} · ${data.status}</b></p>
-      <p class="muted">
-        Account Size: ${money(data.account_size)}<br>
-        Profit Target: ${data.profit_target_percent}%<br>
-        Daily Loss Limit: ${data.daily_loss_percent}%<br>
-        Max Loss Limit: ${data.max_loss_percent}%
-      </p>
-      <a class="buy" href="index.html#plans">Buy Another Challenge</a>`;
-  }
-}
+resetReq.onsubmit=async e=>{
+ e.preventDefault();clearMsg();
+ const email=$("reset-email").value.trim();
+ if(!email){showMsg("Please enter your email.");return}
+ busy(resetReq,true,"Sending…");
+ const {error}=await sb.auth.resetPasswordForEmail(email,{
+  redirectTo:location.origin+location.pathname+"?reset=1"
+ });
+ busy(resetReq,false);
+ if(error){showMsg(errText(error));return}
+ showMsg("Password reset link sent. Please check your inbox and spam folder.","ok");
+};
 
-async function out(){
-  await sb.auth.signOut();
-  location.reload();
-}
+resetPass.onsubmit=async e=>{
+ e.preventDefault();clearMsg();
+ const password=$("new-password").value;
+ const confirm=$("confirm-password").value;
+ if(password.length<6){showMsg("Password must be at least 6 characters.");return}
+ if(password!==confirm){showMsg("Passwords do not match.");return}
+ busy(resetPass,true,"Updating…");
+ const {error}=await sb.auth.updateUser({password});
+ busy(resetPass,false);
+ if(error){showMsg(errText(error));return}
+ recovery=false;
+ await sb.auth.signOut();
+ history.replaceState(null,"",location.pathname);
+ setTab("login");
+ showMsg("Password updated. Please log in with your new password.","ok");
+};
 
-sb.auth.getSession().then(r=>{
-  if(r.data.session) sb.auth.getSession().then(r=>{
-  if(r.data.session)
-  location.href="dashboard.html";
+sb.auth.onAuthStateChange((event,session)=>{
+ if(event==="PASSWORD_RECOVERY"){recovery=true;showResetPass();return}
+ if(session&&session.user&&!recovery)goDashboard();
 });
+sb.auth.getSession().then(({data})=>{
+ if(recovery&&data.session&&data.session.user){showResetPass();return}
+ if(data.session&&data.session.user){goDashboard();return}
+ showForms();
 });
+})();
 </script>
 </body>
 </html>
