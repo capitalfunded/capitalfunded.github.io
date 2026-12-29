@@ -141,23 +141,23 @@ async function loadPayouts() {
     let controls = "";
     if (p.status === "pending") {
       controls =
-        '<input id="verified-' + esc(p.id) + '" type="number" min="25" step="0.01" placeholder="Verified profit (USDT)" value="' + esc(p.claimed_profit || "") + '">' +
+        '<input id="verified-' + esc(p.id) + '" type="number" min="125" step="0.01" placeholder="Verified simulated profit (USDT, minimum 125)" value="' + esc(p.claimed_profit || "") + '">' +
         '<input id="note-' + esc(p.id) + '" placeholder="Admin note (optional)">' +
         '<button class="approve" onclick="processPayout(\'' + esc(p.id) + '\',\'approved\',this)">Approve Payout</button>' +
         '<button class="reject" onclick="processPayout(\'' + esc(p.id) + '\',\'rejected\',this)">Reject Payout</button>';
     } else if (p.status === "approved") {
       controls =
-        '<input id="paidtx-' + esc(p.id) + '" placeholder="Payout TxID (USDT bhejan to baad)">' +
+        '<input id="paidtx-' + esc(p.id) + '" placeholder="Payout TxID (after sending USDT)">' +
         '<button class="gold" onclick="processPayout(\'' + esc(p.id) + '\',\'paid\',this)">Mark Paid</button>';
     }
     return '<div class="card">' +
-      "<b>" + esc(p.plan || "-") + "</b> | Account: " + money(p.account_size) +
+      "<b>" + esc(p.plan || "-") + "</b> | Simulated account: " + money(p.account_size) +
       " | Status: <b>" + esc(p.status || "-") + "</b><br>" +
       "Email: " + esc(p.email || "-") + "<br>" +
       "MT5 Login: " + esc(p.mt5_login || "-") + "<br>" +
-      "Claimed profit: <b>" + money(p.claimed_profit) + "</b>" +
+      "Claimed simulated profit: <b>" + money(p.claimed_profit) + "</b>" +
       " | Requested payout (80%): <b class='goldText'>" + money(p.requested_payout) + "</b><br>" +
-      (p.verified_profit != null ? "Verified profit: " + money(p.verified_profit) + "<br>" : "") +
+      (p.verified_profit != null ? "Verified simulated profit: " + money(p.verified_profit) + "<br>" : "") +
       (p.approved_payout != null ? "Approved payout: <b class='goldText'>" + money(p.approved_payout) + "</b><br>" : "") +
       "Network: " + esc(p.network || "BEP20") + "<br>" +
       "Wallet address: " + esc(p.wallet_address || "-") + "<br>" +
@@ -178,16 +178,16 @@ async function processPayout(id, status, btn) {
     verified = verifiedInput && verifiedInput.value !== "" ? Number(verifiedInput.value) : null;
     note = noteInput && noteInput.value.trim() !== "" ? noteInput.value.trim() : null;
     if (status === "approved") {
-      if (!verified || verified < 25) { alert("Verified profit ghato-ghat 25 USDT hona chahida hai."); return; }
-      if (!confirm("Verified profit " + money(verified) + " hai. Trader nu 80% = " + money(verified * 0.8) + " payout approve karna hai?")) return;
+      if (!verified || verified < 125) { alert("Verified profit must be at least 125 USDT, so minimum payout is 100 USDT."); return; }
+      if (!confirm("Verified simulated profit is " + money(verified) + ". Approve 80% payout of " + money(verified * 0.8) + "?")) return;
     }
-    if (status === "rejected" && !confirm("Eh payout request reject karni hai?")) return;
+    if (status === "rejected" && !confirm("Reject this payout request?")) return;
   }
   if (status === "paid") {
     const txInput = document.getElementById("paidtx-" + id);
     paidTxid = txInput ? txInput.value.trim() : "";
-    if (!paidTxid) { alert("Pehla trader nu USDT bhej ke Payout TxID bharo."); return; }
-    if (!confirm("Confirm karo ke USDT bhej ditta hai te TxID sahi hai.")) return;
+    if (!paidTxid) { alert("Send the USDT first, then enter the payout TxID."); return; }
+    if (!confirm("Confirm that the USDT has been sent and the TxID is correct.")) return;
   }
 
   btn.disabled = true;
@@ -200,7 +200,7 @@ async function processPayout(id, status, btn) {
   });
   btn.disabled = false;
   if (error) { alert("Error: " + error.message); return; }
-  alert("Payout " + status + " ho gaya.");
+  alert("Payout " + status + ".");
   await Promise.all([loadPayouts(), loadTraders()]);
 }
 
@@ -217,7 +217,7 @@ async function loadTraders() {
 
   list.innerHTML = data.map(function (t) {
     return '<div class="card">' +
-      "<b>" + esc(t.plan || "-") + "</b> | Account: " + money(t.account_size) + "<br>" +
+      "<b>" + esc(t.plan || "-") + "</b> | Simulated account: " + money(t.account_size) + "<br>" +
       "Email: " + esc(t.email || "-") + "<br>" +
       "MT5 Login: " + esc(t.mt5_login || "-") + " | Server: " + esc(t.mt5_server || "-") + "<br>" +
       "Phase: <b class='goldText'>" + esc(t.phase || "-") + "</b>" +
@@ -239,12 +239,12 @@ async function updateTrader(id, action, btn) {
   let reason = null;
   if (action === "breached" || action === "closed") {
     reason = prompt(action === "breached"
-      ? "Breach da reason likho (example: Daily loss limit cross):"
-      : "Account close karan da reason likho:");
-    if (!reason || !reason.trim()) { alert("Reason likhna zaroori hai."); return; }
+      ? "Enter breach reason (example: Daily loss limit exceeded):"
+      : "Enter reason for closing this account:");
+    if (!reason || !reason.trim()) { alert("A reason is required."); return; }
     reason = reason.trim();
-    if (action === "breached" && !confirm("Website te account Breached ho jau te payout ruk jau. Exness ch MT5 password badalna / account band karna tuhanu alag to karna pau. Continue?")) return;
-  } else if (!confirm("Trader account nu '" + action + "' karna hai?")) {
+    if (action === "breached" && !confirm("The website account will be marked Breached and payout will be blocked. You must separately change the MT5 password or disable the account in Exness. Continue?")) return;
+  } else if (!confirm("Change trader account to '" + action + "'?")) {
     return;
   }
 
@@ -256,7 +256,7 @@ async function updateTrader(id, action, btn) {
   });
   btn.disabled = false;
   if (error) { alert("Error: " + error.message); return; }
-  alert("Trader account update ho gaya: " + action);
+  alert("Trader account updated: " + action);
   await loadTraders();
 }
 
@@ -279,7 +279,7 @@ async function loadPayments() {
       "Referral code: <b class='goldText'>" + esc(p.referral_code || "-") + "</b><br>" +
       "Status: <b>" + esc(p.status || "-") + "</b> | " + esc(niceDate(p.created_at)) + "<br>" +
       '<input id="login-' + esc(p.id) + '" placeholder="MT5 Account Login" value="' + esc(p.account_login || "") + '">' +
-      '<input id="password-' + esc(p.id) + '" type="password" placeholder="MT5 Password (sirf nava/change karna hai taan bharo)">' +
+      '<input id="password-' + esc(p.id) + '" type="password" placeholder="MT5 Password (only if new or changing)">' +
       '<input id="server-' + esc(p.id) + '" placeholder="Server" value="' + esc(p.account_server || "MetaQuotes-Demo") + '">' +
       '<button class="approve" onclick="setPaymentStatus(' + Number(p.id) + ',\'approved\',\'' + esc(p.status || "") + '\',this)">Approve</button>' +
       '<button class="reject" onclick="setPaymentStatus(' + Number(p.id) + ',\'rejected\',\'' + esc(p.status || "") + '\',this)">Reject</button>' +
@@ -293,8 +293,8 @@ async function setPaymentStatus(id, status, currentStatus, btn) {
     const accountLogin = document.getElementById("login-" + id).value.trim();
     const accountPassword = document.getElementById("password-" + id).value.trim();
     const accountServer = document.getElementById("server-" + id).value.trim();
-    if (!accountLogin || !accountServer) { alert("Pehla MT5 Login te Server bharo."); return; }
-    if (!accountPassword && currentStatus !== "approved") { alert("Nave payment layi MT5 Password bharna zaroori hai."); return; }
+    if (!accountLogin || !accountServer) { alert("Enter MT5 Login and Server first."); return; }
+    if (!accountPassword && currentStatus !== "approved") { alert("MT5 Password is required for a new payment approval."); return; }
     updateData = { status: status, account_login: accountLogin, account_server: accountServer };
     if (accountPassword) updateData.account_password = accountPassword;
   }
@@ -308,9 +308,9 @@ async function setPaymentStatus(id, status, currentStatus, btn) {
   btn.disabled = false;
 
   if (error) { alert("Error: " + error.message); return; }
-  if (!data || data.length === 0) { alert("Payment update nahi hoya. Admin login check karo."); return; }
+  if (!data || data.length === 0) { alert("Payment was not updated. Check admin login."); return; }
   alert(status === "approved"
-    ? "Payment approved. Trader account ban/update ho gaya hona chahida hai."
+    ? "Payment approved. Trader account should now be created or updated."
     : "Payment rejected.");
   await Promise.all([loadPayments(), loadTraders()]);
 }
@@ -365,7 +365,7 @@ async function processWithdrawal(id, status, btn) {
   });
   btn.disabled = false;
   if (error) { alert("Error: " + error.message); return; }
-  alert("Withdrawal " + status + " ho gaya.");
+  alert("Withdrawal " + status + ".");
   await loadWithdrawals();
 }
 
