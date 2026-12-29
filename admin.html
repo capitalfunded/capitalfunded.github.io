@@ -45,6 +45,12 @@ a{color:#e3b959}
     <p id="panelMsg" class="muted"></p>
   </div>
 
+  <h2>Payout Requests</h2>
+  <div id="payoutsList">Loading...</div>
+
+  <h2>Trader Accounts</h2>
+  <div id="tradersList">Loading...</div>
+
   <h2>Payments</h2>
   <div id="paymentsList">Loading...</div>
 
@@ -66,14 +72,8 @@ function esc(value) {
     return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
   });
 }
-
-function money(value) {
-  return "$" + Number(value || 0).toFixed(2);
-}
-
-function niceDate(value) {
-  return value ? new Date(value).toLocaleString() : "-";
-}
+function money(value) { return "$" + Number(value || 0).toFixed(2); }
+function niceDate(value) { return value ? new Date(value).toLocaleString() : "-"; }
 
 async function checkAdmin() {
   const { data } = await supabaseClient.auth.getSession();
@@ -87,7 +87,6 @@ async function checkAdmin() {
     panel.classList.add("hidden");
     return;
   }
-
   if ((user.email || "").toLowerCase() !== ADMIN_EMAIL) {
     loginBox.classList.remove("hidden");
     panel.classList.add("hidden");
@@ -96,7 +95,6 @@ async function checkAdmin() {
       esc(ADMIN_EMAIL) + "</b>.<br><button class='grey' onclick='adminLogout()'>Logout</button>";
     return;
   }
-
   loginBox.classList.add("hidden");
   panel.classList.remove("hidden");
   document.getElementById("adminLine").innerText = "Admin: " + user.email;
@@ -108,28 +106,13 @@ async function adminLogin() {
   const password = document.getElementById("adminPassword").value;
   const msg = document.getElementById("loginMsg");
   const btn = document.getElementById("loginBtn");
-
-  if (!email || !password) {
-    msg.innerText = "Please enter email and password.";
-    return;
-  }
-
+  if (!email || !password) { msg.innerText = "Please enter email and password."; return; }
   btn.disabled = true;
   btn.innerText = "Logging in...";
-
-  const { error } = await supabaseClient.auth.signInWithPassword({
-    email: email,
-    password: password
-  });
-
+  const { error } = await supabaseClient.auth.signInWithPassword({ email: email, password: password });
   btn.disabled = false;
   btn.innerText = "Login";
-
-  if (error) {
-    msg.innerText = "Error: " + error.message;
-    return;
-  }
-
+  if (error) { msg.innerText = "Error: " + error.message; return; }
   document.getElementById("adminPassword").value = "";
   await checkAdmin();
 }
@@ -140,26 +123,153 @@ async function adminLogout() {
 }
 
 async function loadAll() {
-  await Promise.all([loadPayments(), loadWithdrawals()]);
+  await Promise.all([loadPayouts(), loadTraders(), loadPayments(), loadWithdrawals()]);
+}
+
+async function loadPayouts() {
+  const list = document.getElementById("payoutsList");
+  list.innerHTML = "Loading...";
+  const { data, error } = await supabaseClient
+    .from("payout_requests")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) { list.innerHTML = '<div class="card">Error: ' + esc(error.message) + "</div>"; return; }
+  if (!data || data.length === 0) { list.innerHTML = '<div class="card">No payout requests found.</div>'; return; }
+
+  list.innerHTML = data.map(function (p) {
+    let controls = "";
+    if (p.status === "pending") {
+      controls =
+        '<input id="verified-' + esc(p.id) + '" type="number" min="25" step="0.01" placeholder="Verified profit (USDT)" value="' + esc(p.claimed_profit || "") + '">' +
+        '<input id="note-' + esc(p.id) + '" placeholder="Admin note (optional)">' +
+        '<button class="approve" onclick="processPayout(\'' + esc(p.id) + '\',\'approved\',this)">Approve Payout</button>' +
+        '<button class="reject" onclick="processPayout(\'' + esc(p.id) + '\',\'rejected\',this)">Reject Payout</button>';
+    } else if (p.status === "approved") {
+      controls =
+        '<input id="paidtx-' + esc(p.id) + '" placeholder="Payout TxID (USDT bhejan to baad)">' +
+        '<button class="gold" onclick="processPayout(\'' + esc(p.id) + '\',\'paid\',this)">Mark Paid</button>';
+    }
+    return '<div class="card">' +
+      "<b>" + esc(p.plan || "-") + "</b> | Account: " + money(p.account_size) +
+      " | Status: <b>" + esc(p.status || "-") + "</b><br>" +
+      "Email: " + esc(p.email || "-") + "<br>" +
+      "MT5 Login: " + esc(p.mt5_login || "-") + "<br>" +
+      "Claimed profit: <b>" + money(p.claimed_profit) + "</b>" +
+      " | Requested payout (80%): <b class='goldText'>" + money(p.requested_payout) + "</b><br>" +
+      (p.verified_profit != null ? "Verified profit: " + money(p.verified_profit) + "<br>" : "") +
+      (p.approved_payout != null ? "Approved payout: <b class='goldText'>" + money(p.approved_payout) + "</b><br>" : "") +
+      "Network: " + esc(p.network || "BEP20") + "<br>" +
+      "Wallet address: " + esc(p.wallet_address || "-") + "<br>" +
+      (p.admin_note ? "Admin note: " + esc(p.admin_note) + "<br>" : "") +
+      (p.paid_txid ? "Paid TxID: " + esc(p.paid_txid) + "<br>" : "") +
+      esc(niceDate(p.created_at)) + "<br>" + controls + "</div>";
+  }).join("");
+}
+
+async function processPayout(id, status, btn) {
+  let verified = null;
+  let note = null;
+  let paidTxid = null;
+
+  if (status === "approved" || status === "rejected") {
+    const verifiedInput = document.getElementById("verified-" + id);
+    const noteInput = document.getElementById("note-" + id);
+    verified = verifiedInput && verifiedInput.value !== "" ? Number(verifiedInput.value) : null;
+    note = noteInput && noteInput.value.trim() !== "" ? noteInput.value.trim() : null;
+    if (status === "approved") {
+      if (!verified || verified < 25) { alert("Verified profit ghato-ghat 25 USDT hona chahida hai."); return; }
+      if (!confirm("Verified profit " + money(verified) + " hai. Trader nu 80% = " + money(verified * 0.8) + " payout approve karna hai?")) return;
+    }
+    if (status === "rejected" && !confirm("Eh payout request reject karni hai?")) return;
+  }
+  if (status === "paid") {
+    const txInput = document.getElementById("paidtx-" + id);
+    paidTxid = txInput ? txInput.value.trim() : "";
+    if (!paidTxid) { alert("Pehla trader nu USDT bhej ke Payout TxID bharo."); return; }
+    if (!confirm("Confirm karo ke USDT bhej ditta hai te TxID sahi hai.")) return;
+  }
+
+  btn.disabled = true;
+  const { error } = await supabaseClient.rpc("process_payout", {
+    p_id: id,
+    p_status: status,
+    p_verified_profit: verified,
+    p_admin_note: note,
+    p_paid_txid: paidTxid
+  });
+  btn.disabled = false;
+  if (error) { alert("Error: " + error.message); return; }
+  alert("Payout " + status + " ho gaya.");
+  await Promise.all([loadPayouts(), loadTraders()]);
+}
+
+async function loadTraders() {
+  const list = document.getElementById("tradersList");
+  list.innerHTML = "Loading...";
+  const { data, error } = await supabaseClient
+    .from("trader_accounts")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) { list.innerHTML = '<div class="card">Error: ' + esc(error.message) + "</div>"; return; }
+  if (!data || data.length === 0) { list.innerHTML = '<div class="card">No trader accounts found.</div>'; return; }
+
+  list.innerHTML = data.map(function (t) {
+    return '<div class="card">' +
+      "<b>" + esc(t.plan || "-") + "</b> | Account: " + money(t.account_size) + "<br>" +
+      "Email: " + esc(t.email || "-") + "<br>" +
+      "MT5 Login: " + esc(t.mt5_login || "-") + " | Server: " + esc(t.mt5_server || "-") + "<br>" +
+      "Phase: <b class='goldText'>" + esc(t.phase || "-") + "</b>" +
+      " | Status: <b>" + esc(t.status || "-") + "</b><br>" +
+      "Issued: " + esc(niceDate(t.issued_at || t.created_at)) + "<br>" +
+      "Funded: " + esc(niceDate(t.funded_at)) +
+      " | Last payout: " + esc(niceDate(t.last_payout_at)) + "<br>" +
+      (t.breach_reason ? "Breach reason: " + esc(t.breach_reason) + "<br>" : "") +
+      '<button class="gold" onclick="updateTrader(\'' + esc(t.id) + '\',\'phase2\',this)">Move to Phase 2</button>' +
+      '<button class="approve" onclick="updateTrader(\'' + esc(t.id) + '\',\'funded\',this)">Mark Funded</button>' +
+      '<button class="reject" onclick="updateTrader(\'' + esc(t.id) + '\',\'breached\',this)">Mark Breached</button>' +
+      '<button class="grey" onclick="updateTrader(\'' + esc(t.id) + '\',\'closed\',this)">Close Account</button>' +
+      '<button class="grey" onclick="updateTrader(\'' + esc(t.id) + '\',\'active\',this)">Reactivate</button>' +
+      "</div>";
+  }).join("");
+}
+
+async function updateTrader(id, action, btn) {
+  let reason = null;
+  if (action === "breached" || action === "closed") {
+    reason = prompt(action === "breached"
+      ? "Breach da reason likho (example: Daily loss limit cross):"
+      : "Account close karan da reason likho:");
+    if (!reason || !reason.trim()) { alert("Reason likhna zaroori hai."); return; }
+    reason = reason.trim();
+    if (action === "breached" && !confirm("Website te account Breached ho jau te payout ruk jau. Exness ch MT5 password badalna / account band karna tuhanu alag to karna pau. Continue?")) return;
+  } else if (!confirm("Trader account nu '" + action + "' karna hai?")) {
+    return;
+  }
+
+  btn.disabled = true;
+  const { error } = await supabaseClient.rpc("update_trader_account", {
+    p_id: id,
+    p_action: action,
+    p_reason: reason
+  });
+  btn.disabled = false;
+  if (error) { alert("Error: " + error.message); return; }
+  alert("Trader account update ho gaya: " + action);
+  await loadTraders();
 }
 
 async function loadPayments() {
   const list = document.getElementById("paymentsList");
   list.innerHTML = "Loading...";
-
   const { data, error } = await supabaseClient
     .from("payments")
-    .select("*")
+    .select("id,created_at,txid,email,status,plan,amount,amount_usdt,referral_code,account_login,account_server")
     .order("created_at", { ascending: false });
 
-  if (error) {
-    list.innerHTML = '<div class="card">Error: ' + esc(error.message) + "</div>";
-    return;
-  }
-  if (!data || data.length === 0) {
-    list.innerHTML = '<div class="card">No payments found.</div>';
-    return;
-  }
+  if (error) { list.innerHTML = '<div class="card">Error: ' + esc(error.message) + "</div>"; return; }
+  if (!data || data.length === 0) { list.innerHTML = '<div class="card">No payments found.</div>'; return; }
 
   list.innerHTML = data.map(function (p) {
     return '<div class="card">' +
@@ -169,33 +279,24 @@ async function loadPayments() {
       "Referral code: <b class='goldText'>" + esc(p.referral_code || "-") + "</b><br>" +
       "Status: <b>" + esc(p.status || "-") + "</b> | " + esc(niceDate(p.created_at)) + "<br>" +
       '<input id="login-' + esc(p.id) + '" placeholder="MT5 Account Login" value="' + esc(p.account_login || "") + '">' +
-      '<input id="password-' + esc(p.id) + '" placeholder="MT5 Account Password" value="' + esc(p.account_password || "") + '">' +
+      '<input id="password-' + esc(p.id) + '" type="password" placeholder="MT5 Password (sirf nava/change karna hai taan bharo)">' +
       '<input id="server-' + esc(p.id) + '" placeholder="Server" value="' + esc(p.account_server || "MetaQuotes-Demo") + '">' +
-      '<button class="approve" onclick="setPaymentStatus(' + Number(p.id) + ',\'approved\',this)">Approve</button>' +
-      '<button class="reject" onclick="setPaymentStatus(' + Number(p.id) + ',\'rejected\',this)">Reject</button>' +
+      '<button class="approve" onclick="setPaymentStatus(' + Number(p.id) + ',\'approved\',\'' + esc(p.status || "") + '\',this)">Approve</button>' +
+      '<button class="reject" onclick="setPaymentStatus(' + Number(p.id) + ',\'rejected\',\'' + esc(p.status || "") + '\',this)">Reject</button>' +
       "</div>";
   }).join("");
 }
 
-async function setPaymentStatus(id, status, btn) {
+async function setPaymentStatus(id, status, currentStatus, btn) {
   let updateData = { status: status };
-
   if (status === "approved") {
     const accountLogin = document.getElementById("login-" + id).value.trim();
     const accountPassword = document.getElementById("password-" + id).value.trim();
     const accountServer = document.getElementById("server-" + id).value.trim();
-
-    if (!accountLogin || !accountPassword || !accountServer) {
-      alert("Pehla MT5 Login, Password te Server bharo.");
-      return;
-    }
-
-    updateData = {
-      status: status,
-      account_login: accountLogin,
-      account_password: accountPassword,
-      account_server: accountServer
-    };
+    if (!accountLogin || !accountServer) { alert("Pehla MT5 Login te Server bharo."); return; }
+    if (!accountPassword && currentStatus !== "approved") { alert("Nave payment layi MT5 Password bharna zaroori hai."); return; }
+    updateData = { status: status, account_login: accountLogin, account_server: accountServer };
+    if (accountPassword) updateData.account_password = accountPassword;
   }
 
   btn.disabled = true;
@@ -203,49 +304,33 @@ async function setPaymentStatus(id, status, btn) {
     .from("payments")
     .update(updateData)
     .eq("id", id)
-    .select();
-
+    .select("id,status");
   btn.disabled = false;
 
-  if (error) {
-    alert("Error: " + error.message);
-    return;
-  }
-  if (!data || data.length === 0) {
-    alert("Payment update nahi hoya. Admin login check karo.");
-    return;
-  }
-
+  if (error) { alert("Error: " + error.message); return; }
+  if (!data || data.length === 0) { alert("Payment update nahi hoya. Admin login check karo."); return; }
   alert(status === "approved"
-    ? "Payment approved. Referral commission/cashback wallet ch add ho gaya hona chahida hai."
+    ? "Payment approved. Trader account ban/update ho gaya hona chahida hai."
     : "Payment rejected.");
-  await loadPayments();
+  await Promise.all([loadPayments(), loadTraders()]);
 }
 
 async function loadWithdrawals() {
   const list = document.getElementById("withdrawalsList");
   list.innerHTML = "Loading...";
-
   const { data, error } = await supabaseClient
     .from("withdrawal_requests")
     .select("*")
     .order("created_at", { ascending: false });
 
-  if (error) {
-    list.innerHTML = '<div class="card">Error: ' + esc(error.message) + "</div>";
-    return;
-  }
-  if (!data || data.length === 0) {
-    list.innerHTML = '<div class="card">No withdrawal requests found.</div>';
-    return;
-  }
+  if (error) { list.innerHTML = '<div class="card">Error: ' + esc(error.message) + "</div>"; return; }
+  if (!data || data.length === 0) { list.innerHTML = '<div class="card">No withdrawal requests found.</div>'; return; }
 
   const userIds = [...new Set(data.map(function (w) { return w.user_id; }))];
   const profileResult = await supabaseClient
     .from("profiles")
     .select("id,email,full_name,referral_code,wallet_balance")
     .in("id", userIds);
-
   const profiles = {};
   if (!profileResult.error && profileResult.data) {
     profileResult.data.forEach(function (p) { profiles[p.id] = p; });
@@ -254,16 +339,13 @@ async function loadWithdrawals() {
   list.innerHTML = data.map(function (w) {
     const profile = profiles[w.user_id] || {};
     let buttons = "";
-
     if (w.status === "pending") {
       buttons =
         '<button class="approve" onclick="processWithdrawal(\'' + esc(w.id) + '\',\'approved\',this)">Approve</button>' +
         '<button class="reject" onclick="processWithdrawal(\'' + esc(w.id) + '\',\'rejected\',this)">Reject + Refund</button>';
     } else if (w.status === "approved") {
-      buttons =
-        '<button class="gold" onclick="processWithdrawal(\'' + esc(w.id) + '\',\'paid\',this)">Mark Paid</button>';
+      buttons = '<button class="gold" onclick="processWithdrawal(\'' + esc(w.id) + '\',\'paid\',this)">Mark Paid</button>';
     }
-
     return '<div class="card">' +
       "<b>" + money(w.amount) + "</b> | Status: <b>" + esc(w.status || "-") + "</b><br>" +
       "User: " + esc(profile.full_name || "-") + " • " + esc(profile.email || w.user_id) + "<br>" +
@@ -271,27 +353,18 @@ async function loadWithdrawals() {
       " | Current wallet: " + money(profile.wallet_balance) + "<br>" +
       "Network: " + esc(w.network || "BEP20") + "<br>" +
       "Wallet address: " + esc(w.wallet_address || "-") + "<br>" +
-      esc(niceDate(w.created_at)) + "<br>" +
-      buttons +
-      "</div>";
+      esc(niceDate(w.created_at)) + "<br>" + buttons + "</div>";
   }).join("");
 }
 
 async function processWithdrawal(id, status, btn) {
   btn.disabled = true;
-
   const { error } = await supabaseClient.rpc("process_withdrawal", {
     p_id: id,
     p_status: status
   });
-
   btn.disabled = false;
-
-  if (error) {
-    alert("Error: " + error.message);
-    return;
-  }
-
+  if (error) { alert("Error: " + error.message); return; }
   alert("Withdrawal " + status + " ho gaya.");
   await loadWithdrawals();
 }
