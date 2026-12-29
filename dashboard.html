@@ -19,7 +19,7 @@ a{color:#f1d28b}button{font:inherit;cursor:pointer}[hidden]{display:none!importa
 .msg{padding:11px;border-radius:7px;margin-bottom:14px;font-size:12px}
 .error{background:#2a1714;color:#df8c82;border:1px solid #5a2f2a}
 .ok{background:#17241b;color:#9bc7a3;border:1px solid #294331}
-.muted{color:#a6adae}.footer{text-align:center;color:#a6adae;font-size:11px;margin-top:20px}
+.muted{color:#a6adae}.footer{text-align:center;color:#a6adae;font-size:11px;margin-top:20px;line-height:1.6}
 .layout{display:grid;grid-template-columns:235px 1fr;min-height:100vh}
 .side{background:#0d1113;border-right:1px solid #293033;padding:24px 17px}
 .nav{margin-top:38px;display:grid;gap:7px}.nav button,.nav a{background:none;border:0;color:#a6adae;text-align:left;padding:11px;border-radius:7px;text-decoration:none}
@@ -81,7 +81,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;p
 <button class="btn" type="submit">Update password</button>
 </form>
 </div></div>
-<div class="footer">© 2026 CapitalFunded</div>
+<div class="footer">CapitalFunded provides simulated/demo trading accounts.<br>© 2026 CapitalFunded</div>
 </div></div>
 
 <div class="layout" id="app" hidden>
@@ -111,7 +111,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;p
 
 <section id="overview" class="section active">
 <div class="grid">
-<div class="stat"><div class="label">Account size</div><div class="value" id="size">—</div></div>
+<div class="stat"><div class="label">Simulated account size</div><div class="value" id="size">—</div></div>
 <div class="stat"><div class="label">Account status</div><div class="value" id="status">—</div></div>
 <div class="stat"><div class="label">Profit target</div><div class="value" id="target">8% / 5%</div></div>
 <div class="stat"><div class="label">Daily loss limit</div><div class="value" id="daily">3%</div></div>
@@ -122,10 +122,12 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;p
 <div class="row"><span class="muted">Phase</span><b id="phase">—</b></div>
 <div class="row"><span class="muted">MT5 Login</span><b id="mt5-login">Waiting</b></div>
 <div class="row"><span class="muted">Server</span><b id="server">Waiting</b></div>
+<p class="muted">This is a simulated/demo MT5 account. Demo balance and profit do not represent real capital.</p>
 </div>
 <div class="card"><h3>Payout</h3>
 <div class="row"><span class="muted">Profit split</span><b>80% trader</b></div>
-<div class="row"><span class="muted">Minimum payout</span><b>20 USDT</b></div>
+<div class="row"><span class="muted">Minimum payout</span><b>100 USDT</b></div>
+<div class="row"><span class="muted">Minimum verified profit</span><b>125 USDT</b></div>
 <div class="row"><span class="muted">Payout cycle</span><b>Every 14 days</b></div>
 <p><a class="btn" href="payout.html">Request Payout</a></p>
 </div></div></section>
@@ -133,16 +135,19 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;p
 <section id="accounts" class="section"><div class="card"><h3>My Accounts</h3>
 <table><thead><tr><th>MT5 Login</th><th>Plan</th><th>Phase</th><th>Server</th><th>Status</th></tr></thead>
 <tbody id="accounts-body"><tr><td colspan="5">Loading…</td></tr></tbody></table>
-<p class="muted">MT5 password ke liye <a href="status.html">Account Status</a> page kholo.</p>
+<p class="muted">To view your MT5 password, open the <a href="status.html">Account Status</a> page.</p>
 </div></section>
 
 <section id="rules" class="section"><div class="card"><h3>Programme Rules</h3>
+<div class="row"><span>Account type</span><b>Simulated/demo MT5 account</b></div>
 <div class="row"><span>Profit objective</span><b id="rule-target">Phase 1: 8% / Phase 2: 5%</b></div>
 <div class="row"><span>Daily loss limit</span><b id="rule-daily">3%</b></div>
 <div class="row"><span>Maximum loss limit</span><b id="rule-max">6%</b></div>
 <div class="row"><span>Minimum trading days</span><b>3 days</b></div>
-<div class="row"><span>Payout</span><b>80% profit, minimum 20 USDT, every 14 days</b></div>
-<p class="muted">Breaking any rule will close the account and payout will not be available.</p>
+<div class="row"><span>Trader payout</span><b>80% of verified simulated profit, minimum 100 USDT, every 14 days</b></div>
+<div class="row"><span>Referral withdrawal</span><b>Minimum 100 USDT, maximum 1,000 USDT</b></div>
+<div class="row"><span>Refund policy</span><b>Plan fees are non-refundable</b></div>
+<p class="muted">Profit and rule compliance are verified manually. Breaking any rule will close the account and payout will not be available.</p>
 </div></section>
 
 <section id="profile" class="section"><div class="card"><h3>Trader Profile</h3>
@@ -152,7 +157,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;p
 <div class="row"><span class="muted">Referred by</span><b id="profile-referral">—</b></div>
 </div></section>
 
-<div class="footer" style="text-align:left">© 2026 CapitalFunded</div>
+<div class="footer" style="text-align:left">CapitalFunded provides simulated/demo trading accounts. Plan fees are non-refundable.<br>© 2026 CapitalFunded</div>
 </main></div>
  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -204,7 +209,7 @@ if(ref&&!recovery){
  setTab("signup");
 }
 
-if(!window.supabase){showAuth();showMsg("Sign-in service load nahi hui. Page refresh karo.");return}
+if(!window.supabase){showAuth();showMsg("Sign-in service could not load. Please refresh the page.");return}
 const sb=window.supabase.createClient(
  "https://vqjeyorxedpflgslhpke.supabase.co",
  "sb_publishable_6e8Ki8s7Pah6R42xgDiejg_ju_mms9w",
@@ -214,11 +219,11 @@ const sb=window.supabase.createClient(
 function errText(e){
  const m=((e&&e.message)||"").toLowerCase();
  if(m.includes("invalid login"))return "Incorrect email or password.";
- if(m.includes("email not confirmed"))return "Email confirm karo, fer log in karo.";
+ if(m.includes("email not confirmed"))return "Please confirm your email, then log in.";
  if(m.includes("already registered")||m.includes("already exists"))
-  return "Eh email pehla registered hai. Log in karo.";
+  return "This email is already registered. Please log in.";
  if(m.includes("rate limit")||m.includes("too many"))
-  return "Too many attempts. Thodi der wait karo.";
+  return "Too many attempts. Please wait a moment and try again.";
  return (e&&e.message)||"Something went wrong.";
 }
 function planSize(plan){
@@ -291,7 +296,7 @@ async function load(user){
    esc(account.mt5_server||"Waiting")+"</b> · <a href='status.html'>View MT5 password</a>";
  }else if(latest){
   $("banner").innerHTML="<b>Payment status:</b> "+esc(latest.status||"pending")+
-   ". MT5 details approval to baad milange.";
+   ". MT5 details will be available after approval.";
  }else{
   $("banner").innerHTML="<b>No active account:</b> <a href='index.html#plans'>Buy a plan</a>";
  }
@@ -356,7 +361,7 @@ loginForm.onsubmit=async e=>{
  e.preventDefault();clearMsg();
  const email=$("login-email").value.trim();
  const password=$("login-password").value;
- if(!email||!password){showMsg("Email te password pao.");return}
+ if(!email||!password){showMsg("Please enter your email and password.");return}
  busy(loginForm,true,"Logging in…");
  const {error}=await sb.auth.signInWithPassword({email,password});
  busy(loginForm,false);
@@ -369,8 +374,8 @@ signupForm.onsubmit=async e=>{
  const email=$("signup-email").value.trim();
  const password=$("signup-password").value;
  const referral_code=$("signup-referral").value.trim().toUpperCase();
- if(!full_name||!email||!password){showMsg("Name, email te password pao.");return}
- if(password.length<6){showMsg("Password kam se kam 6 characters rakho.");return}
+ if(!full_name||!email||!password){showMsg("Please enter your name, email and password.");return}
+ if(password.length<6){showMsg("Password must be at least 6 characters.");return}
  if(referral_code){
   localStorage.setItem("cf_ref",referral_code);
   localStorage.setItem("cf_referred_by",referral_code);
@@ -385,10 +390,10 @@ signupForm.onsubmit=async e=>{
  busy(signupForm,false);
  if(error){showMsg(errText(error));return}
  if(data&&data.user&&data.user.identities&&data.user.identities.length===0){
-  showMsg("Eh email pehla registered hai. Log in karo.");return;
+  showMsg("This email is already registered. Please log in.");return;
  }
  if(data&&data.session)return;
- showMsg("Account confirm karan layi email check karo.","ok");
+ showMsg("Check your email to confirm your account.","ok");
 };
 
 $("forgot").onclick=showResetReq;
@@ -397,22 +402,22 @@ $("back").onclick=()=>setTab("login");
 resetReq.onsubmit=async e=>{
  e.preventDefault();clearMsg();
  const email=$("reset-email").value.trim();
- if(!email){showMsg("Email pao.");return}
+ if(!email){showMsg("Please enter your email.");return}
  busy(resetReq,true,"Sending…");
  const {error}=await sb.auth.resetPasswordForEmail(email,{
   redirectTo:location.origin+location.pathname+"?reset=1"
  });
  busy(resetReq,false);
  if(error){showMsg(errText(error));return}
- showMsg("Password reset link email te bhej ditta. Inbox te spam check karo.","ok");
+ showMsg("Password reset link sent. Please check your inbox and spam folder.","ok");
 };
 
 resetPass.onsubmit=async e=>{
  e.preventDefault();clearMsg();
  const password=$("new-password").value;
  const confirm=$("confirm-password").value;
- if(password.length<6){showMsg("Password kam se kam 6 characters rakho.");return}
- if(password!==confirm){showMsg("Dono password same nahi ne.");return}
+ if(password.length<6){showMsg("Password must be at least 6 characters.");return}
+ if(password!==confirm){showMsg("Passwords do not match.");return}
  busy(resetPass,true,"Updating…");
  const {error}=await sb.auth.updateUser({password});
  busy(resetPass,false);
@@ -421,7 +426,7 @@ resetPass.onsubmit=async e=>{
  await sb.auth.signOut();
  history.replaceState(null,"",location.pathname);
  setTab("login");
- showMsg("Password update ho gaya. Nava password naal log in karo.","ok");
+ showMsg("Password updated. Please log in with your new password.","ok");
 };
 
 $("logout").onclick=async()=>{
@@ -435,4 +440,4 @@ sb.auth.onAuthStateChange((event,session)=>{
 sb.auth.getSession().then(({data})=>render(data.session));
 })();
 </script>
-</body></html> 
+</body></html>
