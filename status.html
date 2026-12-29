@@ -14,6 +14,7 @@ button,.btn{display:inline-block;padding:14px 18px;margin-top:14px;background:#e
 .account{border:1px solid #22c55e;border-radius:10px;padding:14px;margin-top:12px;line-height:1.8}
 .account b{color:#22c55e}
 .muted{color:#cbd5e1;line-height:1.6}
+.showBtn{background:none;color:#e3b959;padding:0;margin:0 0 0 8px;font-size:14px}
 a{color:#e3b959}
 .hidden{display:none}
 </style>
@@ -22,6 +23,7 @@ a{color:#e3b959}
 <div class="card">
 <h1>CapitalFunded</h1>
 <h2>Check Payment Status</h2>
+<p class="muted">CapitalFunded trading accounts are simulated/demo MT5 accounts. Payment approval and account details are checked manually.</p>
 
 <div id="loading" class="muted">Checking your login...</div>
 
@@ -32,7 +34,7 @@ a{color:#e3b959}
 
 <div id="app" class="hidden">
   <p class="muted" id="userLine"></p>
-  <button type="button" onclick="loadPayments()">Refresh Status</button>
+  <button type="button" onclick="loadStatus()">Refresh Status</button>
   <div id="out"></div>
 </div>
 
@@ -47,6 +49,7 @@ const supabaseClient = supabase.createClient(
 );
 
 let currentUser = null;
+const passwords = {};
 
 function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, function (c) {
@@ -56,6 +59,29 @@ function esc(value) {
 
 function niceDate(value) {
   return value ? new Date(value).toLocaleString() : "-";
+}
+
+function phaseLabel(p) {
+  return p === "phase1" ? "Phase 1" : p === "phase2" ? "Phase 2" : p === "funded" ? "Funded" : (p || "-");
+}
+
+function passwordBox(key, password) {
+  if (!password) return "Password: <b>Not saved yet</b><br>";
+  passwords[key] = password;
+  return "Password: <b id='pw-" + esc(key) + "'>••••••</b>" +
+    "<button type='button' class='showBtn' onclick=\"togglePassword('" + esc(key) + "',this)\">Show</button><br>";
+}
+
+function togglePassword(key, btn) {
+  const el = document.getElementById("pw-" + key);
+  if (!el) return;
+  if (el.innerText === "••••••") {
+    el.innerText = passwords[key] || "Not saved yet";
+    btn.innerText = "Hide";
+  } else {
+    el.innerText = "••••••";
+    btn.innerText = "Show";
+  }
 }
 
 async function initStatus() {
@@ -71,70 +97,86 @@ async function initStatus() {
 
   document.getElementById("app").classList.remove("hidden");
   document.getElementById("userLine").innerText = "Logged in as " + (currentUser.email || "");
-  await loadPayments();
+  await loadStatus();
 }
 
-async function loadPayments() {
+async function loadStatus() {
   const out = document.getElementById("out");
   out.innerHTML = '<div class="result">Checking...</div>';
 
-  const byEmail = await supabaseClient
-    .from("payments")
-    .select("*")
-    .eq("email", (currentUser.email || "").toLowerCase())
-    .order("created_at", { ascending: false });
+  const email = (currentUser.email || "").toLowerCase();
 
-  const byUser = await supabaseClient
-    .from("payments")
-    .select("*")
-    .eq("user_id", currentUser.id)
-    .order("created_at", { ascending: false });
-
-  if (byEmail.error && byUser.error) {
-    out.innerHTML = '<div class="result">Error: ' + esc(byEmail.error.message) + "</div>";
-    return;
-  }
+  const [byEmail, byUser, traders] = await Promise.all([
+    supabaseClient.from("payments").select("*").eq("email", email)
+      .order("created_at", { ascending: false }),
+    supabaseClient.from("payments").select("*").eq("user_id", currentUser.id)
+      .order("created_at", { ascending: false }),
+    supabaseClient.from("trader_accounts").select("*")
+      .order("created_at", { ascending: false })
+  ]);
 
   const merged = {};
   (byEmail.data || []).concat(byUser.data || []).forEach(function (p) {
     merged[p.id] = p;
   });
-
-  const data = Object.values(merged).sort(function (a, b) {
+  const payments = Object.values(merged).sort(function (a, b) {
     return new Date(b.created_at || 0) - new Date(a.created_at || 0);
   });
+  const accounts = traders.data || [];
 
-  if (data.length === 0) {
-    out.innerHTML = '<div class="result">No payment found for this account. Make sure you used the same email while submitting your TxID.</div>';
+  if (payments.length === 0 && accounts.length === 0) {
+    out.innerHTML = '<div class="result">No payment or trader account found for this account. Make sure you used the same email while submitting your TxID.</div>';
     return;
   }
 
-  out.innerHTML = data.map(function (p) {
-    let accountBox = "";
+  let html = "";
 
-    if (p.status === "approved" && p.account_login) {
-      accountBox =
+  if (accounts.length) {
+    html += accounts.map(function (t) {
+      return '<div class="result">' +
+        "<b>Simulated Trader Account</b><br>" +
+        "Plan: <b>" + esc(t.plan || "-") + "</b><br>" +
+        "Account size: $" + esc(Number(t.account_size || 0).toLocaleString()) + "<br>" +
+        "Phase: <b>" + esc(phaseLabel(t.phase)) + "</b> | Status: <b>" + esc(t.status || "-") + "</b>" +
         '<div class="account">' +
-          "<b>Your MT5 Account</b><br>" +
-          "Login: <b>" + esc(p.account_login) + "</b><br>" +
-          "Password: <b>" + esc(p.account_password || "-") + "</b><br>" +
-          "Server: <b>" + esc(p.account_server || "-") + "</b><br>" +
-          "Open MT5 app and login with these details." +
-        "</div>";
-    } else if (p.status === "approved") {
-      accountBox = '<div class="account">Your account is being prepared. Please check again after some time.</div>';
-    }
+          "<b>Your Simulated MT5 Account</b><br>" +
+          "Login: <b>" + esc(t.mt5_login || "Waiting") + "</b><br>" +
+          passwordBox("trader-" + t.id, t.mt5_password) +
+          "Server: <b>" + esc(t.mt5_server || "Waiting") + "</b><br>" +
+          "Open the MT5 app and log in with these details. Keep your password private." +
+        "</div></div>";
+    }).join("");
+  }
 
-    return '<div class="result">' +
-      "Plan: <b>" + esc(p.plan || "-") + "</b><br>" +
-      "Amount: " + esc(p.amount || "-") + "<br>" +
-      "TxID: " + esc(p.txid || "-") + "<br>" +
-      "Referral code: " + esc(p.referral_code || "-") + "<br>" +
-      "Date: " + esc(niceDate(p.created_at)) + "<br>" +
-      "Status: <b>" + esc(p.status || "-") + "</b>" +
-      accountBox +
-      "</div>";
-  }).join("");
+  if (payments.length) {
+    html += payments.map(function (p) {
+      let accountBox = "";
+      if (p.status === "approved" && p.account_login && accounts.length === 0) {
+        accountBox =
+          '<div class="account">' +
+            "<b>Your Simulated MT5 Account</b><br>" +
+            "Login: <b>" + esc(p.account_login) + "</b><br>" +
+            passwordBox("payment-" + p.id, p.account_password) +
+            "Server: <b>" + esc(p.account_server || "-") + "</b><br>" +
+            "Open the MT5 app and log in with these details. Keep your password private." +
+          "</div>";
+      } else if (p.status === "approved" && !p.account_login) {
+        accountBox = '<div class="account">Your simulated account is being prepared. Please check again after some time.</div>';
+      }
+
+      return '<div class="result">' +
+        "Plan: <b>" + esc(p.plan || "-") + "</b><br>" +
+        "Amount: " + esc(p.amount || "-") + "<br>" +
+        "TxID: " + esc(p.txid || "-") + "<br>" +
+        "Referral code: " + esc(p.referral_code || "-") + "<br>" +
+        "Date: " + esc(niceDate(p.created_at)) + "<br>" +
+        "Status: <b>" + esc(p.status || "-") + "</b>" +
+        accountBox +
+        "</div>";
+    }).join("");
+  }
+
+  out.innerHTML = html;
 }
 
 initStatus();
