@@ -209,7 +209,7 @@ async function loadTraders() {
   list.innerHTML = "Loading...";
   const { data, error } = await supabaseClient
     .from("trader_accounts")
-    .select("*")
+    .select("id,payment_id,user_id,email,plan,account_size,mt5_login,mt5_server,phase,status,issued_at,funded_at,last_payout_at,breach_reason,breached_at,created_at,updated_at")
     .order("created_at", { ascending: false });
 
   if (error) { list.innerHTML = '<div class="card">Error: ' + esc(error.message) + "</div>"; return; }
@@ -226,6 +226,8 @@ async function loadTraders() {
       "Funded: " + esc(niceDate(t.funded_at)) +
       " | Last payout: " + esc(niceDate(t.last_payout_at)) + "<br>" +
       (t.breach_reason ? "Breach reason: " + esc(t.breach_reason) + "<br>" : "") +
+      '<input id="trader-password-' + esc(t.id) + '" type="password" placeholder="Set / update MT5 password">' +
+      '<button class="gold" onclick="saveTraderPassword(\'' + esc(t.id) + '\',this)">Save MT5 Password</button><br>' +
       '<button class="gold" onclick="updateTrader(\'' + esc(t.id) + '\',\'phase2\',this)">Move to Phase 2</button>' +
       '<button class="approve" onclick="updateTrader(\'' + esc(t.id) + '\',\'funded\',this)">Mark Funded</button>' +
       '<button class="reject" onclick="updateTrader(\'' + esc(t.id) + '\',\'breached\',this)">Mark Breached</button>' +
@@ -258,6 +260,22 @@ async function updateTrader(id, action, btn) {
   if (error) { alert("Error: " + error.message); return; }
   alert("Trader account updated: " + action);
   await loadTraders();
+}
+
+async function saveTraderPassword(id, btn) {
+  const input = document.getElementById("trader-password-" + id);
+  const password = input ? input.value.trim() : "";
+  if (!password) { alert("Enter the MT5 password first."); return; }
+  if (!confirm("Save this MT5 password for the trader? The trader will be able to view it on their dashboard.")) return;
+  btn.disabled = true;
+  const { error } = await supabaseClient.rpc("set_trader_mt5_password", {
+    p_id: id,
+    p_password: password
+  });
+  btn.disabled = false;
+  if (error) { alert("Error: " + error.message); return; }
+  if (input) input.value = "";
+  alert("MT5 password saved. The trader can now view it on their dashboard.");
 }
 
 async function loadPayments() {
