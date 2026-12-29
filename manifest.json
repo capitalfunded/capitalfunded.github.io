@@ -1,0 +1,25 @@
+{
+  "name": "CapitalFunded",
+  "short_name": "CapitalFunded",
+  "description": "Simulated trading, clear rules. Challenge and instant simulated accounts with 80% payout split.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070b14",
+  "theme_color": "#070b14",
+  "icons": [
+    {
+      "src": "4884a101-2ac1-7659-bd0a-81e6c1b8c126.jpeg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "4884a101-2ac1-7659-bd0a-81e6c1b8c126.jpeg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "maskable"
+    }
+  ]
+}
