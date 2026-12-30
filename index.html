@@ -201,13 +201,22 @@ Plan fees are non-refundable. Minimum trader payout and referral withdrawal: $10
       "https://vqjeyorxedpflgslhpke.supabase.co",
       "sb_publishable_6e8Ki8s7Pah6R42xgDiejg_ju_mms9w"
     );
+    function showDashboard() {
+      var btn = document.getElementById("authBtn");
+      if (btn) { btn.textContent = "My Dashboard"; btn.href = "dashboard.html"; }
+    }
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf("auth-token") !== -1 && localStorage.getItem(k)) { showDashboard(); break; }
+      }
+    } catch (e) {}
     sb.auth.getSession().then(function (result) {
       var session = result.data && result.data.session;
-      if (session && session.user) {
-        var btn = document.getElementById("authBtn");
-        btn.textContent = "My Dashboard";
-        btn.href = "dashboard.html";
-      }
+      if (session && session.user) showDashboard();
+    });
+    sb.auth.onAuthStateChange(function (event, session) {
+      if (session && session.user) showDashboard();
     });
   }
 
