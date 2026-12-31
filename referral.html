@@ -76,21 +76,21 @@ button,.btn,input,select,textarea{font-size:14px}
     </div>
 
     <div class="card">
-      <h2>Gold Milestone — $100 Bonus</h2>
-      <p class="muted">Add 30 paid team members to complete this milestone and unlock your one-time $100 Gold bonus.</p>
+      <h2>Gold Milestone — $80 Bonus</h2>
+      <p class="muted">Add 30 paid team members to complete this milestone and unlock your one-time $80 Gold bonus.</p>
       <div class="mileBar"><div class="mileFill" id="mileFill"></div></div>
       <p class="muted" id="mileText">0 / 30 paid team members</p>
-      <button id="goldClaimBtn" type="button" disabled>Claim $100</button>
+      <button id="goldClaimBtn" type="button" disabled>Claim $80</button>
       <p class="muted" id="mileNote" style="margin-top:10px">Complete 30 paid team members to activate claim.</p>
     </div>
 
     
     <div class="card">
-      <h2>Diamond Milestone — $300 Bonus</h2>
-      <p class="muted">Add 100 paid team members to complete this milestone and unlock your one-time $300 Diamond bonus, 20% commission and 10% buyer cashback.</p>
+      <h2>Diamond Milestone — $100 Bonus</h2>
+      <p class="muted">Add 100 paid team members to complete this milestone and unlock your one-time $100 Diamond bonus, 20% commission and 10% buyer cashback.</p>
       <div class="mileBar"><div class="mileFill" id="diamondFill"></div></div>
       <p class="muted" id="diamondText">0 / 100 paid team members</p>
-      <button id="diamondClaimBtn" type="button" disabled>Claim $300</button>
+      <button id="diamondClaimBtn" type="button" disabled>Claim $100</button>
       <p class="muted" id="diamondNote" style="margin-top:10px">Complete 100 paid team members to activate claim.</p>
     </div>
 
@@ -108,8 +108,8 @@ button,.btn,input,select,textarea{font-size:14px}
       <p class="muted">Levels are based on paid team members only. A member counts after buying an account and payment approval.</p>
       <div class="row"><b class="gold">Bronze</b><br>5% plan commission + buyer gets 5% cashback in wallet.</div>
       <div class="row"><b class="gold">Silver — 10 paid team members</b><br>10% plan commission + buyer gets 5% cashback + one-time $20 Silver bonus.</div>
-      <div class="row"><b class="gold">Gold — 30 paid team members</b><br>10% plan commission + buyer gets 5% cashback + one-time $100 Gold bonus.</div>
-      <div class="row"><b class="diamond">Diamond — 100 paid team members</b><br>20% plan commission + buyer gets 10% cashback in wallet + one-time $300 Diamond reward.</div>
+      <div class="row"><b class="gold">Gold — 30 paid team members</b><br>10% plan commission + buyer gets 5% cashback + one-time $80 Gold bonus.</div>
+      <div class="row"><b class="diamond">Diamond — 100 paid team members</b><br>20% plan commission + buyer gets 10% cashback in wallet + one-time $100 Diamond reward.</div>
     </div>
 
     <div class="card">
@@ -215,8 +215,8 @@ async function loadReferral() {
   if (tc >= 30) {
     claimBtn.disabled = false;
     claimBtn.classList.add("active");
-    document.getElementById("mileNote").innerText = "Milestone complete! Your $100 Gold bonus is added to your wallet. Tap Claim $100 to withdraw.";
-    claimBtn.onclick = function(){ document.getElementById("withdrawAmount").scrollIntoView({behavior:"smooth"}); document.getElementById("withdrawAmount").value = 100; };
+    document.getElementById("mileNote").innerText = "Milestone complete! Your $80 Gold bonus is added to your wallet. Tap Claim $80 to withdraw.";
+    claimBtn.onclick = function(){ document.getElementById("withdrawAmount").scrollIntoView({behavior:"smooth"}); document.getElementById("withdrawAmount").value = 80; };
   }
   
   document.getElementById("diamondFill").style.width = Math.min(100, tc) + "%";
@@ -225,8 +225,8 @@ async function loadReferral() {
   if (tc >= 100) {
     dBtn.disabled = false;
     dBtn.classList.add("active");
-    document.getElementById("diamondNote").innerText = "Milestone complete! Your $300 Diamond bonus is added to your wallet. Tap Claim $300 to withdraw.";
-    dBtn.onclick = function(){ document.getElementById("withdrawAmount").scrollIntoView({behavior:"smooth"}); document.getElementById("withdrawAmount").value = 300; };
+    document.getElementById("diamondNote").innerText = "Milestone complete! Your $100 Diamond bonus is added to your wallet. Tap Claim $100 to withdraw.";
+    dBtn.onclick = function(){ document.getElementById("withdrawAmount").scrollIntoView({behavior:"smooth"}); document.getElementById("withdrawAmount").value = 100; };
   }
   
   document.getElementById("silverFill").style.width = Math.min(100, tc / 10 * 100) + "%";
