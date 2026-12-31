@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Withdrawal History | CapitalFunded</title>
+<link rel="icon" type="image/jpeg" href="4884a101-2ac1-7659-bd0a-81e6c1b8c126.jpeg">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#070707;color:#fff;font-family:Arial,sans-serif;padding:20px}
+.box{max-width:900px;margin:auto}
+h1{color:#e3b959;margin-bottom:6px}
+.muted{color:#cbd5e1;line-height:1.6}
+.card{background:#111;border:1px solid #333;border-radius:16px;padding:20px;margin:16px 0}
+.row{border-bottom:1px solid #2b2b2b;padding:15px 0;line-height:1.7;word-break:break-all}
+.row:last-child{border-bottom:0}
+.badge{display:inline-block;padding:4px 12px;border-radius:999px;font-weight:800;font-size:13px}
+.pending{background:#3a2f05;color:#f5d76e}
+.approved{background:#052e16;color:#22c55e}
+.paid{background:#052e16;color:#22c55e}
+.rejected{background:#3b0a0a;color:#ef4444}
+.btn{display:inline-block;padding:13px 18px;margin:8px 8px 0 0;background:#e3b959;color:#000;border-radius:10px;font-weight:bold;text-decoration:none}
+.hidden{display:none}
+@media(max-width:800px){body{font-size:14px}h1{font-size:26px}p,div{font-size:14px}}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>Withdrawal History</h1>
+  <p class="muted">Your referral wallet withdrawals. A new request shows as <b>Pending</b>. When admin approves it, the status updates to <b>Approved</b> automatically, and to <b>Paid</b> after payment is sent.</p>
+
+  <div id="loading" class="card">Loading your withdrawals...</div>
+
+  <div id="loginBox" class="card hidden">
+    <p class="muted">Please log in to see your withdrawal history.</p>
+    <a class="btn" href="login.html">Log in</a>
+  </div>
+
+  <div id="app" class="card hidden">
+    <div id="list" class="muted">Loading...</div>
+  </div>
+
+  <a class="btn" href="index.html">Home</a>
+  <a class="btn" href="referral.html">Referral</a>
+  <a class="btn" href="dashboard.html">Dashboard</a>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const supabaseClient = supabase.createClient(
+  "https://vqjeyorxedpflgslhpke.supabase.co",
+  "sb_publishable_6e8Ki8s7Pah6R42xgDiejg_ju_mms9w"
+);
+let currentUser = null;
+function esc(v){return String(v ?? "").replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function money(v){return "$" + Number(v || 0).toFixed(2);}
+function niceDate(v){return v ? new Date(v).toLocaleString() : "-";}
+
+async function loadHistory(){
+  const box = document.getElementById("list");
+  const { data, error } = await supabaseClient
+    .from("withdrawal_requests")
+    .select("*")
+    .eq("user_id", currentUser.id)
+    .order("created_at", { ascending: false })
+    .limit(50);
+  if (error) { box.innerText = "Error: " + error.message; return; }
+  if (!data || data.length === 0) { box.innerText = "No withdrawal requests yet."; return; }
+  box.innerHTML = data.map(function(w){
+    const s = String(w.status || "pending").toLowerCase();
+    const label = s.charAt(0).toUpperCase() + s.slice(1);
+    return '<div class="row"><b>' + money(w.amount) + '</b> &nbsp;<span class="badge ' + esc(s) + '">' + esc(label) + '</span><br>' +
+      esc(w.network || "BEP20") + " • " + esc(w.wallet_address || "-") + "<br>" +
+      "Requested: " + esc(niceDate(w.created_at)) +
+      (w.paid_txid ? "<br>Paid TxID: " + esc(w.paid_txid) : "") +
+      "</div>";
+  }).join("");
+}
+
+(async function(){
+  const { data } = await supabaseClient.auth.getSession();
+  const session = data && data.session;
+  document.getElementById("loading").classList.add("hidden");
+  if (!session || !session.user) {
+    document.getElementById("loginBox").classList.remove("hidden");
+    return;
+  }
+  currentUser = session.user;
+  document.getElementById("app").classList.remove("hidden");
+  loadHistory();
+  setInterval(loadHistory, 15000);
+})();
+</script>
+</body>
+</html>
