@@ -140,12 +140,17 @@ window.toggleMt5Password=function(){
 function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 
 const labels={overview:"Dashboard Overview",accounts:"My Accounts",rules:"Trading Rules",profile:"Trader Profile"};
-document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{
+function openTab(page){
+ const b=document.querySelector('.nav button[data-page="'+page+'"]');
+ if(!b||!$(page))return;
  document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));
  document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
- b.classList.add("active");$(b.dataset.page).classList.add("active");
- $("heading").textContent=labels[b.dataset.page];
-});
+ b.classList.add("active");$(page).classList.add("active");
+ $("heading").textContent=labels[page];
+}
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{openTab(b.dataset.page);history.replaceState(null,"","#"+b.dataset.page);});
+openTab((location.hash||"").replace("#","")||"overview");
+addEventListener("hashchange",()=>openTab((location.hash||"").replace("#","")||"overview"));
 
 const ref=(new URLSearchParams(location.search).get("ref")||"").trim().toUpperCase();
 if(ref){
