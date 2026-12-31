@@ -238,7 +238,7 @@ Plan fees are non-refundable. Minimum trader payout and referral withdrawal: $10
     );
     function showDashboard() {
       var btn = document.getElementById("authBtn");
-      if (btn) { btn.textContent = "Profile"; btn.href = "dashboard.html"; }
+      if (btn) { btn.textContent = "Profile"; btn.href = "dashboard.html#profile"; }
     }
     try {
       for (var i = 0; i < localStorage.length; i++) {
@@ -330,7 +330,7 @@ document.getElementById("profileBtn").addEventListener("click",open);
 document.getElementById("drawerClose").addEventListener("click",close);
 o.addEventListener("click",close);
 d.querySelectorAll("a").forEach(function(a){a.addEventListener("click",close);});
-try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("auth-token")!==-1&&localStorage.getItem(k)){var b=document.getElementById("authBtn");if(b){b.textContent="Profile";b.href="dashboard.html";}break;}}}catch(e){}
+try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("auth-token")!==-1&&localStorage.getItem(k)){var b=document.getElementById("authBtn");if(b){b.textContent="Profile";b.href="dashboard.html#profile";}break;}}}catch(e){}
 })();
 </script>
 
