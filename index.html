@@ -313,6 +313,11 @@ Plan fees are non-refundable. Minimum trader payout and referral withdrawal: $10
   installButtons.forEach(function (b) {
     b.addEventListener("click", installApp);
   });
+
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("#installBtn, #installBtn2") : null;
+    if (b && installButtons.indexOf(b) === -1) installApp();
+  });
 })();
 </script>
 
