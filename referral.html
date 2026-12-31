@@ -291,7 +291,7 @@ async function loadWalletHistory() {
     const cls = amount >= 0 ? "green" : "red";
     const sign = amount >= 0 ? "+" : "-";
     return '<div class="row">' +
-      "<b>" + esc(String(t.type || "").replaceAll("_", " ")) + "</b> • " + esc(niceDate(t.created_at)) + "<br>" +
+      "<b>" + esc(({withdrawal_hold:"Withdrawal Approved",withdrawal:"Withdrawal Approved",test_credit:"Wallet Credit",silver_bonus:"Silver Bonus",gold_bonus:"Gold Bonus",diamond_bonus:"Diamond Bonus",referral_commission:"Referral Commission",buyer_cashback:"Buyer Cashback"})[t.type] || String(t.type || "").replaceAll("_", " ")) + "</b> • " + esc(niceDate(t.created_at)) + "<br>" +
       "<b class='" + cls + "'>" + sign + money(Math.abs(amount)) + "</b>" +
       "</div>";
   }).join("");
