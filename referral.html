@@ -36,8 +36,8 @@ button,.btn,input,select,textarea{font-size:14px}
 
 .mileBar{height:14px;background:#1e293b;border-radius:99px;overflow:hidden;margin:14px 0 8px}
 .mileFill{height:100%;width:0;background:linear-gradient(90deg,#d4af37,#f5d76e);border-radius:99px;transition:width .6s}
-#goldClaimBtn{width:100%;padding:15px;border:0;border-radius:999px;font-weight:800;font-size:16px;margin-top:16px;background:#334155;color:#94a3b8;cursor:not-allowed}
-#goldClaimBtn.active{background:#d4af37;color:#000;cursor:pointer}
+#goldClaimBtn,#diamondClaimBtn{width:100%;padding:15px;border:0;border-radius:999px;font-weight:800;font-size:16px;margin-top:16px;background:#334155;color:#94a3b8;cursor:not-allowed}
+#goldClaimBtn.active,#diamondClaimBtn.active{background:#d4af37;color:#000;cursor:pointer}
 </style>
 </head>
 <body>
@@ -72,6 +72,16 @@ button,.btn,input,select,textarea{font-size:14px}
       <p class="muted" id="mileText">0 / 30 paid team members</p>
       <button id="goldClaimBtn" type="button" disabled>Claim $100</button>
       <p class="muted" id="mileNote" style="margin-top:10px">Complete 30 paid team members to activate claim.</p>
+    </div>
+
+    
+    <div class="card">
+      <h2>Diamond Milestone — $300 Bonus</h2>
+      <p class="muted">Add 100 paid team members to complete this milestone and unlock your one-time $300 Diamond bonus, 20% commission and 10% buyer cashback.</p>
+      <div class="mileBar"><div class="mileFill" id="diamondFill"></div></div>
+      <p class="muted" id="diamondText">0 / 100 paid team members</p>
+      <button id="diamondClaimBtn" type="button" disabled>Claim $300</button>
+      <p class="muted" id="diamondNote" style="margin-top:10px">Complete 100 paid team members to activate claim.</p>
     </div>
 
     <div class="card">
@@ -197,6 +207,16 @@ async function loadReferral() {
     claimBtn.classList.add("active");
     document.getElementById("mileNote").innerText = "Milestone complete! Your $100 Gold bonus is added to your wallet. Tap Claim $100 to withdraw.";
     claimBtn.onclick = function(){ document.getElementById("withdrawAmount").scrollIntoView({behavior:"smooth"}); document.getElementById("withdrawAmount").value = 100; };
+  }
+  
+  document.getElementById("diamondFill").style.width = Math.min(100, tc) + "%";
+  document.getElementById("diamondText").innerText = tc + " / 100 paid team members";
+  const dBtn = document.getElementById("diamondClaimBtn");
+  if (tc >= 100) {
+    dBtn.disabled = false;
+    dBtn.classList.add("active");
+    document.getElementById("diamondNote").innerText = "Milestone complete! Your $300 Diamond bonus is added to your wallet. Tap Claim $300 to withdraw.";
+    dBtn.onclick = function(){ document.getElementById("withdrawAmount").scrollIntoView({behavior:"smooth"}); document.getElementById("withdrawAmount").value = 300; };
   }
   document.getElementById("refCode").innerText = stats.referral_code || "-";
 
