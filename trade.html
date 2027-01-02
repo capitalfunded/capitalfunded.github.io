@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trade | CapitalFunded</title>
+<link rel="icon" type="image/jpeg" href="4884a101-2ac1-7659-bd0a-81e6c1b8c126.jpeg">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#070707;color:#fff;font-family:Arial,sans-serif;padding:20px}
+.box{max-width:900px;margin:auto}
+h1{color:#e3b959;margin-bottom:6px}
+.muted{color:#cbd5e1;line-height:1.6}
+.card{background:#111;border:1px solid #333;border-radius:16px;padding:20px;margin:16px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.stat{background:#000;border:1px solid #333;border-radius:14px;padding:16px}
+.stat small{color:#cbd5e1}
+.stat b{display:block;font-size:24px;color:#e3b959;margin-top:6px;word-break:break-all}
+button,.btn{display:inline-block;padding:13px 18px;margin:8px 8px 0 0;background:#e3b959;color:#000;border:0;border-radius:10px;font-weight:bold;text-decoration:none;cursor:pointer;font-size:15px}
+button:disabled{opacity:.55;cursor:not-allowed}
+input,select{width:100%;padding:14px;margin-top:12px;background:#000;color:#fff;border:1px solid #333;border-radius:10px;font-size:16px}
+.row{border-bottom:1px solid #2b2b2b;padding:13px 0;line-height:1.6;word-break:break-all}
+.row:last-child{border-bottom:0}
+.green{color:#22c55e}.red{color:#ef4444}.gold{color:#e3b959}
+.buyBtn{background:#22c55e;color:#000}
+.sellBtn{background:#ef4444;color:#fff}
+.closeBtn{background:#334155;color:#fff;padding:8px 14px}
+#msg{line-height:1.6}
+.hidden{display:none}
+.price{font-size:30px;font-weight:bold}
+@media(max-width:800px){
+body{font-size:14px}
+h1{font-size:26px}h2{font-size:22px}h3{font-size:18px}
+p,li,label,span,div{font-size:14px}
+button,.btn,input,select,textarea{font-size:14px}
+.price{font-size:24px}
+}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>CapitalFunded Trade</h1>
+  <p class="muted">Simulated trading on your CapitalFunded account. Prices are live market prices, but this is a simulated/demo account — no real money is traded.</p>
+
+  <div id="loading" class="card">Loading your trading account...</div>
+
+  <div id="loginBox" class="card hidden">
+    <h2>Please login first</h2>
+    <p class="muted">Your trading account is connected to your CapitalFunded account.</p>
+    <a class="btn" href="login.html">Login / Sign up</a>
+  </div>
+
+  <div id="noAccountBox" class="card hidden">
+    <h2>No active trading account</h2>
+    <p class="muted">You do not have an active simulated account yet. Buy a challenge or instant plan first, and after payment approval your account will appear here.</p>
+    <a class="btn" href="index.html#plans">See Plans</a>
+  </div>
+
+  <div id="app" class="hidden">
+    <div class="card">
+      <p class="muted" id="accountLine"></p>
+      <div class="grid">
+        <div class="stat"><small>Balance</small><b id="balance">-</b></div>
+        <div class="stat"><small>Equity</small><b id="equity">-</b></div>
+        <div class="stat"><small>Open profit/loss</small><b id="openPl">-</b></div>
+        <div class="stat"><small>Phase / Status</small><b id="phaseStatus">-</b></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Trade</h2>
+      <select id="symbol">
+        <option value="BTCUSDT">BTC/USD (Bitcoin)</option>
+        <option value="ETHUSDT">ETH/USD (Ethereum)</option>
+        <option value="PAXGUSDT">Gold (XAU/USD)</option>
+      </select>
+      <p class="price" id="livePrice">Loading price...</p>
+      <label class="muted">Lot size</label>
+      <input id="lotSize" type="number" min="0.01" step="0.01" value="0.01">
+      <label class="muted">Stop loss price (optional)</label>
+      <input id="stopLoss" type="number" step="any" placeholder="Stop loss price">
+      <label class="muted">Take profit price (optional)</label>
+      <input id="takeProfit" type="number" step="any" placeholder="Take profit price">
+      <button class="buyBtn" id="buyBtn" onclick="openTrade('buy')">BUY</button>
+      <button class="sellBtn" id="sellBtn" onclick="openTrade('sell')">SELL</button>
+      <p id="msg"></p>
+    </div>
+
+    <div class="card">
+      <h2>Open positions</h2>
+      <div id="openPositions" class="muted">Loading...</div>
+    </div>
+
+    <div class="card">
+      <h2>Trade history</h2>
+      <div id="tradeHistory" class="muted">Loading...</div>
+    </div>
+
+    <p><a class="btn" href="dashboard.html">Back to Dashboard</a> <a class="btn" href="index.html">Home</a></p>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const supabaseClient = supabase.createClient(
+  "https://vqjeyorxedpflgslhpke.supabase.co",
+  "sb_publishable_6e8Ki8s7Pah6R42xgDiejg_ju_mms9w"
+);
+
+let currentUser = null;
+let traderAccount = null;
+let prices = {};
+let openTrades = [];
+
+const SYMBOLS = {
+  BTCUSDT: { label: "BTC/USD", contract: 1 },
+  ETHUSDT: { label: "ETH/USD", contract: 1 },
+  PAXGUSDT: { label: "Gold", contract: 100 }
+};
+
+function esc(value) {
+  return String(value ?? "").replace(/[&<>\"']/g, function (c) {
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+
+function money(value) {
+  const n = Number(value || 0);
+  return (n < 0 ? "-$" : "$") + Math.abs(n).toFixed(2);
+}
+
+function niceDate(value) {
+  if (!value) return "-";
+  return new Date(value).toLocaleString();
+}
+
+function tradePl(t) {
+  const price = prices[t.symbol];
+  if (!price) return 0;
+  const contract = (SYMBOLS[t.symbol] || {}).contract || 1;
+  const diff = t.side === "buy" ? price - Number(t.open_price) : Number(t.open_price) - price;
+  return diff * Number(t.lot_size) * contract;
+}
+
+async function fetchPrices() {
+  try {
+    const symbols = Object.keys(SYMBOLS);
+    const url = "https://api.binance.com/api/v3/ticker/price?symbols=" + encodeURIComponent(JSON.stringify(symbols));
+    const res = await fetch(url);
+    const data = await res.json();
+    if (Array.isArray(data)) {
+      data.forEach(function (d) { prices[d.symbol] = Number(d.price); });
+    }
+  } catch (e) {}
+  renderPrice();
+  renderAccount();
+  renderOpen();
+}
+
+function renderPrice() {
+  const symbol = document.getElementById("symbol").value;
+  const price = prices[symbol];
+  document.getElementById("livePrice").innerText = price ? money(price) : "Price unavailable";
+}
+
+function renderAccount() {
+  if (!traderAccount) return;
+  const balance = Number(traderAccount.balance || traderAccount.account_size || 0);
+  let openPl = 0;
+  openTrades.forEach(function (t) { openPl += tradePl(t); });
+  document.getElementById("balance").innerText = money(balance);
+  document.getElementById("equity").innerText = money(balance + openPl);
+  const plEl = document.getElementById("openPl");
+  plEl.innerText = money(openPl);
+  plEl.className = openPl >= 0 ? "green" : "red";
+  document.getElementById("phaseStatus").innerText = (traderAccount.phase || "-") + " / " + (traderAccount.status || "-");
+}
+
+function renderOpen() {
+  const box = document.getElementById("openPositions");
+  if (!openTrades.length) { box.innerText = "No open positions."; return; }
+  box.innerHTML = openTrades.map(function (t) {
+    const pl = tradePl(t);
+    const price = prices[t.symbol];
+    return '<div class="row">' +
+      "<b>" + esc((SYMBOLS[t.symbol] || {}).label || t.symbol) + "</b> " +
+      '<b class="' + (t.side === "buy" ? "green" : "red") + '">' + esc(String(t.side).toUpperCase()) + "</b> " +
+      esc(t.lot_size) + " lot<br>" +
+      "Open: " + money(t.open_price) + " • Now: " + (price ? money(price) : "-") + "<br>" +
+      (t.stop_loss ? "SL: " + money(t.stop_loss) + " " : "") +
+      (t.take_profit ? "TP: " + money(t.take_profit) + " " : "") +
+      '<br>Profit/loss: <b class="' + (pl >= 0 ? "green" : "red") + '">' + money(pl) + "</b><br>" +
+      '<button class="closeBtn" onclick="closeTrade(\'' + esc(t.id) + '\',this)">Close</button>' +
+      "</div>";
+  }).join("");
+}
+
+async function loadTrades() {
+  const { data, error } = await supabaseClient
+    .from("sim_trades")
+    .select("*")
+    .eq("trader_account_id", traderAccount.id)
+    .order("opened_at", { ascending: false })
+    .limit(50);
+
+  if (error) {
+    document.getElementById("openPositions").innerText = "Error: " + error.message;
+    document.getElementById("tradeHistory").innerText = "";
+    return;
+  }
+
+  const all = data || [];
+  openTrades = all.filter(function (t) { return t.status === "open"; });
+  const closed = all.filter(function (t) { return t.status === "closed"; });
+
+  renderOpen();
+  renderAccount();
+
+  const hist = document.getElementById("tradeHistory");
+  if (!closed.length) { hist.innerText = "No closed trades yet."; return; }
+  hist.innerHTML = closed.map(function (t) {
+    const pl = Number(t.profit || 0);
+    return '<div class="row">' +
+      "<b>" + esc((SYMBOLS[t.symbol] || {}).label || t.symbol) + "</b> " +
+      '<b class="' + (t.side === "buy" ? "green" : "red") + '">' + esc(String(t.side).toUpperCase()) + "</b> " +
+      esc(t.lot_size) + " lot<br>" +
+      "Open: " + money(t.open_price) + " • Close: " + money(t.close_price) + "<br>" +
+      'Profit/loss: <b class="' + (pl >= 0 ? "green" : "red") + '">' + money(pl) + "</b> • " +
+      esc(niceDate(t.closed_at)) +
+      "</div>";
+  }).join("");
+}
+
+async function openTrade(side) {
+  const msg = document.getElementById("msg");
+  const symbol = document.getElementById("symbol").value;
+  const lot = Number(document.getElementById("lotSize").value);
+  const sl = document.getElementById("stopLoss").value ? Number(document.getElementById("stopLoss").value) : null;
+  const tp = document.getElementById("takeProfit").value ? Number(document.getElementById("takeProfit").value) : null;
+
+  if (!lot || lot < 0.01) { msg.innerText = "Lot size must be at least 0.01."; return; }
+  if (!prices[symbol]) { msg.innerText = "Live price not loaded yet. Please wait a few seconds."; return; }
+
+  document.getElementById("buyBtn").disabled = true;
+  document.getElementById("sellBtn").disabled = true;
+
+  const { error } = await supabaseClient.rpc("open_sim_trade", {
+    p_trader_account_id: traderAccount.id,
+    p_symbol: symbol,
+    p_side: side,
+    p_lot_size: lot,
+    p_open_price: prices[symbol],
+    p_stop_loss: sl,
+    p_take_profit: tp
+  });
+
+  document.getElementById("buyBtn").disabled = false;
+  document.getElementById("sellBtn").disabled = false;
+
+  if (error) { msg.innerText = "Error: " + error.message; return; }
+  msg.innerText = side.toUpperCase() + " trade opened at " + money(prices[symbol]) + ".";
+  await loadTrades();
+}
+
+async function closeTrade(id, btn) {
+  const t = openTrades.find(function (x) { return x.id === id; });
+  if (!t || !prices[t.symbol]) { alert("Live price not loaded yet."); return; }
+  btn.disabled = true;
+  const { error } = await supabaseClient.rpc("close_sim_trade", {
+    p_trade_id: id,
+    p_close_price: prices[t.symbol]
+  });
+  btn.disabled = false;
+  if (error) { alert("Error: " + error.message); return; }
+  const { data } = await supabaseClient
+    .from("trader_accounts")
+    .select("*")
+    .eq("id", traderAccount.id)
+    .single();
+  if (data) traderAccount = data;
+  await loadTrades();
+}
+
+async function init() {
+  const { data: sessionData } = await supabaseClient.auth.getSession();
+  const session = sessionData && sessionData.session;
+  document.getElementById("loading").classList.add("hidden");
+
+  if (!session || !session.user) {
+    document.getElementById("loginBox").classList.remove("hidden");
+    return;
+  }
+  currentUser = session.user;
+
+  const { data: accounts, error } = await supabaseClient
+    .from("trader_accounts")
+    .select("*")
+    .eq("user_id", currentUser.id)
+    .eq("status", "active")
+    .order("created_at", { ascending: false })
+    .limit(1);
+
+  if (error || !accounts || !accounts.length) {
+    document.getElementById("noAccountBox").classList.remove("hidden");
+    return;
+  }
+
+  traderAccount = accounts[0];
+  document.getElementById("app").classList.remove("hidden");
+  document.getElementById("accountLine").innerText =
+    "Account: " + (traderAccount.plan_name || "-") + " • Size: " + money(traderAccount.account_size) + " • " + currentUser.email;
+
+  document.getElementById("symbol").addEventListener("change", renderPrice);
+  await loadTrades();
+  await fetchPrices();
+  setInterval(fetchPrices, 3000);
+}
+
+init();
+</script>
+</body>
+</html>
