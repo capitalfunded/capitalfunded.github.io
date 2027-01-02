@@ -22,7 +22,7 @@ body{margin:0;background:radial-gradient(900px 500px at 50% -10%,#16202f 0,#0b0e
 .symBtn small{display:block;color:#94a3b8;font-size:11px}
 .symBtn b{font-size:15px}
 .symBtn .p{display:block;font-size:13px;margin-top:3px}
-canvas{width:100%;height:240px;display:block;background:#0a0d13;border:1px solid #1e2531;border-radius:14px}
+canvas{width:100%;height:320px;display:block;background:#0a0d13;border:1px solid #1e2531;border-radius:14px;touch-action:none;cursor:crosshair}
 .tfRow{display:flex;gap:6px;margin:4px 0 10px}.tfRow button{flex:1;padding:8px 0;background:#0b0e13;border:1px solid #212b3d;color:#94a3b8;border-radius:9px;font-weight:700;cursor:pointer}.tfRow button.active{background:#e3b959;color:#000;border-color:#e3b959}
 .priceRow{display:flex;align-items:baseline;gap:12px;margin:10px 2px}
 .bigPrice{font-size:30px;font-weight:800}
@@ -174,6 +174,9 @@ let prevPrices = {};
 let openTrades = [];
 let curSymbol = "BTCUSDT";
 let candles = [];
+let viewCount = 48;
+let viewEnd = null;
+let crosshair = null;
 let curTf = "15m";
 
 const SYMBOLS = {
@@ -249,71 +252,251 @@ async function setTf(tf) {
 }
 
 async function loadCandles() {
+  viewEnd = null;
   try {
-    const res = await fetch("https://api.binance.com/api/v3/klines?symbol=" + curSymbol + "&interval=" + curTf + "&limit=48");
+    const res = await fetch("https://api.binance.com/api/v3/klines?symbol=" + curSymbol + "&interval=" + curTf + "&limit=500");
     const data = await res.json();
     if (Array.isArray(data)) {
       candles = data.map(function (k) {
-        return { o: Number(k[1]), h: Number(k[2]), l: Number(k[3]), c: Number(k[4]) };
+        return { t: Number(k[0]), o: Number(k[1]), h: Number(k[2]), l: Number(k[3]), c: Number(k[4]) };
       });
     }
   } catch (e) { candles = []; }
   drawChart();
 }
 
+function fmtTime(t) {
+  const d = new Date(t);
+  if (curTf === "1d") return d.toLocaleDateString("en-GB", {day:"2-digit", month:"short"});
+  return d.toLocaleTimeString("en-GB", {hour:"2-digit", minute:"2-digit"});
+}
+
+function visibleCandles() {
+  const end = viewEnd == null ? candles.length : Math.min(candles.length, viewEnd);
+  const start = Math.max(0, end - viewCount);
+  return { list: candles.slice(start, end), start: start, end: end };
+}
+
 function drawChart() {
   const canvas = document.getElementById("chart");
+  const dpr = window.devicePixelRatio || 1;
+  const cssW = canvas.clientWidth || 600;
+  const cssH = 320;
+  if (canvas.width !== Math.round(cssW * dpr)) {
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+  }
   const ctx = canvas.getContext("2d");
-  const W = canvas.width, H = canvas.height;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const W = cssW, H = cssH;
+  const axisW = 64, timeH = 22;
+  const plotW = W - axisW, plotH = H - timeH;
   ctx.clearRect(0, 0, W, H);
-  if (!candles.length) {
+  ctx.fillStyle = "#0a0d13";
+  ctx.fillRect(0, 0, W, H);
+
+  const vis = visibleCandles();
+  const list = vis.list;
+  if (!list.length) {
     ctx.fillStyle = "#94a3b8";
     ctx.font = "15px Arial";
     ctx.fillText("Chart loading...", 16, 30);
     return;
   }
+
   let hi = -Infinity, lo = Infinity;
-  candles.forEach(function (c) { hi = Math.max(hi, c.h); lo = Math.min(lo, c.l); });
+  list.forEach(function (c) { hi = Math.max(hi, c.h); lo = Math.min(lo, c.l); });
   const pad = (hi - lo) * 0.08 || 1;
   hi += pad; lo -= pad;
-  const y = function (p) { return H - (p - lo) / (hi - lo) * H; };
-  ctx.strokeStyle = "#1e2531";
-  ctx.lineWidth = 1;
-  for (let i = 1; i < 4; i++) {
-    const gy = H / 4 * i;
-    ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+  const y = function (p) { return plotH - (p - lo) / (hi - lo) * plotH; };
+  const slot = plotW / list.length;
+  const bodyW = Math.max(2, slot * 0.62);
+
+  // grid + price axis
+  ctx.font = "11px Arial";
+  for (let i = 0; i <= 4; i++) {
+    const p = lo + (hi - lo) / 4 * i;
+    const gy = y(p);
+    ctx.strokeStyle = "#161d2a";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(plotW, gy); ctx.stroke();
+    ctx.fillStyle = "#7d8aa0";
+    ctx.fillText(money(p), plotW + 6, gy + 4);
   }
-  const slot = W / candles.length;
-  const bodyW = Math.max(3, slot * 0.62);
-  candles.forEach(function (c, i) {
+
+  // time axis
+  const step = Math.max(1, Math.floor(list.length / 5));
+  ctx.fillStyle = "#7d8aa0";
+  list.forEach(function (c, i) {
+    if (i % step !== 0) return;
+    const x = slot * i + slot / 2;
+    ctx.fillText(fmtTime(c.t), Math.min(x - 16, plotW - 40), H - 7);
+  });
+
+  // candles
+  list.forEach(function (c, i) {
     const x = slot * i + slot / 2;
     const up = c.c >= c.o;
     ctx.strokeStyle = up ? "#22c55e" : "#f87171";
     ctx.fillStyle = up ? "#22c55e" : "#f87171";
+    ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(x, y(c.h)); ctx.lineTo(x, y(c.l)); ctx.stroke();
     const top = y(Math.max(c.o, c.c));
     const height = Math.max(2, Math.abs(y(c.o) - y(c.c)));
     ctx.fillRect(x - bodyW / 2, top, bodyW, height);
   });
-  ctx.fillStyle = "#64748b";
-  ctx.font = "12px Arial";
-  ctx.fillText(money(hi), 8, 16);
-  ctx.fillText(money(lo), 8, H - 8);
+
+  // open position lines
   openTrades.filter(function (t) { return t.symbol === curSymbol; }).forEach(function (t) {
-    ctx.strokeStyle = t.side === "buy" ? "rgba(34,197,94,.75)" : "rgba(248,113,113,.75)";
-    ctx.setLineDash([3, 3]);
-    ctx.beginPath(); ctx.moveTo(0, y(Number(t.open_price))); ctx.lineTo(W, y(Number(t.open_price))); ctx.stroke();
+    const py = y(Number(t.open_price));
+    if (py < 0 || py > plotH) return;
+    ctx.strokeStyle = t.side === "buy" ? "rgba(34,197,94,.8)" : "rgba(248,113,113,.8)";
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(plotW, py); ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = t.side === "buy" ? "#22c55e" : "#f87171";
-    ctx.fillText(String(t.side).toUpperCase() + " " + t.lot_size, 8, y(Number(t.open_price)) - 5);
+    ctx.fillStyle = t.side === "buy" ? "#14532d" : "#7f1d1d";
+    ctx.fillRect(plotW + 2, py - 9, axisW - 4, 18);
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 10px Arial";
+    ctx.fillText(String(t.side).toUpperCase() + " " + t.lot_size, plotW + 6, py + 3);
+    ctx.font = "11px Arial";
   });
+
+  // last price line + tag
   const last = prices[curSymbol];
   if (last) {
-    ctx.strokeStyle = "#e3b959";
-    ctx.setLineDash([5, 4]);
-    ctx.beginPath(); ctx.moveTo(0, y(last)); ctx.lineTo(W, y(last)); ctx.stroke();
-    ctx.setLineDash([]);
+    const ly = y(last);
+    if (ly >= 0 && ly <= plotH) {
+      ctx.strokeStyle = "#e3b959";
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(plotW, ly); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#e3b959";
+      ctx.fillRect(plotW + 2, ly - 10, axisW - 4, 20);
+      ctx.fillStyle = "#000";
+      ctx.font = "bold 11px Arial";
+      ctx.fillText(money(last), plotW + 5, ly + 4);
+      ctx.font = "11px Arial";
+    }
   }
+
+  // crosshair
+  if (crosshair && crosshair.x <= plotW && crosshair.y <= plotH) {
+    const idx = Math.max(0, Math.min(list.length - 1, Math.floor(crosshair.x / slot)));
+    const c = list[idx];
+    const cx = slot * idx + slot / 2;
+    ctx.strokeStyle = "rgba(148,163,184,.7)";
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, plotH); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, crosshair.y); ctx.lineTo(plotW, crosshair.y); ctx.stroke();
+    ctx.setLineDash([]);
+    const priceAtY = lo + (plotH - crosshair.y) / plotH * (hi - lo);
+    ctx.fillStyle = "#334155";
+    ctx.fillRect(plotW + 2, crosshair.y - 10, axisW - 4, 20);
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 11px Arial";
+    ctx.fillText(money(priceAtY), plotW + 5, crosshair.y + 4);
+    ctx.font = "11px Arial";
+    const label = SYMBOLS[curSymbol].label + " " + fmtTime(c.t) +
+      "  O " + money(c.o) + "  H " + money(c.h) + "  L " + money(c.l) + "  C " + money(c.c);
+    ctx.fillStyle = "rgba(15,20,30,.92)";
+    ctx.fillRect(6, 6, Math.min(plotW - 12, 430), 24);
+    ctx.fillStyle = c.c >= c.o ? "#22c55e" : "#f87171";
+    ctx.fillText(label, 12, 22);
+  }
+}
+
+function initChartTouch() {
+  const canvas = document.getElementById("chart");
+  let pointers = new Map();
+  let lastX = null;
+  let pinchDist = null;
+  let moved = false;
+
+  function pos(e) {
+    const r = canvas.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+
+  canvas.addEventListener("pointerdown", function (e) {
+    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, pos(e));
+    lastX = pos(e).x;
+    moved = false;
+    if (pointers.size === 2) {
+      const pts = Array.from(pointers.values());
+      pinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      crosshair = null;
+    }
+  });
+
+  canvas.addEventListener("pointermove", function (e) {
+    if (!pointers.has(e.pointerId)) {
+      if (e.pointerType === "mouse") { crosshair = pos(e); drawChart(); }
+      return;
+    }
+    pointers.set(e.pointerId, pos(e));
+
+    if (pointers.size === 2) {
+      const pts = Array.from(pointers.values());
+      const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if (pinchDist) {
+        const ratio = pinchDist / dist;
+        viewCount = Math.max(12, Math.min(300, Math.round(viewCount * ratio)));
+      }
+      pinchDist = dist;
+      moved = true;
+      drawChart();
+      return;
+    }
+
+    const p = pos(e);
+    const dx = p.x - lastX;
+    if (Math.abs(dx) > 2) moved = true;
+    if (moved) {
+      const plotW = canvas.clientWidth - 64;
+      const slot = plotW / viewCount;
+      const shift = Math.round(dx / slot);
+      if (shift !== 0) {
+        const curEnd = viewEnd == null ? candles.length : viewEnd;
+        viewEnd = Math.max(viewCount, Math.min(candles.length, curEnd - shift));
+        if (viewEnd >= candles.length) viewEnd = null;
+        lastX = p.x;
+      }
+      crosshair = null;
+    } else {
+      crosshair = p;
+    }
+    drawChart();
+  });
+
+  function release(e) {
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) pinchDist = null;
+    if (pointers.size === 0 && !moved) {
+      crosshair = pos(e);
+      drawChart();
+      setTimeout(function () { crosshair = null; drawChart(); }, 4000);
+    }
+  }
+  canvas.addEventListener("pointerup", release);
+  canvas.addEventListener("pointercancel", release);
+  canvas.addEventListener("pointerleave", function (e) {
+    if (e.pointerType === "mouse" && pointers.size === 0) { crosshair = null; drawChart(); }
+  });
+
+  canvas.addEventListener("wheel", function (e) {
+    e.preventDefault();
+    viewCount = Math.max(12, Math.min(300, Math.round(viewCount * (e.deltaY > 0 ? 1.15 : 0.87))));
+    drawChart();
+  }, { passive: false });
+
+  canvas.addEventListener("dblclick", function () {
+    viewCount = 48;
+    viewEnd = null;
+    crosshair = null;
+    drawChart();
+  });
 }
 
 async function fetchPrices() {
@@ -501,6 +684,7 @@ async function init() {
     " • Status: " + (traderAccount.status || "-") + " • " + currentUser.email;
 
   buildSymbolBar();
+  initChartTouch();
   await loadTrades();
   await loadCandles();
   await fetchPrices();
