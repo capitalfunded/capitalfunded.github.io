@@ -104,9 +104,9 @@ button,.btn,input,select,textarea{font-size:14px}
     </div>
 
     <div class="card">
-      <h2>Monthly Competition — Free $5,000 Account</h2>
-      <p class="muted">Add 10 paid team members in one calendar month and claim a free $5,000 simulated challenge account. No cash bonus — the free account is the prize.</p>
-      <button id="competitionClaimBtn" type="button" class="active">Claim Free $5,000 Account</button>
+      <h2>Monthly Competition — Free $5,000 Challenge Account</h2>
+      <p class="muted">Add 10 paid team members in one calendar month and claim a free $5,000 simulated challenge account (Phase 1 challenge, not a direct funded account). No cash bonus — the free account is the prize.</p>
+      <button id="competitionClaimBtn" type="button" class="active">Claim Free $5,000 Challenge Account</button>
       <p class="muted" id="competitionNote" style="margin-top:10px">Admin will check your paid team members for this month before approving.</p>
     </div>
 
@@ -273,7 +273,7 @@ async function loadReferral() {
     if (error) {
       document.getElementById("competitionNote").innerText = error.message;
     } else {
-      document.getElementById("competitionNote").innerText = "Claim request sent! Admin will check your 10 paid team members for this month and approve your free $5,000 account.";
+      document.getElementById("competitionNote").innerText = "Claim request sent! Admin will check your 10 paid team members for this month and approve your free $5,000 challenge account.";
     }
   };
   document.getElementById("refCode").innerText = stats.referral_code || "-";
