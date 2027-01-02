@@ -79,6 +79,16 @@ button,.btn,input,select,textarea{font-size:14px}
 <div class="stat"><div class="label">Profit target</div><div class="value" id="target">8% / 5%</div></div>
 <div class="stat"><div class="label">Daily loss limit</div><div class="value" id="daily">3%</div></div>
 </div>
+<div class="card" id="live-card"><h3>Live trading</h3>
+<div class="grid" style="margin-bottom:6px">
+<div class="stat"><div class="label">Balance</div><div class="value" id="live-balance">—</div></div>
+<div class="stat"><div class="label">Equity</div><div class="value" id="live-equity">—</div></div>
+<div class="stat"><div class="label">Open profit/loss</div><div class="value" id="live-pl">—</div></div>
+<div class="stat"><div class="label">Open positions</div><div class="value" id="live-count">—</div></div>
+</div>
+<div id="live-positions"><p class="muted">Loading live positions…</p></div>
+<p><a class="btn" href="trade.html">Open Trade</a></p>
+</div>
 <div class="columns">
 <div class="card"><h3>Account details</h3>
 <div class="row"><span class="muted">Plan</span><b id="plan">—</b></div>
@@ -289,6 +299,76 @@ async function load(user){
  }else{
   $("accounts-body").innerHTML="<tr><td colspan='5'>No account yet</td></tr>";
  }
+
+ startLive(account);
+}
+
+const LIVE_SYMBOLS={BTCUSDT:{label:"BTC/USD",contract:1},ETHUSDT:{label:"ETH/USD",contract:1},PAXGUSDT:{label:"XAU/USD",contract:100}};
+let liveAccount=null,liveTrades=[],livePrices={},liveTimer=null;
+
+function liveMoney(v){
+ const n=Number(v||0);
+ return (n<0?"-$":"$")+Math.abs(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function livePl(t){
+ const p=livePrices[t.symbol];
+ if(!p)return 0;
+ const contract=(LIVE_SYMBOLS[t.symbol]||{}).contract||1;
+ const diff=t.side==="buy"?p-Number(t.open_price):Number(t.open_price)-p;
+ return diff*Number(t.lot_size)*contract;
+}
+function renderLive(){
+ if(!liveAccount)return;
+ const balance=Number(liveAccount.balance!=null?liveAccount.balance:liveAccount.account_size||0);
+ let pl=0;
+ liveTrades.forEach(t=>{pl+=livePl(t)});
+ $("live-balance").textContent=liveMoney(balance);
+ $("live-equity").textContent=liveMoney(balance+pl);
+ const plEl=$("live-pl");
+ plEl.textContent=liveMoney(pl);
+ plEl.style.color=pl>=0?"#22c55e":"#f87171";
+ $("live-count").textContent=String(liveTrades.length);
+ const box=$("live-positions");
+ if(!liveTrades.length){
+  box.innerHTML="<p class='muted'>No open positions. Open the Trade page to place a trade.</p>";
+  return;
+ }
+ box.innerHTML=liveTrades.map(t=>{
+  const p=livePl(t);
+  const price=livePrices[t.symbol];
+  return "<div class='row'><span><b>"+esc((LIVE_SYMBOLS[t.symbol]||{}).label||t.symbol)+"</b> "+
+   "<b style='color:"+(t.side==="buy"?"#22c55e":"#f87171")+"'>"+esc(String(t.side).toUpperCase())+" "+esc(t.lot_size)+"</b><br>"+
+   "<span class='muted'>"+liveMoney(t.open_price)+" → "+(price?liveMoney(price):"—")+"</span></span>"+
+   "<b style='color:"+(p>=0?"#22c55e":"#f87171")+"'>"+liveMoney(p)+"</b></div>";
+ }).join("");
+}
+async function refreshLive(){
+ if(!liveAccount)return;
+ try{
+  const symbols=Object.keys(LIVE_SYMBOLS);
+  const res=await fetch("https://api.binance.com/api/v3/ticker/price?symbols="+encodeURIComponent(JSON.stringify(symbols)));
+  const data=await res.json();
+  if(Array.isArray(data))data.forEach(d=>{livePrices[d.symbol]=Number(d.price)});
+ }catch(e){}
+ try{
+  const {data:acct}=await sb.from("trader_accounts").select("*").eq("id",liveAccount.id).maybeSingle();
+  if(acct)liveAccount=acct;
+  const {data:trades}=await sb.from("sim_trades").select("*")
+   .eq("trader_account_id",liveAccount.id).eq("status","open")
+   .order("opened_at",{ascending:false});
+  liveTrades=trades||[];
+ }catch(e){}
+ renderLive();
+}
+function startLive(account){
+ liveAccount=account||null;
+ if(!liveAccount){
+  $("live-positions").innerHTML="<p class='muted'>No active trading account yet.</p>";
+  return;
+ }
+ refreshLive();
+ if(liveTimer)clearInterval(liveTimer);
+ liveTimer=setInterval(refreshLive,3000);
 }
 
 function showApp(user){
