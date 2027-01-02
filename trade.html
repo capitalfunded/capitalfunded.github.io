@@ -5,12 +5,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Trade | CapitalFunded</title>
 <link rel="icon" type="image/jpeg" href="4884a101-2ac1-7659-bd0a-81e6c1b8c126.jpeg">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b0e13">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CapitalFunded Trade">
+<link rel="apple-touch-icon" href="4884a101-2ac1-7659-bd0a-81e6c1b8c126.jpeg">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(900px 500px at 50% -10%,#16202f 0,#0b0e13 55%);color:#e8ecf1;font-family:-apple-system,Arial,sans-serif;padding-bottom:78px}
 .topbar{display:flex;align-items:center;gap:10px;padding:14px 16px;background:rgba(16,20,28,.92);backdrop-filter:blur(10px);border-bottom:1px solid #1e2531;position:sticky;top:0;z-index:5}
 .topbar b{color:#e3b959;font-size:17px}
-.topbar .acct{margin-left:auto;text-align:right;font-size:12px;color:#94a3b8}
+.topbar .acct{text-align:right;font-size:12px;color:#94a3b8}
 .topbar .acct b{display:block;color:#fff;font-size:15px}
 .wrap{max-width:640px;margin:auto;padding:14px}
 .card{background:linear-gradient(180deg,#131926,#10141d);border:1px solid #212b3d;border-radius:18px;padding:18px;margin:12px 0;box-shadow:0 10px 30px rgba(0,0,0,.35)}
@@ -62,6 +69,7 @@ canvas{width:100%;height:320px;display:block;background:#0a0d13;border:1px solid
 
 <div class="topbar">
   <b>CapitalFunded</b>
+  <button id="installAppBtn" type="button" style="margin-left:auto;background:#e3b959;color:#000;border:0;border-radius:9px;padding:9px 14px;font-weight:800;cursor:pointer">Install App</button>
   <div class="acct" id="topAcct"><span>Simulated account</span><b id="topEquity">-</b></div>
 </div>
 
@@ -696,6 +704,32 @@ async function init() {
   await fetchPrices();
   setInterval(fetchPrices, 2000);
   setInterval(loadCandles, 60000);
+}
+
+let deferredInstall = null;
+window.addEventListener("beforeinstallprompt", function (e) {
+  e.preventDefault();
+  deferredInstall = e;
+});
+document.getElementById("installAppBtn").addEventListener("click", async function () {
+  if (deferredInstall) {
+    deferredInstall.prompt();
+    await deferredInstall.userChoice;
+    deferredInstall = null;
+    return;
+  }
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (isIos) {
+    alert("iPhone te app install karan layi: Safari ch Share button dabao, fer 'Add to Home Screen' chuno.");
+  } else {
+    alert("App install karan layi browser de menu (⋮) cho 'Install app' ya 'Add to Home screen' chuno.");
+  }
+});
+if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone) {
+  document.getElementById("installAppBtn").style.display = "none";
+}
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(function () {});
 }
 
 init();
