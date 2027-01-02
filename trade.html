@@ -354,11 +354,17 @@ function drawChart() {
     ctx.setLineDash([4, 4]);
     ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(plotW, py); ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = t.side === "buy" ? "#14532d" : "#7f1d1d";
-    ctx.fillRect(plotW + 2, py - 9, axisW - 4, 18);
+    const pl = tradePl(t);
+    const tagText = String(t.side).toUpperCase() + " " + t.lot_size + "  " + money(pl);
+    ctx.font = "bold 11px Arial";
+    const tagW = ctx.measureText(tagText).width + 16;
+    ctx.fillStyle = pl >= 0 ? "#14532d" : "#7f1d1d";
+    ctx.fillRect(plotW - tagW - 6, py - 11, tagW, 22);
+    ctx.strokeStyle = pl >= 0 ? "#22c55e" : "#f87171";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(plotW - tagW - 6, py - 11, tagW, 22);
     ctx.fillStyle = "#fff";
-    ctx.font = "bold 10px Arial";
-    ctx.fillText(String(t.side).toUpperCase() + " " + t.lot_size, plotW + 6, py + 3);
+    ctx.fillText(tagText, plotW - tagW + 2, py + 4);
     ctx.font = "11px Arial";
   });
 
