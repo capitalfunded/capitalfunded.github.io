@@ -36,8 +36,8 @@ button,.btn,input,select,textarea{font-size:14px}
 
 .mileBar{height:14px;background:#1e293b;border-radius:99px;overflow:hidden;margin:14px 0 8px}
 .mileFill{height:100%;width:0;background:linear-gradient(90deg,#d4af37,#f5d76e);border-radius:99px;transition:width .6s}
-#goldClaimBtn,#diamondClaimBtn,#silverClaimBtn,#platinumClaimBtn,#competitionClaimBtn{width:100%;padding:15px;border:0;border-radius:999px;font-weight:800;font-size:16px;margin-top:16px;background:#334155;color:#94a3b8;cursor:not-allowed}
-#goldClaimBtn.active,#diamondClaimBtn.active,#silverClaimBtn.active,#platinumClaimBtn.active,#competitionClaimBtn.active{background:#d4af37;color:#000;cursor:pointer}
+#goldClaimBtn,#diamondClaimBtn,#silverClaimBtn,#platinumClaimBtn,#competitionClaimBtn,#competition1kClaimBtn{width:100%;padding:15px;border:0;border-radius:999px;font-weight:800;font-size:16px;margin-top:16px;background:#334155;color:#94a3b8;cursor:not-allowed}
+#goldClaimBtn.active,#diamondClaimBtn.active,#silverClaimBtn.active,#platinumClaimBtn.active,#competitionClaimBtn.active,#competition1kClaimBtn.active{background:#d4af37;color:#000;cursor:pointer}
 </style>
 </head>
 <body>
@@ -101,6 +101,15 @@ button,.btn,input,select,textarea{font-size:14px}
       <p class="muted" id="platinumText">0 / 300 paid team members</p>
       <button id="platinumClaimBtn" type="button" disabled>Claim $200</button>
       <p class="muted" id="platinumNote" style="margin-top:10px">Complete 300 paid team members to activate claim.</p>
+    </div>
+
+    <div class="card">
+      <h2>Monthly Competition — Free $1,000 Challenge Account</h2>
+      <p class="muted">Add 5 paid team members in one calendar month and claim a free $1,000 simulated challenge account (Phase 1 challenge, not a direct funded account). No cash bonus — the free account is the prize. After your claim is approved, your account details will be delivered within 1 hour.</p>
+      <div class="mileBar"><div class="mileFill" id="competition1kFill"></div></div>
+      <p class="muted" id="competition1kText">0 / 5 paid team members this month</p>
+      <button id="competition1kClaimBtn" type="button" disabled>Claim Free $1,000 Challenge Account</button>
+      <p class="muted" id="competition1kNote" style="margin-top:10px">Complete 5 paid team members this month to activate claim.</p>
     </div>
 
     <div class="card">
@@ -268,32 +277,55 @@ async function loadReferral() {
     sBtn.onclick = function(){ document.getElementById("withdrawAmount").scrollIntoView({behavior:"smooth"}); };
   }
   const compBtn = document.getElementById("competitionClaimBtn");
+  const comp1kBtn = document.getElementById("competition1kClaimBtn");
   (async function(){
     const { data: compData, error: compError } = await supabaseClient.rpc("get_competition_progress");
     if (!compError && compData) {
       const paid = compData.paid_members || 0;
       document.getElementById("competitionFill").style.width = Math.min(100, paid / 10 * 100) + "%";
       document.getElementById("competitionText").innerText = paid + " / 10 paid team members this month";
-      if (compData.claimed) {
+      document.getElementById("competition1kFill").style.width = Math.min(100, paid / 5 * 100) + "%";
+      document.getElementById("competition1kText").innerText = paid + " / 5 paid team members this month";
+      if (compData.claimed_5k) {
         compBtn.disabled = true;
         compBtn.classList.remove("active");
-        document.getElementById("competitionNote").innerText = "You already claimed this month. Status: " + (compData.claim_status || "pending") + ".";
+        document.getElementById("competitionNote").innerText = "You already claimed this month. Status: " + (compData.claim_5k_status || "pending") + ".";
       } else if (paid >= 10) {
         compBtn.disabled = false;
         compBtn.classList.add("active");
         document.getElementById("competitionNote").innerText = "Milestone complete! Tap Claim to send your request to admin.";
       }
+      if (compData.claimed_1k) {
+        comp1kBtn.disabled = true;
+        comp1kBtn.classList.remove("active");
+        document.getElementById("competition1kNote").innerText = "You already claimed this month. Status: " + (compData.claim_1k_status || "pending") + ".";
+      } else if (paid >= 5) {
+        comp1kBtn.disabled = false;
+        comp1kBtn.classList.add("active");
+        document.getElementById("competition1kNote").innerText = "Milestone complete! Tap Claim to send your request to admin.";
+      }
     }
   })();
   compBtn.onclick = async function(){
     compBtn.disabled = true;
-    const { error } = await supabaseClient.rpc("request_competition_claim");
+    const { error } = await supabaseClient.rpc("request_competition_claim", { p_account_size: 5000 });
     if (error) {
       compBtn.disabled = false;
       document.getElementById("competitionNote").innerText = error.message;
     } else {
       compBtn.classList.remove("active");
       document.getElementById("competitionNote").innerText = "Claim request sent! Admin will check your 10 paid team members for this month and approve your free $5,000 challenge account.";
+    }
+  };
+  comp1kBtn.onclick = async function(){
+    comp1kBtn.disabled = true;
+    const { error } = await supabaseClient.rpc("request_competition_claim", { p_account_size: 1000 });
+    if (error) {
+      comp1kBtn.disabled = false;
+      document.getElementById("competition1kNote").innerText = error.message;
+    } else {
+      comp1kBtn.classList.remove("active");
+      document.getElementById("competition1kNote").innerText = "Claim request sent! Admin will check your 5 paid team members for this month and approve your free $1,000 challenge account.";
     }
   };
   document.getElementById("refCode").innerText = stats.referral_code || "-";

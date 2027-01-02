@@ -64,7 +64,7 @@ button,.btn,input,select,textarea{font-size:14px}
   <h2>Withdrawal Requests</h2>
   <div id="withdrawalsList">Loading...</div>
 
-  <h2>Competition Claims (Free $5K Challenge Account)</h2>
+  <h2>Competition Claims (Free $1K / $5K Challenge Account)</h2>
   <div id="competitionList">Loading...</div>
 </div>
 </div>
@@ -416,7 +416,7 @@ async function loadCompetition() {
         '<button class="reject" onclick="processCompetition(\'' + esc(c.id) + '\',\'rejected\',this)">Reject</button>';
     }
     return '<div class="card">' +
-      "<b>Free $5,000 Challenge Account Claim</b> | Status: <b>" + esc(c.status || "-") + "</b><br>" +
+      "<b>Free $" + esc(c.account_size || 5000) + " Challenge Account Claim</b> | Status: <b>" + esc(c.status || "-") + "</b><br>" +
       "User: " + esc(c.email || c.user_id) + "<br>" +
       "Month: " + esc(c.claim_month || "-") + " | Paid members that month: <b>" + esc(c.paid_members) + "</b><br>" +
       esc(niceDate(c.created_at)) + "<br>" + buttons + "</div>";
