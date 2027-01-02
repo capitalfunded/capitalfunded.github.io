@@ -359,12 +359,12 @@ function drawChart() {
     ctx.font = "bold 11px Arial";
     const tagW = ctx.measureText(tagText).width + 16;
     ctx.fillStyle = pl >= 0 ? "#14532d" : "#7f1d1d";
-    ctx.fillRect(plotW - tagW - 6, py - 11, tagW, 22);
+    ctx.fillRect(6, py - 11, tagW, 22);
     ctx.strokeStyle = pl >= 0 ? "#22c55e" : "#f87171";
     ctx.lineWidth = 1;
-    ctx.strokeRect(plotW - tagW - 6, py - 11, tagW, 22);
+    ctx.strokeRect(6, py - 11, tagW, 22);
     ctx.fillStyle = "#fff";
-    ctx.fillText(tagText, plotW - tagW + 2, py + 4);
+    ctx.fillText(tagText, 14, py + 4);
     ctx.font = "11px Arial";
   });
 
