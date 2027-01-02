@@ -7,22 +7,23 @@
 <link rel="icon" type="image/jpeg" href="4884a101-2ac1-7659-bd0a-81e6c1b8c126.jpeg">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0b0e13;color:#e8ecf1;font-family:-apple-system,Arial,sans-serif;padding-bottom:74px}
-.topbar{display:flex;align-items:center;gap:10px;padding:14px 16px;background:#10141c;border-bottom:1px solid #1e2531;position:sticky;top:0;z-index:5}
+body{margin:0;background:radial-gradient(900px 500px at 50% -10%,#16202f 0,#0b0e13 55%);color:#e8ecf1;font-family:-apple-system,Arial,sans-serif;padding-bottom:78px}
+.topbar{display:flex;align-items:center;gap:10px;padding:14px 16px;background:rgba(16,20,28,.92);backdrop-filter:blur(10px);border-bottom:1px solid #1e2531;position:sticky;top:0;z-index:5}
 .topbar b{color:#e3b959;font-size:17px}
 .topbar .acct{margin-left:auto;text-align:right;font-size:12px;color:#94a3b8}
 .topbar .acct b{display:block;color:#fff;font-size:15px}
 .wrap{max-width:640px;margin:auto;padding:14px}
-.card{background:#12161f;border:1px solid #1e2531;border-radius:14px;padding:16px;margin:12px 0}
+.card{background:linear-gradient(180deg,#131926,#10141d);border:1px solid #212b3d;border-radius:18px;padding:18px;margin:12px 0;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .muted{color:#94a3b8;line-height:1.55;font-size:14px}
 .hidden{display:none}
 .symbols{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
-.symBtn{flex:1;min-width:104px;background:#0b0e13;border:1px solid #1e2531;color:#e8ecf1;border-radius:12px;padding:10px 8px;text-align:left;cursor:pointer}
-.symBtn.active{border-color:#e3b959}
+.symBtn{flex:1;min-width:104px;background:linear-gradient(180deg,#131926,#0d1119);border:1px solid #212b3d;color:#e8ecf1;border-radius:14px;padding:12px 10px;text-align:left;cursor:pointer;transition:border-color .2s}
+.symBtn.active{border-color:#e3b959;box-shadow:0 0 0 1px #e3b959 inset,0 6px 18px rgba(227,185,89,.12)}
 .symBtn small{display:block;color:#94a3b8;font-size:11px}
 .symBtn b{font-size:15px}
 .symBtn .p{display:block;font-size:13px;margin-top:3px}
-canvas{width:100%;height:220px;display:block;background:#0b0e13;border:1px solid #1e2531;border-radius:12px}
+canvas{width:100%;height:240px;display:block;background:#0a0d13;border:1px solid #1e2531;border-radius:14px}
+.tfRow{display:flex;gap:6px;margin:4px 0 10px}.tfRow button{flex:1;padding:8px 0;background:#0b0e13;border:1px solid #212b3d;color:#94a3b8;border-radius:9px;font-weight:700;cursor:pointer}.tfRow button.active{background:#e3b959;color:#000;border-color:#e3b959}
 .priceRow{display:flex;align-items:baseline;gap:12px;margin:10px 2px}
 .bigPrice{font-size:30px;font-weight:800}
 .bidask{margin-left:auto;text-align:right;font-size:13px;color:#94a3b8}
@@ -35,8 +36,8 @@ canvas{width:100%;height:220px;display:block;background:#0b0e13;border:1px solid
 .sltp input{width:100%;padding:12px;background:#0b0e13;color:#fff;border:1px solid #2a3345;border-radius:12px;font-size:15px}
 .tradeBtns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
 .tradeBtns button{padding:18px;border:0;border-radius:14px;font-size:18px;font-weight:800;cursor:pointer}
-.buyBtn{background:#16a34a;color:#fff}
-.sellBtn{background:#dc2626;color:#fff}
+.buyBtn{background:linear-gradient(180deg,#22c55e,#15803d);color:#fff;box-shadow:0 8px 22px rgba(34,197,94,.28)}
+.sellBtn{background:linear-gradient(180deg,#ef4444,#b91c1c);color:#fff;box-shadow:0 8px 22px rgba(239,68,68,.28)}
 .tradeBtns button:disabled{opacity:.55}
 .tradeBtns small{display:block;font-size:13px;font-weight:600;opacity:.9;margin-top:3px}
 .acctGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
@@ -50,7 +51,7 @@ canvas{width:100%;height:220px;display:block;background:#0b0e13;border:1px solid
 .closeBtn{margin-top:9px;background:#1e2531;color:#fff;border:0;border-radius:9px;padding:9px 16px;font-weight:700;cursor:pointer}
 .green{color:#22c55e}.red{color:#f87171}.gold{color:#e3b959}
 #msg{line-height:1.55;font-size:14px;min-height:20px}
-.bottomNav{position:fixed;left:0;right:0;bottom:0;background:#10141c;border-top:1px solid #1e2531;display:grid;grid-template-columns:repeat(4,1fr);z-index:6}
+.bottomNav{position:fixed;left:0;right:0;bottom:0;background:rgba(16,20,28,.95);backdrop-filter:blur(10px);border-top:1px solid #1e2531;display:grid;grid-template-columns:repeat(4,1fr);z-index:6}
 .bottomNav a,.bottomNav button{background:none;border:0;color:#94a3b8;text-decoration:none;text-align:center;padding:10px 4px 12px;font-size:12px;cursor:pointer;font-family:inherit}
 .bottomNav .active{color:#e3b959;font-weight:700}
 .bottomNav span{display:block;font-size:19px;margin-bottom:2px}
@@ -95,7 +96,15 @@ canvas{width:100%;height:220px;display:block;background:#0b0e13;border:1px solid
             Ask <b id="askPrice">-</b>
           </div>
         </div>
-        <canvas id="chart" width="600" height="220"></canvas>
+        <div class="tfRow" id="tfRow">
+          <button type="button" data-tf="1m" onclick="setTf('1m')">1m</button>
+          <button type="button" data-tf="5m" onclick="setTf('5m')">5m</button>
+          <button type="button" data-tf="15m" class="active" onclick="setTf('15m')">15m</button>
+          <button type="button" data-tf="1h" onclick="setTf('1h')">1H</button>
+          <button type="button" data-tf="4h" onclick="setTf('4h')">4H</button>
+          <button type="button" data-tf="1d" onclick="setTf('1d')">1D</button>
+        </div>
+        <canvas id="chart" width="600" height="240"></canvas>
 
         <div class="lotRow">
           <button type="button" onclick="stepLot(-1)">−</button>
@@ -165,6 +174,7 @@ let prevPrices = {};
 let openTrades = [];
 let curSymbol = "BTCUSDT";
 let candles = [];
+let curTf = "15m";
 
 const SYMBOLS = {
   BTCUSDT: { label: "BTC/USD", name: "Bitcoin", contract: 1 },
@@ -230,9 +240,17 @@ async function selectSymbol(s) {
   await loadCandles();
 }
 
+async function setTf(tf) {
+  curTf = tf;
+  document.querySelectorAll("#tfRow button").forEach(function (b) {
+    b.classList.toggle("active", b.getAttribute("data-tf") === tf);
+  });
+  await loadCandles();
+}
+
 async function loadCandles() {
   try {
-    const res = await fetch("https://api.binance.com/api/v3/klines?symbol=" + curSymbol + "&interval=15m&limit=48");
+    const res = await fetch("https://api.binance.com/api/v3/klines?symbol=" + curSymbol + "&interval=" + curTf + "&limit=48");
     const data = await res.json();
     if (Array.isArray(data)) {
       candles = data.map(function (k) {
@@ -276,6 +294,18 @@ function drawChart() {
     const top = y(Math.max(c.o, c.c));
     const height = Math.max(2, Math.abs(y(c.o) - y(c.c)));
     ctx.fillRect(x - bodyW / 2, top, bodyW, height);
+  });
+  ctx.fillStyle = "#64748b";
+  ctx.font = "12px Arial";
+  ctx.fillText(money(hi), 8, 16);
+  ctx.fillText(money(lo), 8, H - 8);
+  openTrades.filter(function (t) { return t.symbol === curSymbol; }).forEach(function (t) {
+    ctx.strokeStyle = t.side === "buy" ? "rgba(34,197,94,.75)" : "rgba(248,113,113,.75)";
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(0, y(Number(t.open_price))); ctx.lineTo(W, y(Number(t.open_price))); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = t.side === "buy" ? "#22c55e" : "#f87171";
+    ctx.fillText(String(t.side).toUpperCase() + " " + t.lot_size, 8, y(Number(t.open_price)) - 5);
   });
   const last = prices[curSymbol];
   if (last) {
