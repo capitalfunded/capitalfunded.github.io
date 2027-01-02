@@ -214,6 +214,51 @@ section{padding:40px 0}
 </div></div></section>
 
 
+<section id="competition"><div class="wrap">
+<h2>Monthly Team Competition</h2><p class="sub">Add 10 paid team members in one month and win a free $5,000 simulated challenge account.</p>
+<div class="cards">
+<div class="card"><h3>How it works</h3><p>Share your referral link and bring 10 new paid members in a single calendar month. A member counts only after buying an account and payment approval.</p></div>
+<div class="card"><h3>The prize</h3><p>Complete 10 paid members in the month and you receive one free $5,000 simulated challenge account. No cash bonus — the free account is the prize.</p></div>
+<div class="card"><h3>Start now</h3><p>Your referral code and link are on the Referral page. Track your paid team members there.</p><br><a class="btn" href="referral.html">Open Referral</a></div>
+</div>
+</div></section>
+
+<section id="tools"><div class="wrap">
+<h2>Free Trading Tools</h2><p class="sub">Calculate your lot size and risk before every trade.</p>
+<div class="cards">
+<div class="card"><h3>Lot Size Calculator</h3>
+<p>Account balance (USD)<br><input id="lotBalance" type="number" value="1000" style="width:100%;padding:10px;border-radius:10px;border:1px solid #334155;background:#0b1220;color:#fff"></p>
+<p>Risk %<br><input id="lotRisk" type="number" value="1" step="0.1" style="width:100%;padding:10px;border-radius:10px;border:1px solid #334155;background:#0b1220;color:#fff"></p>
+<p>Stop loss (pips)<br><input id="lotSL" type="number" value="20" style="width:100%;padding:10px;border-radius:10px;border:1px solid #334155;background:#0b1220;color:#fff"></p>
+<p id="lotResult" style="font-weight:800;color:#d4af37">Lot size: 0.05</p>
+<p class="muted">Based on $10 per pip for 1.00 lot (major forex pairs). Always check your broker's contract size.</p></div>
+<div class="card"><h3>Risk Calculator</h3>
+<p>Account balance (USD)<br><input id="riskBalance" type="number" value="1000" style="width:100%;padding:10px;border-radius:10px;border:1px solid #334155;background:#0b1220;color:#fff"></p>
+<p>Risk % per trade<br><input id="riskPercent" type="number" value="1" step="0.1" style="width:100%;padding:10px;border-radius:10px;border:1px solid #334155;background:#0b1220;color:#fff"></p>
+<p id="riskResult" style="font-weight:800;color:#d4af37">Risk amount: $10.00</p>
+<p class="muted">Keep risk small. CapitalFunded challenge accounts have a 3% max daily loss and 6% max total loss.</p></div>
+</div>
+</div></section>
+<script>
+(function(){
+  function calcLot(){
+    var b=parseFloat(document.getElementById("lotBalance").value)||0;
+    var r=parseFloat(document.getElementById("lotRisk").value)||0;
+    var sl=parseFloat(document.getElementById("lotSL").value)||0;
+    var lot=(sl>0)?(b*r/100)/(sl*10):0;
+    document.getElementById("lotResult").innerText="Lot size: "+lot.toFixed(2);
+  }
+  function calcRisk(){
+    var b=parseFloat(document.getElementById("riskBalance").value)||0;
+    var r=parseFloat(document.getElementById("riskPercent").value)||0;
+    document.getElementById("riskResult").innerText="Risk amount: $"+(b*r/100).toFixed(2);
+  }
+  ["lotBalance","lotRisk","lotSL"].forEach(function(id){document.getElementById(id).addEventListener("input",calcLot);});
+  ["riskBalance","riskPercent"].forEach(function(id){document.getElementById(id).addEventListener("input",calcRisk);});
+  calcLot();calcRisk();
+})();
+</script>
+
 <section id="mt5"><div class="wrap">
 <div style="text-align:center;margin-bottom:18px"><svg width="84" height="84" viewBox="0 0 100 100" aria-label="MetaTrader 5 logo"><rect width="100" height="100" rx="22" fill="#0b1220" stroke="#d4af37" stroke-width="3"/><polyline points="14,72 34,52 48,62 66,34 86,20" fill="none" stroke="#22c55e" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><polyline points="72,18 87,18 87,33" fill="none" stroke="#22c55e" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><text x="50" y="94" text-anchor="middle" font-family="Arial" font-size="17" font-weight="800" fill="#d4af37">MT5</text></svg></div>
 <h2>MT5 Download</h2><p class="sub">Download MetaTrader 5 to trade on your CapitalFunded simulated account. After installing, log in with the MT5 login, password and server shown on your dashboard.</p>
