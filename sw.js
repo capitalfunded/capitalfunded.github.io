@@ -1,4 +1,4 @@
-const CACHE = "capitalfunded-v5";
+const CACHE = "capitalfunded-v6";
 const CORE = [
   "./",
   "./index.html",
