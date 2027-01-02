@@ -528,6 +528,7 @@ async function fetchPrices() {
   renderAccount();
   renderOpen();
   drawChart();
+  autoCheck();
 }
 
 function renderPrice() {
@@ -615,6 +616,74 @@ async function loadTrades() {
       '<div class="posSub">' + money(t.open_price) + " → " + money(t.close_price) +
       "<br>" + esc(niceDate(t.closed_at)) + "</div></div>";
   }).join("");
+}
+
+let autoChecking = false;
+
+async function autoCheck() {
+  if (autoChecking || !traderAccount || traderAccount.status !== "active") return;
+  autoChecking = true;
+  try {
+    // 1) SL / TP auto close
+    for (const t of openTrades.slice()) {
+      const price = prices[t.symbol];
+      if (!price) continue;
+      const sl = t.stop_loss != null ? Number(t.stop_loss) : null;
+      const tp = t.take_profit != null ? Number(t.take_profit) : null;
+      let hit = false;
+      if (t.side === "buy") {
+        if (sl != null && price <= sl) hit = true;
+        if (tp != null && price >= tp) hit = true;
+      } else {
+        if (sl != null && price >= sl) hit = true;
+        if (tp != null && price <= tp) hit = true;
+      }
+      if (hit) {
+        await supabaseClient.rpc("close_sim_trade", { p_trade_id: t.id, p_close_price: price });
+      }
+    }
+
+    // refresh account + trades after any auto close
+    const { data: acct } = await supabaseClient
+      .from("trader_accounts").select("*").eq("id", traderAccount.id).maybeSingle();
+    if (acct) traderAccount = acct;
+    const { data: trades } = await supabaseClient
+      .from("sim_trades").select("*")
+      .eq("trader_account_id", traderAccount.id).eq("status", "open");
+    openTrades = trades || [];
+
+    // 2) rule check (breach / phase pass) on backend
+    let openPl = 0;
+    openTrades.forEach(function (t) { openPl += tradePl(t); });
+    const balance = Number(traderAccount.balance != null ? traderAccount.balance : traderAccount.account_size || 0);
+    const equity = balance + openPl;
+
+    const { data: result } = await supabaseClient.rpc("check_account_rules", {
+      p_trader_account_id: traderAccount.id,
+      p_equity: equity
+    });
+
+    if (result && result !== "ok") {
+      const { data: acct2 } = await supabaseClient
+        .from("trader_accounts").select("*").eq("id", traderAccount.id).maybeSingle();
+      if (acct2) traderAccount = acct2;
+      await loadTrades();
+      const msg = document.getElementById("msg");
+      if (result === "breached") {
+        msg.innerText = "Account breached: loss limit crossed. Trading is closed on this account.";
+        alert("Account breached: loss limit crossed. Trading is closed on this account.");
+      } else if (result === "phase2") {
+        msg.innerText = "Congratulations! Phase 1 target complete. You are now in Phase 2.";
+        alert("Congratulations! Phase 1 target complete. You are now in Phase 2.");
+      } else if (result === "funded") {
+        msg.innerText = "Congratulations! Phase 2 target complete. Your account is now Funded.";
+        alert("Congratulations! Phase 2 target complete. Your account is now Funded.");
+      }
+    }
+    renderAccount();
+    renderOpen();
+  } catch (e) {}
+  autoChecking = false;
 }
 
 async function openTrade(side) {
