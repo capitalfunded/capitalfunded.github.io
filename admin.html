@@ -63,6 +63,9 @@ button,.btn,input,select,textarea{font-size:14px}
 
   <h2>Withdrawal Requests</h2>
   <div id="withdrawalsList">Loading...</div>
+
+  <h2>Competition Claims (Free $5K Account)</h2>
+  <div id="competitionList">Loading...</div>
 </div>
 </div>
 
@@ -130,7 +133,7 @@ async function adminLogout() {
 }
 
 async function loadAll() {
-  await Promise.all([loadPayouts(), loadTraders(), loadPayments(), loadWithdrawals()]);
+  await Promise.all([loadPayouts(), loadTraders(), loadPayments(), loadWithdrawals(), loadCompetition()]);
 }
 
 async function loadPayouts() {
@@ -392,6 +395,44 @@ async function processWithdrawal(id, status, btn) {
   if (error) { alert("Error: " + error.message); return; }
   alert("Withdrawal " + status + ".");
   await loadWithdrawals();
+}
+
+async function loadCompetition() {
+  const list = document.getElementById("competitionList");
+  list.innerHTML = "Loading...";
+  const { data, error } = await supabaseClient
+    .from("competition_claims")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) { list.innerHTML = '<div class="card">Error: ' + esc(error.message) + "</div>"; return; }
+  if (!data || data.length === 0) { list.innerHTML = '<div class="card">No competition claims found.</div>'; return; }
+
+  list.innerHTML = data.map(function (c) {
+    let buttons = "";
+    if (c.status === "pending") {
+      buttons =
+        '<button class="approve" onclick="processCompetition(\'' + esc(c.id) + '\',\'approved\',this)">Approve</button>' +
+        '<button class="reject" onclick="processCompetition(\'' + esc(c.id) + '\',\'rejected\',this)">Reject</button>';
+    }
+    return '<div class="card">' +
+      "<b>Free $5,000 Account Claim</b> | Status: <b>" + esc(c.status || "-") + "</b><br>" +
+      "User: " + esc(c.email || c.user_id) + "<br>" +
+      "Month: " + esc(c.claim_month || "-") + " | Paid members that month: <b>" + esc(c.paid_members) + "</b><br>" +
+      esc(niceDate(c.created_at)) + "<br>" + buttons + "</div>";
+  }).join("");
+}
+
+async function processCompetition(id, status, btn) {
+  btn.disabled = true;
+  const { error } = await supabaseClient.rpc("process_competition_claim", {
+    p_id: id,
+    p_status: status
+  });
+  btn.disabled = false;
+  if (error) { alert("Error: " + error.message); return; }
+  alert("Competition claim " + status + ".");
+  await loadCompetition();
 }
 
 checkAdmin();
