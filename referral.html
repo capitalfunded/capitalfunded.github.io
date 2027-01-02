@@ -23,7 +23,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 input{width:100%;padding:14px;margin-top:12px;background:#000;color:#fff;border:1px solid #333;border-radius:10px;font-size:16px}
 .row{border-bottom:1px solid #2b2b2b;padding:13px 0;line-height:1.6;word-break:break-all}
 .row:last-child{border-bottom:0}
-.green{color:#22c55e}.red{color:#ef4444}.gold{color:#e3b959}.diamond{color:#7dd3fc}
+.green{color:#22c55e}.red{color:#ef4444}.gold{color:#e3b959}.diamond{color:#7dd3fc}.platinum{color:#e5e4e2}
 #msg{line-height:1.6}
 .hidden{display:none}
 
@@ -36,8 +36,8 @@ button,.btn,input,select,textarea{font-size:14px}
 
 .mileBar{height:14px;background:#1e293b;border-radius:99px;overflow:hidden;margin:14px 0 8px}
 .mileFill{height:100%;width:0;background:linear-gradient(90deg,#d4af37,#f5d76e);border-radius:99px;transition:width .6s}
-#goldClaimBtn,#diamondClaimBtn,#silverClaimBtn{width:100%;padding:15px;border:0;border-radius:999px;font-weight:800;font-size:16px;margin-top:16px;background:#334155;color:#94a3b8;cursor:not-allowed}
-#goldClaimBtn.active,#diamondClaimBtn.active,#silverClaimBtn.active{background:#d4af37;color:#000;cursor:pointer}
+#goldClaimBtn,#diamondClaimBtn,#silverClaimBtn,#platinumClaimBtn{width:100%;padding:15px;border:0;border-radius:999px;font-weight:800;font-size:16px;margin-top:16px;background:#334155;color:#94a3b8;cursor:not-allowed}
+#goldClaimBtn.active,#diamondClaimBtn.active,#silverClaimBtn.active,#platinumClaimBtn.active{background:#d4af37;color:#000;cursor:pointer}
 </style>
 </head>
 <body>
@@ -95,6 +95,15 @@ button,.btn,input,select,textarea{font-size:14px}
     </div>
 
     <div class="card">
+      <h2>Platinum Milestone — $200 Bonus</h2>
+      <p class="muted">Add 300 paid team members to complete this milestone and unlock your one-time $200 Platinum bonus, 25% commission and 10% buyer cashback.</p>
+      <div class="mileBar"><div class="mileFill" id="platinumFill"></div></div>
+      <p class="muted" id="platinumText">0 / 300 paid team members</p>
+      <button id="platinumClaimBtn" type="button" disabled>Claim $200</button>
+      <p class="muted" id="platinumNote" style="margin-top:10px">Complete 300 paid team members to activate claim.</p>
+    </div>
+
+    <div class="card">
       <h2>Your referral code</h2>
       <div class="code" id="refCode">-</div>
       <div class="link" id="refLink">-</div>
@@ -110,6 +119,7 @@ button,.btn,input,select,textarea{font-size:14px}
       <div class="row"><b class="gold">Silver — 10 paid team members</b><br>2% plan commission + buyer gets 2% cashback + one-time $20 Silver bonus.</div>
       <div class="row"><b class="gold">Gold — 30 paid team members</b><br>2% plan commission + buyer gets 2% cashback + one-time $80 Gold bonus.</div>
       <div class="row"><b class="diamond">Diamond — 100 paid team members</b><br>20% plan commission + buyer gets 10% cashback in wallet + one-time $100 Diamond reward.</div>
+      <div class="row"><b class="platinum">Platinum — 300 paid team members</b><br>25% plan commission + buyer gets 10% cashback in wallet + one-time $200 Platinum reward.</div>
     </div>
 
     <div class="card">
@@ -229,6 +239,16 @@ async function loadReferral() {
     dBtn.onclick = function(){ document.getElementById("withdrawAmount").scrollIntoView({behavior:"smooth"}); document.getElementById("withdrawAmount").value = 100; };
   }
   
+  document.getElementById("platinumFill").style.width = Math.min(100, tc / 300 * 100) + "%";
+  document.getElementById("platinumText").innerText = tc + " / 300 paid team members";
+  const pBtn = document.getElementById("platinumClaimBtn");
+  if (tc >= 300) {
+    pBtn.disabled = false;
+    pBtn.classList.add("active");
+    document.getElementById("platinumNote").innerText = "Milestone complete! Your $200 Platinum bonus is added to your wallet. Tap Claim $200 to withdraw.";
+    pBtn.onclick = function(){ document.getElementById("withdrawAmount").scrollIntoView({behavior:"smooth"}); document.getElementById("withdrawAmount").value = 200; };
+  }
+  
   document.getElementById("silverFill").style.width = Math.min(100, tc / 10 * 100) + "%";
   document.getElementById("silverText").innerText = tc + " / 10 paid team members";
   const sBtn = document.getElementById("silverClaimBtn");
@@ -291,7 +311,7 @@ async function loadWalletHistory() {
     const cls = amount >= 0 ? "green" : "red";
     const sign = amount >= 0 ? "+" : "-";
     return '<div class="row">' +
-      "<b>" + esc(({withdrawal_hold:"Withdrawal Approved",withdrawal:"Withdrawal Approved",test_credit:"Wallet Credit",silver_bonus:"Silver Bonus",gold_bonus:"Gold Bonus",diamond_bonus:"Diamond Bonus",referral_commission:"Referral Commission",buyer_cashback:"Buyer Cashback"})[t.type] || String(t.type || "").replaceAll("_", " ")) + "</b> • " + esc(niceDate(t.created_at)) + "<br>" +
+      "<b>" + esc(({withdrawal_hold:"Withdrawal Approved",withdrawal:"Withdrawal Approved",test_credit:"Wallet Credit",silver_bonus:"Silver Bonus",gold_bonus:"Gold Bonus",diamond_bonus:"Diamond Bonus",platinum_bonus:"Platinum Bonus",referral_commission:"Referral Commission",buyer_cashback:"Buyer Cashback"})[t.type] || String(t.type || "").replaceAll("_", " ")) + "</b> • " + esc(niceDate(t.created_at)) + "<br>" +
       "<b class='" + cls + "'>" + sign + money(Math.abs(amount)) + "</b>" +
       "</div>";
   }).join("");
