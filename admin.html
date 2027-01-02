@@ -375,7 +375,7 @@ async function loadWithdrawals() {
       buttons = '<button class="gold" onclick="processWithdrawal(\'' + esc(w.id) + '\',\'paid\',this)">Mark Paid</button>';
     }
     return '<div class="card">' +
-      "<b>" + money(w.amount) + "</b> | Status: <b>" + esc(w.status || "-") + "</b><br>" +
+      "<b>" + money(w.amount) + "</b> | Fee (10%): " + money((w.fee_amount != null ? w.fee_amount : w.amount * 0.10)) + " | <b>Send: " + money((w.net_amount != null ? w.net_amount : w.amount * 0.90)) + "</b> | Status: <b>" + esc(w.status || "-") + "</b><br>" +
       "User: " + esc(profile.full_name || "-") + " • " + esc(profile.email || w.user_id) + "<br>" +
       "Referral code: " + esc(profile.referral_code || "-") +
       " | Current wallet: " + money(profile.wallet_balance) + "<br>" +

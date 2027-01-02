@@ -70,6 +70,7 @@ async function loadHistory(){
     const s = String(w.status || "pending").toLowerCase();
     const label = s.charAt(0).toUpperCase() + s.slice(1);
     return '<div class="row"><b>' + money(w.amount) + '</b> &nbsp;<span class="badge ' + esc(s) + '">' + esc(label) + '</span><br>' +
+      "Fee (10%): " + money((w.fee_amount != null ? w.fee_amount : w.amount * 0.10)) + " • You receive: <b>" + money((w.net_amount != null ? w.net_amount : w.amount * 0.90)) + "</b><br>" +
       esc(w.network || "BEP20") + " • " + esc(w.wallet_address || "-") + "<br>" +
       "Requested: " + esc(niceDate(w.created_at)) +
       (w.paid_txid ? "<br>Paid TxID: " + esc(w.paid_txid) : "") +

@@ -142,8 +142,9 @@ button,.btn,input,select,textarea{font-size:14px}
 
     <div class="card">
       <h2>Withdraw wallet</h2>
-      <p class="muted">Minimum 20 USDT, maximum 1000 USDT. Withdrawals are paid on BEP20 (BNB Smart Chain) only after admin approval and manual payment.</p>
-      <input id="withdrawAmount" type="number" min="20" max="1000" step="0.01" placeholder="Amount in USDT (minimum 20)">
+      <p class="muted">Minimum 20 USDT, maximum 1000 USDT. A 10% withdrawal fee applies — for example, a 20 USDT withdrawal pays out 18 USDT. Withdrawals are paid on BEP20 (BNB Smart Chain) only after admin approval and manual payment.</p>
+      <input id="withdrawAmount" type="number" min="20" max="1000" step="0.01" placeholder="Amount in USDT (minimum 20)" oninput="updateWithdrawPreview()">
+      <p class="muted" id="withdrawPreview"></p>
       <input id="walletAddress" type="text" placeholder="Your BEP20 USDT wallet address">
       <button id="withdrawBtn" onclick="requestWithdrawal()">Request Withdrawal</button>
       <p id="msg"></p>
@@ -401,11 +402,20 @@ async function loadWithdrawalHistory() {
 
   box.innerHTML = data.map(function (w) {
     return '<div class="row">' +
-      "<b>" + money(w.amount) + "</b> • Status: <b class='gold'>" + esc(w.status || "-") + "</b><br>" +
+      "<b>" + money(w.amount) + "</b> • Fee (10%): " + money((w.fee_amount != null ? w.fee_amount : w.amount * 0.10)) + " • You receive: <b>" + money((w.net_amount != null ? w.net_amount : w.amount * 0.90)) + "</b> • Status: <b class='gold'>" + esc(w.status || "-") + "</b><br>" +
       esc(w.network || "BEP20") + " • " + esc(w.wallet_address || "-") + "<br>" +
       esc(niceDate(w.created_at)) +
       "</div>";
   }).join("");
+}
+
+function updateWithdrawPreview() {
+  const amount = Number(document.getElementById("withdrawAmount").value);
+  const box = document.getElementById("withdrawPreview");
+  if (!amount || amount <= 0) { box.innerText = ""; return; }
+  const fee = amount * 0.10;
+  const receive = amount - fee;
+  box.innerText = "Withdrawal fee (10%): " + fee.toFixed(2) + " USDT • You will receive: " + receive.toFixed(2) + " USDT";
 }
 
 async function requestWithdrawal() {
@@ -439,7 +449,8 @@ async function requestWithdrawal() {
     return;
   }
 
-  msg.innerText = "Withdrawal request submitted. Your wallet balance has been held for this request.";
+  const receive = (amount * 0.90).toFixed(2);
+  msg.innerText = "Withdrawal request submitted. After the 10% fee, you will receive " + receive + " USDT. Your wallet balance has been held for this request.";
   document.getElementById("withdrawAmount").value = "";
   document.getElementById("walletAddress").value = "";
   await loadReferral();
