@@ -1,4 +1,4 @@
-const CACHE = "capitalfunded-v3";
+const CACHE = "capitalfunded-v4";
 const CORE = [
   "./",
   "./index.html",
@@ -8,6 +8,8 @@ const CORE = [
   "./payout.html",
   "./status.html",
   "./pay.html",
+  "./trade.html",
+  "./withdrawals.html",
   "./manifest.json",
   "./4884a101-2ac1-7659-bd0a-81e6c1b8c126.jpeg"
 ];
