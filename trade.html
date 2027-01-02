@@ -7,46 +7,69 @@
 <link rel="icon" type="image/jpeg" href="4884a101-2ac1-7659-bd0a-81e6c1b8c126.jpeg">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#070707;color:#fff;font-family:Arial,sans-serif;padding:20px}
-.box{max-width:900px;margin:auto}
-h1{color:#e3b959;margin-bottom:6px}
-.muted{color:#cbd5e1;line-height:1.6}
-.card{background:#111;border:1px solid #333;border-radius:16px;padding:20px;margin:16px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
-.stat{background:#000;border:1px solid #333;border-radius:14px;padding:16px}
-.stat small{color:#cbd5e1}
-.stat b{display:block;font-size:24px;color:#e3b959;margin-top:6px;word-break:break-all}
-button,.btn{display:inline-block;padding:13px 18px;margin:8px 8px 0 0;background:#e3b959;color:#000;border:0;border-radius:10px;font-weight:bold;text-decoration:none;cursor:pointer;font-size:15px}
-button:disabled{opacity:.55;cursor:not-allowed}
-input,select{width:100%;padding:14px;margin-top:12px;background:#000;color:#fff;border:1px solid #333;border-radius:10px;font-size:16px}
-.row{border-bottom:1px solid #2b2b2b;padding:13px 0;line-height:1.6;word-break:break-all}
-.row:last-child{border-bottom:0}
-.green{color:#22c55e}.red{color:#ef4444}.gold{color:#e3b959}
-.buyBtn{background:#22c55e;color:#000}
-.sellBtn{background:#ef4444;color:#fff}
-.closeBtn{background:#334155;color:#fff;padding:8px 14px}
-#msg{line-height:1.6}
+body{margin:0;background:#0b0e13;color:#e8ecf1;font-family:-apple-system,Arial,sans-serif;padding-bottom:74px}
+.topbar{display:flex;align-items:center;gap:10px;padding:14px 16px;background:#10141c;border-bottom:1px solid #1e2531;position:sticky;top:0;z-index:5}
+.topbar b{color:#e3b959;font-size:17px}
+.topbar .acct{margin-left:auto;text-align:right;font-size:12px;color:#94a3b8}
+.topbar .acct b{display:block;color:#fff;font-size:15px}
+.wrap{max-width:640px;margin:auto;padding:14px}
+.card{background:#12161f;border:1px solid #1e2531;border-radius:14px;padding:16px;margin:12px 0}
+.muted{color:#94a3b8;line-height:1.55;font-size:14px}
 .hidden{display:none}
-.price{font-size:30px;font-weight:bold}
-@media(max-width:800px){
-body{font-size:14px}
-h1{font-size:26px}h2{font-size:22px}h3{font-size:18px}
-p,li,label,span,div{font-size:14px}
-button,.btn,input,select,textarea{font-size:14px}
-.price{font-size:24px}
-}
+.symbols{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.symBtn{flex:1;min-width:104px;background:#0b0e13;border:1px solid #1e2531;color:#e8ecf1;border-radius:12px;padding:10px 8px;text-align:left;cursor:pointer}
+.symBtn.active{border-color:#e3b959}
+.symBtn small{display:block;color:#94a3b8;font-size:11px}
+.symBtn b{font-size:15px}
+.symBtn .p{display:block;font-size:13px;margin-top:3px}
+canvas{width:100%;height:220px;display:block;background:#0b0e13;border:1px solid #1e2531;border-radius:12px}
+.priceRow{display:flex;align-items:baseline;gap:12px;margin:10px 2px}
+.bigPrice{font-size:30px;font-weight:800}
+.bidask{margin-left:auto;text-align:right;font-size:13px;color:#94a3b8}
+.bidask b{color:#fff}
+.lotRow{display:flex;align-items:center;gap:10px;margin:14px 0}
+.lotRow button{width:46px;height:46px;border-radius:12px;border:1px solid #2a3345;background:#0b0e13;color:#fff;font-size:22px;cursor:pointer}
+.lotRow input{flex:1;text-align:center;font-size:20px;font-weight:700;padding:11px;background:#0b0e13;color:#fff;border:1px solid #2a3345;border-radius:12px}
+.sltp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sltp label{font-size:12px;color:#94a3b8;display:block;margin-bottom:5px}
+.sltp input{width:100%;padding:12px;background:#0b0e13;color:#fff;border:1px solid #2a3345;border-radius:12px;font-size:15px}
+.tradeBtns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.tradeBtns button{padding:18px;border:0;border-radius:14px;font-size:18px;font-weight:800;cursor:pointer}
+.buyBtn{background:#16a34a;color:#fff}
+.sellBtn{background:#dc2626;color:#fff}
+.tradeBtns button:disabled{opacity:.55}
+.tradeBtns small{display:block;font-size:13px;font-weight:600;opacity:.9;margin-top:3px}
+.acctGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.acctGrid small{color:#94a3b8;font-size:11px;display:block}
+.acctGrid b{font-size:15px}
+.posRow{border-bottom:1px solid #1e2531;padding:13px 0}
+.posRow:last-child{border-bottom:0}
+.posTop{display:flex;align-items:baseline;gap:8px}
+.posTop .pl{margin-left:auto;font-size:17px;font-weight:800}
+.posSub{color:#94a3b8;font-size:13px;margin-top:4px;line-height:1.55}
+.closeBtn{margin-top:9px;background:#1e2531;color:#fff;border:0;border-radius:9px;padding:9px 16px;font-weight:700;cursor:pointer}
+.green{color:#22c55e}.red{color:#f87171}.gold{color:#e3b959}
+#msg{line-height:1.55;font-size:14px;min-height:20px}
+.bottomNav{position:fixed;left:0;right:0;bottom:0;background:#10141c;border-top:1px solid #1e2531;display:grid;grid-template-columns:repeat(4,1fr);z-index:6}
+.bottomNav a,.bottomNav button{background:none;border:0;color:#94a3b8;text-decoration:none;text-align:center;padding:10px 4px 12px;font-size:12px;cursor:pointer;font-family:inherit}
+.bottomNav .active{color:#e3b959;font-weight:700}
+.bottomNav span{display:block;font-size:19px;margin-bottom:2px}
+.btn{display:inline-block;padding:13px 18px;background:#e3b959;color:#000;border:0;border-radius:10px;font-weight:bold;text-decoration:none}
 </style>
 </head>
 <body>
-<div class="box">
-  <h1>CapitalFunded Trade</h1>
-  <p class="muted">Simulated trading on your CapitalFunded account. Prices are live market prices, but this is a simulated/demo account — no real money is traded.</p>
 
+<div class="topbar">
+  <b>CapitalFunded</b>
+  <div class="acct" id="topAcct"><span>Simulated account</span><b id="topEquity">-</b></div>
+</div>
+
+<div class="wrap">
   <div id="loading" class="card">Loading your trading account...</div>
 
   <div id="loginBox" class="card hidden">
     <h2>Please login first</h2>
-    <p class="muted">Your trading account is connected to your CapitalFunded account.</p>
+    <p class="muted">Your trading account is connected to your CapitalFunded account. No separate trading ID or password is needed.</p>
     <a class="btn" href="login.html">Login / Sign up</a>
   </div>
 
@@ -57,48 +80,76 @@ button,.btn,input,select,textarea{font-size:14px}
   </div>
 
   <div id="app" class="hidden">
-    <div class="card">
-      <p class="muted" id="accountLine"></p>
-      <div class="grid">
-        <div class="stat"><small>Balance</small><b id="balance">-</b></div>
-        <div class="stat"><small>Equity</small><b id="equity">-</b></div>
-        <div class="stat"><small>Open profit/loss</small><b id="openPl">-</b></div>
-        <div class="stat"><small>Phase / Status</small><b id="phaseStatus">-</b></div>
+
+    <section id="tabTrade">
+      <div class="symbols" id="symbolBar"></div>
+
+      <div class="card">
+        <div class="priceRow">
+          <div>
+            <div class="muted" id="curSymbolLabel">BTC/USD</div>
+            <div class="bigPrice" id="livePrice">-</div>
+          </div>
+          <div class="bidask">
+            Bid <b id="bidPrice">-</b><br>
+            Ask <b id="askPrice">-</b>
+          </div>
+        </div>
+        <canvas id="chart" width="600" height="220"></canvas>
+
+        <div class="lotRow">
+          <button type="button" onclick="stepLot(-1)">−</button>
+          <input id="lotSize" type="number" min="0.01" max="10" step="0.01" value="0.01">
+          <button type="button" onclick="stepLot(1)">+</button>
+        </div>
+        <div class="muted" style="text-align:center;margin-top:-6px">Lot size</div>
+
+        <div class="sltp" style="margin-top:14px">
+          <div><label>Stop loss price (optional)</label><input id="stopLoss" type="number" step="any" placeholder="SL price"></div>
+          <div><label>Take profit price (optional)</label><input id="takeProfit" type="number" step="any" placeholder="TP price"></div>
+        </div>
+
+        <div class="tradeBtns">
+          <button class="sellBtn" id="sellBtn" onclick="openTrade('sell')">SELL<small id="sellPrice">-</small></button>
+          <button class="buyBtn" id="buyBtn" onclick="openTrade('buy')">BUY<small id="buyPrice">-</small></button>
+        </div>
+        <p id="msg"></p>
+        <p class="muted">Simulated/demo trading with live market prices. No real money is traded.</p>
       </div>
-    </div>
+    </section>
 
-    <div class="card">
-      <h2>Trade</h2>
-      <select id="symbol">
-        <option value="BTCUSDT">BTC/USD (Bitcoin)</option>
-        <option value="ETHUSDT">ETH/USD (Ethereum)</option>
-        <option value="PAXGUSDT">Gold (XAU/USD)</option>
-      </select>
-      <p class="price" id="livePrice">Loading price...</p>
-      <label class="muted">Lot size</label>
-      <input id="lotSize" type="number" min="0.01" step="0.01" value="0.01">
-      <label class="muted">Stop loss price (optional)</label>
-      <input id="stopLoss" type="number" step="any" placeholder="Stop loss price">
-      <label class="muted">Take profit price (optional)</label>
-      <input id="takeProfit" type="number" step="any" placeholder="Take profit price">
-      <button class="buyBtn" id="buyBtn" onclick="openTrade('buy')">BUY</button>
-      <button class="sellBtn" id="sellBtn" onclick="openTrade('sell')">SELL</button>
-      <p id="msg"></p>
-    </div>
+    <section id="tabPositions" class="hidden">
+      <div class="card">
+        <div class="acctGrid">
+          <div><small>Balance</small><b id="balance">-</b></div>
+          <div><small>Equity</small><b id="equity">-</b></div>
+          <div><small>Profit/Loss</small><b id="openPl">-</b></div>
+          <div><small>Phase</small><b id="phaseStatus">-</b></div>
+        </div>
+        <p class="muted" id="accountLine" style="margin-top:12px"></p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Open positions</h3>
+        <div id="openPositions" class="muted">Loading...</div>
+      </div>
+    </section>
 
-    <div class="card">
-      <h2>Open positions</h2>
-      <div id="openPositions" class="muted">Loading...</div>
-    </div>
+    <section id="tabHistory" class="hidden">
+      <div class="card">
+        <h3 style="margin-top:0">Trade history</h3>
+        <div id="tradeHistory" class="muted">Loading...</div>
+      </div>
+    </section>
 
-    <div class="card">
-      <h2>Trade history</h2>
-      <div id="tradeHistory" class="muted">Loading...</div>
-    </div>
-
-    <p><a class="btn" href="dashboard.html">Back to Dashboard</a> <a class="btn" href="index.html">Home</a></p>
   </div>
 </div>
+
+<nav class="bottomNav">
+  <button id="navTrade" class="active" onclick="showTab('Trade')"><span>↗</span>Trade</button>
+  <button id="navPositions" onclick="showTab('Positions')"><span>▤</span>Positions</button>
+  <button id="navHistory" onclick="showTab('History')"><span>◷</span>History</button>
+  <a href="dashboard.html"><span>⌂</span>Dashboard</a>
+</nav>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -110,12 +161,15 @@ const supabaseClient = supabase.createClient(
 let currentUser = null;
 let traderAccount = null;
 let prices = {};
+let prevPrices = {};
 let openTrades = [];
+let curSymbol = "BTCUSDT";
+let candles = [];
 
 const SYMBOLS = {
-  BTCUSDT: { label: "BTC/USD", contract: 1 },
-  ETHUSDT: { label: "ETH/USD", contract: 1 },
-  PAXGUSDT: { label: "Gold", contract: 100 }
+  BTCUSDT: { label: "BTC/USD", name: "Bitcoin", contract: 1 },
+  ETHUSDT: { label: "ETH/USD", name: "Ethereum", contract: 1 },
+  PAXGUSDT: { label: "XAU/USD", name: "Gold", contract: 100 }
 };
 
 function esc(value) {
@@ -126,12 +180,16 @@ function esc(value) {
 
 function money(value) {
   const n = Number(value || 0);
-  return (n < 0 ? "-$" : "$") + Math.abs(n).toFixed(2);
+  return (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2});
 }
 
 function niceDate(value) {
   if (!value) return "-";
   return new Date(value).toLocaleString();
+}
+
+function spread(symbol, price) {
+  return price * 0.0002;
 }
 
 function tradePl(t) {
@@ -142,6 +200,92 @@ function tradePl(t) {
   return diff * Number(t.lot_size) * contract;
 }
 
+function showTab(name) {
+  ["Trade","Positions","History"].forEach(function (n) {
+    document.getElementById("tab" + n).classList.toggle("hidden", n !== name);
+    document.getElementById("nav" + n).classList.toggle("active", n === name);
+  });
+}
+
+function stepLot(dir) {
+  const input = document.getElementById("lotSize");
+  let v = Number(input.value || 0.01) + dir * 0.01;
+  v = Math.max(0.01, Math.min(10, Math.round(v * 100) / 100));
+  input.value = v.toFixed(2);
+}
+
+function buildSymbolBar() {
+  const bar = document.getElementById("symbolBar");
+  bar.innerHTML = Object.keys(SYMBOLS).map(function (s) {
+    return '<button type="button" class="symBtn' + (s === curSymbol ? " active" : "") + '" id="sym-' + s + '" onclick="selectSymbol(\'' + s + '\')">' +
+      "<small>" + esc(SYMBOLS[s].name) + "</small><b>" + esc(SYMBOLS[s].label) + '</b>' +
+      '<span class="p" id="symPrice-' + s + '">-</span></button>';
+  }).join("");
+}
+
+async function selectSymbol(s) {
+  curSymbol = s;
+  buildSymbolBar();
+  renderPrice();
+  await loadCandles();
+}
+
+async function loadCandles() {
+  try {
+    const res = await fetch("https://api.binance.com/api/v3/klines?symbol=" + curSymbol + "&interval=15m&limit=48");
+    const data = await res.json();
+    if (Array.isArray(data)) {
+      candles = data.map(function (k) {
+        return { o: Number(k[1]), h: Number(k[2]), l: Number(k[3]), c: Number(k[4]) };
+      });
+    }
+  } catch (e) { candles = []; }
+  drawChart();
+}
+
+function drawChart() {
+  const canvas = document.getElementById("chart");
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+  if (!candles.length) {
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "15px Arial";
+    ctx.fillText("Chart loading...", 16, 30);
+    return;
+  }
+  let hi = -Infinity, lo = Infinity;
+  candles.forEach(function (c) { hi = Math.max(hi, c.h); lo = Math.min(lo, c.l); });
+  const pad = (hi - lo) * 0.08 || 1;
+  hi += pad; lo -= pad;
+  const y = function (p) { return H - (p - lo) / (hi - lo) * H; };
+  ctx.strokeStyle = "#1e2531";
+  ctx.lineWidth = 1;
+  for (let i = 1; i < 4; i++) {
+    const gy = H / 4 * i;
+    ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+  }
+  const slot = W / candles.length;
+  const bodyW = Math.max(3, slot * 0.62);
+  candles.forEach(function (c, i) {
+    const x = slot * i + slot / 2;
+    const up = c.c >= c.o;
+    ctx.strokeStyle = up ? "#22c55e" : "#f87171";
+    ctx.fillStyle = up ? "#22c55e" : "#f87171";
+    ctx.beginPath(); ctx.moveTo(x, y(c.h)); ctx.lineTo(x, y(c.l)); ctx.stroke();
+    const top = y(Math.max(c.o, c.c));
+    const height = Math.max(2, Math.abs(y(c.o) - y(c.c)));
+    ctx.fillRect(x - bodyW / 2, top, bodyW, height);
+  });
+  const last = prices[curSymbol];
+  if (last) {
+    ctx.strokeStyle = "#e3b959";
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(0, y(last)); ctx.lineTo(W, y(last)); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+}
+
 async function fetchPrices() {
   try {
     const symbols = Object.keys(SYMBOLS);
@@ -149,31 +293,48 @@ async function fetchPrices() {
     const res = await fetch(url);
     const data = await res.json();
     if (Array.isArray(data)) {
+      prevPrices = Object.assign({}, prices);
       data.forEach(function (d) { prices[d.symbol] = Number(d.price); });
     }
   } catch (e) {}
   renderPrice();
   renderAccount();
   renderOpen();
+  drawChart();
 }
 
 function renderPrice() {
-  const symbol = document.getElementById("symbol").value;
-  const price = prices[symbol];
-  document.getElementById("livePrice").innerText = price ? money(price) : "Price unavailable";
+  Object.keys(SYMBOLS).forEach(function (s) {
+    const el = document.getElementById("symPrice-" + s);
+    if (el && prices[s]) {
+      el.innerText = money(prices[s]);
+      el.className = "p " + (prevPrices[s] && prices[s] < prevPrices[s] ? "red" : "green");
+    }
+  });
+  const price = prices[curSymbol];
+  document.getElementById("curSymbolLabel").innerText = SYMBOLS[curSymbol].label + " • " + SYMBOLS[curSymbol].name;
+  if (!price) return;
+  const sp = spread(curSymbol, price);
+  document.getElementById("livePrice").innerText = money(price);
+  document.getElementById("livePrice").className = "bigPrice " + (prevPrices[curSymbol] && price < prevPrices[curSymbol] ? "red" : "green");
+  document.getElementById("bidPrice").innerText = money(price - sp / 2);
+  document.getElementById("askPrice").innerText = money(price + sp / 2);
+  document.getElementById("sellPrice").innerText = money(price - sp / 2);
+  document.getElementById("buyPrice").innerText = money(price + sp / 2);
 }
 
 function renderAccount() {
   if (!traderAccount) return;
-  const balance = Number(traderAccount.balance || traderAccount.account_size || 0);
+  const balance = Number(traderAccount.balance != null ? traderAccount.balance : traderAccount.account_size || 0);
   let openPl = 0;
   openTrades.forEach(function (t) { openPl += tradePl(t); });
   document.getElementById("balance").innerText = money(balance);
   document.getElementById("equity").innerText = money(balance + openPl);
+  document.getElementById("topEquity").innerText = money(balance + openPl);
   const plEl = document.getElementById("openPl");
   plEl.innerText = money(openPl);
   plEl.className = openPl >= 0 ? "green" : "red";
-  document.getElementById("phaseStatus").innerText = (traderAccount.phase || "-") + " / " + (traderAccount.status || "-");
+  document.getElementById("phaseStatus").innerText = traderAccount.phase || "-";
 }
 
 function renderOpen() {
@@ -182,15 +343,15 @@ function renderOpen() {
   box.innerHTML = openTrades.map(function (t) {
     const pl = tradePl(t);
     const price = prices[t.symbol];
-    return '<div class="row">' +
-      "<b>" + esc((SYMBOLS[t.symbol] || {}).label || t.symbol) + "</b> " +
-      '<b class="' + (t.side === "buy" ? "green" : "red") + '">' + esc(String(t.side).toUpperCase()) + "</b> " +
-      esc(t.lot_size) + " lot<br>" +
-      "Open: " + money(t.open_price) + " • Now: " + (price ? money(price) : "-") + "<br>" +
-      (t.stop_loss ? "SL: " + money(t.stop_loss) + " " : "") +
-      (t.take_profit ? "TP: " + money(t.take_profit) + " " : "") +
-      '<br>Profit/loss: <b class="' + (pl >= 0 ? "green" : "red") + '">' + money(pl) + "</b><br>" +
-      '<button class="closeBtn" onclick="closeTrade(\'' + esc(t.id) + '\',this)">Close</button>' +
+    return '<div class="posRow">' +
+      '<div class="posTop"><b>' + esc((SYMBOLS[t.symbol] || {}).label || t.symbol) + "</b>" +
+      '<b class="' + (t.side === "buy" ? "green" : "red") + '">' + esc(String(t.side).toUpperCase()) + " " + esc(t.lot_size) + "</b>" +
+      '<span class="pl ' + (pl >= 0 ? "green" : "red") + '">' + money(pl) + "</span></div>" +
+      '<div class="posSub">' + money(t.open_price) + " → " + (price ? money(price) : "-") +
+      (t.stop_loss ? "<br>SL " + money(t.stop_loss) : "") +
+      (t.take_profit ? " &nbsp; TP " + money(t.take_profit) : "") +
+      "<br>" + esc(niceDate(t.opened_at)) + "</div>" +
+      '<button class="closeBtn" onclick="closeTrade(\'' + esc(t.id) + '\',this)">Close position</button>' +
       "</div>";
   }).join("");
 }
@@ -220,36 +381,33 @@ async function loadTrades() {
   if (!closed.length) { hist.innerText = "No closed trades yet."; return; }
   hist.innerHTML = closed.map(function (t) {
     const pl = Number(t.profit || 0);
-    return '<div class="row">' +
-      "<b>" + esc((SYMBOLS[t.symbol] || {}).label || t.symbol) + "</b> " +
-      '<b class="' + (t.side === "buy" ? "green" : "red") + '">' + esc(String(t.side).toUpperCase()) + "</b> " +
-      esc(t.lot_size) + " lot<br>" +
-      "Open: " + money(t.open_price) + " • Close: " + money(t.close_price) + "<br>" +
-      'Profit/loss: <b class="' + (pl >= 0 ? "green" : "red") + '">' + money(pl) + "</b> • " +
-      esc(niceDate(t.closed_at)) +
-      "</div>";
+    return '<div class="posRow">' +
+      '<div class="posTop"><b>' + esc((SYMBOLS[t.symbol] || {}).label || t.symbol) + "</b>" +
+      '<b class="' + (t.side === "buy" ? "green" : "red") + '">' + esc(String(t.side).toUpperCase()) + " " + esc(t.lot_size) + "</b>" +
+      '<span class="pl ' + (pl >= 0 ? "green" : "red") + '">' + money(pl) + "</span></div>" +
+      '<div class="posSub">' + money(t.open_price) + " → " + money(t.close_price) +
+      "<br>" + esc(niceDate(t.closed_at)) + "</div></div>";
   }).join("");
 }
 
 async function openTrade(side) {
   const msg = document.getElementById("msg");
-  const symbol = document.getElementById("symbol").value;
   const lot = Number(document.getElementById("lotSize").value);
   const sl = document.getElementById("stopLoss").value ? Number(document.getElementById("stopLoss").value) : null;
   const tp = document.getElementById("takeProfit").value ? Number(document.getElementById("takeProfit").value) : null;
 
   if (!lot || lot < 0.01) { msg.innerText = "Lot size must be at least 0.01."; return; }
-  if (!prices[symbol]) { msg.innerText = "Live price not loaded yet. Please wait a few seconds."; return; }
+  if (!prices[curSymbol]) { msg.innerText = "Live price not loaded yet. Please wait a few seconds."; return; }
 
   document.getElementById("buyBtn").disabled = true;
   document.getElementById("sellBtn").disabled = true;
 
   const { error } = await supabaseClient.rpc("open_sim_trade", {
     p_trader_account_id: traderAccount.id,
-    p_symbol: symbol,
+    p_symbol: curSymbol,
     p_side: side,
     p_lot_size: lot,
-    p_open_price: prices[symbol],
+    p_open_price: prices[curSymbol],
     p_stop_loss: sl,
     p_take_profit: tp
   });
@@ -258,8 +416,9 @@ async function openTrade(side) {
   document.getElementById("sellBtn").disabled = false;
 
   if (error) { msg.innerText = "Error: " + error.message; return; }
-  msg.innerText = side.toUpperCase() + " trade opened at " + money(prices[symbol]) + ".";
+  msg.innerText = side.toUpperCase() + " " + lot + " " + SYMBOLS[curSymbol].label + " opened at " + money(prices[curSymbol]) + ".";
   await loadTrades();
+  showTab("Positions");
 }
 
 async function closeTrade(id, btn) {
@@ -308,12 +467,15 @@ async function init() {
   traderAccount = accounts[0];
   document.getElementById("app").classList.remove("hidden");
   document.getElementById("accountLine").innerText =
-    "Account: " + (traderAccount.plan_name || "-") + " • Size: " + money(traderAccount.account_size) + " • " + currentUser.email;
+    "Account: " + (traderAccount.plan_name || "-") + " • Size: " + money(traderAccount.account_size) +
+    " • Status: " + (traderAccount.status || "-") + " • " + currentUser.email;
 
-  document.getElementById("symbol").addEventListener("change", renderPrice);
+  buildSymbolBar();
   await loadTrades();
+  await loadCandles();
   await fetchPrices();
-  setInterval(fetchPrices, 3000);
+  setInterval(fetchPrices, 2000);
+  setInterval(loadCandles, 60000);
 }
 
 init();
